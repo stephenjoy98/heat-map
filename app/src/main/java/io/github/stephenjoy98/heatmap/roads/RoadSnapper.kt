@@ -18,6 +18,7 @@ import androidx.work.WorkerParameters
 import io.github.stephenjoy98.heatmap.R
 import io.github.stephenjoy98.heatmap.data.NewRoadQuestion
 import io.github.stephenjoy98.heatmap.data.PointStore
+import io.github.stephenjoy98.heatmap.data.RouteSimilarity
 import io.github.stephenjoy98.heatmap.data.Polyline
 import io.github.stephenjoy98.heatmap.data.Prefs
 import io.github.stephenjoy98.heatmap.data.RoadOption
@@ -160,11 +161,27 @@ object RoadSnapper {
             val from = nearest.segment[s].coerceIn(0, mLat.size - 2)
             val to = (nearest.segment[e] + 1).coerceIn(from + 1, mLat.size - 1)
             delay(REQUEST_GAP_MS)
-            NewRoadQuestion(from, to, options(lat, lon, s, e, mLat, mLon, from, to, costing))
+            val options = options(lat, lon, s, e, mLat, mLon, from, to, costing)
+            // Answered here before: take the road you picked then instead of asking again.
+            NewRoadQuestion(from, to, options, learnedChoice(store, options) ?: -1)
         }
         store.saveTripPath(trip.id, STATUS_WAITING, base, base)
         store.addRoadQuestions(trip.id, questions)
-        return questions.size
+        if (questions.any { it.chosen >= 0 }) rebuild(store, trip.id)
+        return questions.count { it.chosen < 0 }
+    }
+
+    /** Which of a stretch's candidate ways you picked there before, from earlier answers nearby; null to ask. */
+    private fun learnedChoice(store: PointStore, options: List<RoadOption>): Int? {
+        val shapes = options.map { Polyline.decode(it.poly) }
+        var north = -90.0; var south = 90.0; var east = -180.0; var west = 180.0
+        for (shape in shapes) for (i in shape.indices step 2) {
+            north = maxOf(north, shape[i]); south = minOf(south, shape[i])
+            east = maxOf(east, shape[i + 1]); west = minOf(west, shape[i + 1])
+        }
+        val earlier = store.answeredRoadChoices(north, south, east, west)
+        if (earlier.isEmpty()) return null
+        return RouteSimilarity.learnedRoad(shapes, earlier)
     }
 
     /** The candidate ways for one doubtful stretch, best match first and the recording last. */

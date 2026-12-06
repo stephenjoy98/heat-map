@@ -114,6 +114,11 @@ up to your Google account, and lets you compare explored areas with friends.
 - **Questions tab**: "How did you travel?", "Which road did you take?" and "Different heights here?" wait in
   their own tab on the Timeline, queued one after another, on a map you can pinch-zoom (green start, red
   end). Answer one and the next comes up; Skip sends it to the back. A badge on the Timeline tab counts them.
+- **Learns from your answers**: a trip between the same two places as earlier ones that also went the same way
+  takes the mode you gave them; a trip along a way you've labelled at least twice with one mode (a SkyTrain line
+  between different stations, say) takes that mode; and a doubtful stretch where you've already picked a road takes
+  that road. Only your own answers count, and anything unclear (a road you've both driven and bussed, parallel
+  roads close together) is still asked.
 - **Grouped trips**: back-to-back trips in the same mode show as one entry; long-press it (or tap the arrow)
   to see and edit each part, or change the mode of all parts from its menu.
 - **Fix route** (long-press › Fix route on the map): pick a stretch of dots across gaps and trips; it's

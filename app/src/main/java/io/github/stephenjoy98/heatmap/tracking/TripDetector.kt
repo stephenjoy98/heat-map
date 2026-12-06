@@ -12,6 +12,7 @@ import androidx.core.app.NotificationManagerCompat
 import io.github.stephenjoy98.heatmap.R
 import io.github.stephenjoy98.heatmap.data.PendingPoint
 import io.github.stephenjoy98.heatmap.data.PointStore
+import io.github.stephenjoy98.heatmap.data.RouteSimilarity
 import io.github.stephenjoy98.heatmap.data.TrackRules
 import io.github.stephenjoy98.heatmap.data.TravelMode
 import io.github.stephenjoy98.heatmap.data.Trip
@@ -183,12 +184,32 @@ object TripDetector {
                 Decision(TravelMode.CYCLE, maxOf(0.3f, bike), ask = bike < 0.3f)
             }
             else -> {
-                store.answeredModeForSimilarTrip(first.lat, first.lon, last.lat, last.lon)
-                    ?.let { return Decision(it, 0.8f, ask = false) }
+                learnedMode(store, pts, first, last)?.let { return Decision(it, 0.8f, ask = false) }
                 Decision(store.mostCommonVehicleMode() ?: TravelMode.DRIVE, 0.4f, ask = true)
             }
         }
     }
+
+    /**
+     * A vehicle trip's mode learned from earlier answers: trips between the same two places that also went the
+     * same way (most of this trip within [SAME_WAY_M] of theirs), else trips you labelled yourself that this one
+     * runs along (a SkyTrain line between different stations). Null when there's nothing clear to go on.
+     */
+    private fun learnedMode(store: PointStore, pts: List<PendingPoint>, first: PendingPoint, last: PendingPoint): TravelMode? {
+        val line = DoubleArray(pts.size * 2) { if (it % 2 == 0) pts[it / 2].lat else pts[it / 2].lon }
+        val votes = store.tripsBetweenSamePlaces(first.lat, first.lon, last.lat, last.lon)
+            .filter { (id, _) -> RouteSimilarity.nearShare(line, store.tripDisplayPath(id), SAME_WAY_M) >= SAME_WAY_SHARE }
+            .groupingBy { it.second }.eachCount()
+        votes.maxByOrNull { it.value }?.let { return TravelMode.fromId(it.key) }
+        val north = pts.maxOf { it.lat }
+        val south = pts.minOf { it.lat }
+        val east = pts.maxOf { it.lon }
+        val west = pts.minOf { it.lon }
+        return RouteSimilarity.learnedMode(line, store.labelledTripsNear(north, south, east, west))?.let { TravelMode.fromId(it) }
+    }
+
+    private const val SAME_WAY_M = 150.0
+    private const val SAME_WAY_SHARE = 0.7
 
     private fun classify(speed: Double, activity: Int): Kind = when {
         activity == DetectedActivity.IN_VEHICLE || speed > 9.0 -> Kind.VEHICLE // > ~32 km/h

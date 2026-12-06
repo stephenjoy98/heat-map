@@ -12,6 +12,20 @@ The app shows the entries since your last version as "What's new" after an updat
 
 ## [Unreleased]
 
+## [2.71.0] - 2026-12-06
+
+### Added
+- **Fewer questions, learned from your answers**:
+  - A doubtful stretch where you've already picked a road takes that road instead of asking again (as long as the
+    road you picked is clearly one of the choices, not one of two roads side by side).
+  - A trip that runs along a way you've labelled yourself at least twice with the same mode (a SkyTrain or SeaBus
+    line between different stations, say) takes that mode.
+
+### Changed
+- Reusing your answer for a trip between the same two places now also checks it went the same way, so a drive and
+  a train ride between the same places are told apart.
+- Learning only uses modes you set yourself, never the app's own guesses, so a wrong guess can't repeat itself.
+
 ## [2.70.1] - 2026-11-12
 
 ### Fixed

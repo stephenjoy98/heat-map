@@ -165,7 +165,8 @@ class RoadOption(val label: String, val poly: String, val recorded: Boolean = fa
     }
 }
 
-class NewRoadQuestion(val baseFrom: Int, val baseTo: Int, val options: List<RoadOption>)
+/** [chosen] is set when an earlier answer for the same stretch already says which way (learned, not asked). */
+class NewRoadQuestion(val baseFrom: Int, val baseTo: Int, val options: List<RoadOption>, val chosen: Int = -1)
 
 /** A doubtful stretch between points [baseFrom]..[baseTo] of the trip's matched shape. [chosen] is -1 until answered. */
 class RoadQuestion(
@@ -1810,22 +1811,57 @@ class PointStore private constructor(context: Context) :
         }
 
     /**
-     * The mode the user most often chose for earlier vehicle trips between roughly the same two places
-     * (within ~300 m, either direction), so a regular commute is only asked about once.
+     * The roads you picked in answered "which road?" questions whose shape comes near the box, newest first, as
+     * lat, lon lines: what a new doubtful stretch there can be answered from.
      */
-    fun answeredModeForSimilarTrip(startLat: Double, startLon: Double, endLat: Double, endLon: Double): TravelMode? {
+    fun answeredRoadChoices(north: Double, south: Double, east: Double, west: Double): List<DoubleArray> =
+        readableDatabase.rawQuery(
+            "SELECT options, chosen FROM road_questions WHERE chosen >= 0 ORDER BY id DESC LIMIT $LEARN_ROAD_ANSWERS", null,
+        ).use { c ->
+            buildList {
+                while (c.moveToNext()) {
+                    val chosen = RoadOption.decodeList(c.getString(0)).getOrNull(c.getInt(1)) ?: continue
+                    val line = Polyline.decode(chosen.poly)
+                    var inside = false
+                    for (i in line.indices step 2) {
+                        if (line[i] in south..north && line[i + 1] in west..east) { inside = true; break }
+                    }
+                    if (inside) add(line)
+                }
+            }
+        }
+
+    /**
+     * Trips whose mode you set yourself (answered, or changed from the guess) with a road- or track-matched shape
+     * crossing the box, newest first, as (mode id, shape): what a new trip along the same way can learn from.
+     */
+    fun labelledTripsNear(north: Double, south: Double, east: Double, west: Double): List<Pair<Int, DoubleArray>> {
+        val vehicles = TravelMode.vehicles.joinToString(",") { it.id.toString() }.ifEmpty { "-1" }
+        return readableDatabase.rawQuery(
+            """SELECT t.mode, p.poly FROM trips t JOIN trip_paths p ON p.trip_id = t.id
+               WHERE t.needs_review = 0 AND (t.confidence < 0.5 OR t.mode != t.inferred_mode) AND t.mode IN ($vehicles)
+               AND p.poly IS NOT NULL AND p.min_lat <= $north AND p.max_lat >= $south AND p.min_lon <= $east AND p.max_lon >= $west
+               ORDER BY t.start_time DESC LIMIT $LEARN_TRIPS""",
+            null,
+        ).use { c -> buildList { while (c.moveToNext()) add(c.getInt(0) to Polyline.decode(c.getString(1))) } }
+    }
+
+    /**
+     * Earlier vehicle trips with a mode between roughly the same two places (within ~300 m, either direction), as
+     * (trip id, mode id).
+     */
+    fun tripsBetweenSamePlaces(startLat: Double, startLon: Double, endLat: Double, endLon: Double): List<Pair<Long, Int>> {
         val d = 0.003
         fun near(latCol: String, lonCol: String, lat: Double, lon: Double) =
             "$latCol BETWEEN ${lat - d} AND ${lat + d} AND $lonCol BETWEEN ${lon - d} AND ${lon + d}"
-        val vehicles = TravelMode.vehicles.joinToString(",") { it.id.toString() }
-        val sql = """SELECT mode, COUNT(*) n FROM trips
-            WHERE needs_review = 0 AND mode IN ($vehicles) AND (
+        val vehicles = TravelMode.vehicles.joinToString(",") { it.id.toString() }.ifEmpty { "-1" }
+        return readableDatabase.rawQuery(
+            """SELECT id, mode FROM trips WHERE needs_review = 0 AND mode IN ($vehicles) AND (
               (${near("start_lat", "start_lon", startLat, startLon)} AND ${near("end_lat", "end_lon", endLat, endLon)}) OR
               (${near("start_lat", "start_lon", endLat, endLon)} AND ${near("end_lat", "end_lon", startLat, startLon)}))
-            GROUP BY mode ORDER BY n DESC LIMIT 1"""
-        return readableDatabase.rawQuery(sql, null).use { c ->
-            if (c.moveToFirst()) TravelMode.fromId(c.getInt(0)) else null
-        }
+              ORDER BY start_time DESC LIMIT $LEARN_TRIPS""",
+            null,
+        ).use { c -> buildList { while (c.moveToNext()) add(c.getLong(0) to c.getInt(1)) } }
     }
 
     /** The vehicle mode the user picks most often, used as the suggested answer. */
@@ -1942,6 +1978,7 @@ class PointStore private constructor(context: Context) :
                 put("base_from", q.baseFrom)
                 put("base_to", q.baseTo)
                 put("options", RoadOption.encodeList(q.options))
+                put("chosen", q.chosen)
             })
         }
         changed()
@@ -2387,6 +2424,9 @@ class PointStore private constructor(context: Context) :
         // Accuracy given to a dot moved or added by hand, so it never counts as a coarse fix.
         private const val HAND_PLACED_ACCURACY_M = 5f
         private const val EXPLORE_CELL_M = 60.0
+        // How far back learning from answers looks.
+        private const val LEARN_ROAD_ANSWERS = 400
+        private const val LEARN_TRIPS = 60
         /** The activity saved with dots added or moved by hand (Android's activity types are all 0 or more). */
         const val ACTIVITY_BY_HAND = -2
 

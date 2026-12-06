@@ -76,6 +76,7 @@ private val FEATURES = listOf(
     R.drawable.ic_merge to "Join several trips into one, with the loose dots between them",
     R.drawable.ic_content_cut to "Split a trip in two, snap all or part of a trip to a road, and switch the maps between routes and dots",
     R.drawable.ic_undo to "Undo any change on the Timeline or any answer to a question",
+    R.drawable.ic_route to "Learns from your answers: regular trips, lines you've labelled and roads you've picked aren't asked again",
     R.drawable.ic_fullscreen to "A full-screen map with only its buttons, and the blue location dot can be hidden",
     R.drawable.ic_explore to "An altimeter, a speedometer and a compass that turns the map north, then tilts it into 3D",
     R.drawable.ic_navigation to "Follow me: long-press the location button to keep your dot centred while you travel, recording every second, long-press again to stop",
