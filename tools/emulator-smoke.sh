@@ -388,7 +388,10 @@ tap_scrolling text "About"
 shot 10c-about 4
 tap text "What it does"
 shot 10d-about-features 2
-adb shell input swipe 540 1800 540 300 300; adb shell input swipe 540 1800 540 300 300; adb shell input swipe 540 1800 540 300 300
+# Fold the long feature list again, then scroll to the apps list and the credit.
+tap text "What it does"
+sleep 1
+for i in 1 2 3 4 5 6; do adb shell input swipe 540 1800 540 300 300; done
 shot 10e-about-bottom 4
 back
 
