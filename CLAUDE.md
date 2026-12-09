@@ -38,6 +38,22 @@ travel stats, Insights (AI write-ups), backup and friends.
   to the GitHub release notes under "Before and after" (after the `---`, so the in-app update sheet skips them).
   Keep each under ~400 KB (resize to ~1200 px wide).
 
+## About page: the same look in every app (user's rule, 2026-12-09)
+
+Every app built for the user (heat-map, Mycopi, the next one) gets this About page:
+- Header: app icon, name, "Version x.y.z · beta N" (or "· development build").
+- **"What it does" card, folded by default**: just the title and a chevron (tap the row to open); open, it shows the
+  full `FEATURES` list (Material icon + one line each), kept in sync with every release. No summary line.
+- Links card (label column ~110 dp, value in the accent colour): **Changelog** · What's new in each version, **GitHub** ·
+  @stephenjoy98 (https://github.com/stephenjoy98), then the app's own links (source it's based on, licence).
+- Open-source / credits cards as the app needs.
+- **At the very bottom**, centred, bodyLarge, tap opens the GitHub profile: "Made with ♥ by **@stephenjoy98** /
+  with the help of ✳ **Claude** by Anthropic / in 🇨🇦 Canada" (three lines; heart = `ic_favorite` tinted #E53935,
+  ✳ = `ClaudeMark` drawn on a Canvas in #D97757, flag = JoyPixels 🇨🇦; inline icons 1.3 em centred on the text).
+  Copy `MadeWith`, `inlineIcon` and `ClaudeMark` from heat-map's ui/AboutScreen.kt or Mycopi's. Apps without Coil
+  bundle the flag as `res/drawable-nodpi/joy_flag_ca.png` (from npm `emoji-assets`, png/64/1f1e8-1f1e6.png) and
+  credit JoyPixels in THIRD_PARTY_NOTICES.
+
 ## How to work in this environment
 
 - **No Android SDK locally.** CI (`.github/workflows/android.yml`, builds assembleDebug + assembleRelease
