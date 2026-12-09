@@ -47,6 +47,9 @@ Every app built for the user (heat-map, Mycopi, the next one) gets this About pa
 - Links card (label column ~110 dp, value in the accent colour): **Changelog** · What's new in each version, **GitHub** ·
   @stephenjoy98 (https://github.com/stephenjoy98), then the app's own links (source it's based on, licence).
 - Open-source / credits cards as the app needs.
+- **Privacy line** (user's rule, 2026-12-09): one short sentence on where the data stays (e.g. "Your contacts never
+  leave your phone."), bodySmall, onSurfaceVariant, centred, `padding(top = 8.dp)`, placed **after the apps list and
+  right before "Made with"**, nowhere else; no other credits in it (they go in the links/credits cards).
 - **At the very bottom**, centred, bodyLarge, tap opens the GitHub profile: "Made with ♥ by **@stephenjoy98** /
   with the help of ✳ **Claude** by Anthropic / in 🇨🇦 Canada" (three lines; heart = `ic_favorite` tinted #E53935,
   ✳ = `ClaudeMark` drawn on a Canvas in #D97757, flag = JoyPixels 🇨🇦; inline icons 1.3 em centred on the text).
@@ -111,7 +114,7 @@ Every app built for the user (heat-map, Mycopi, the next one) gets this About pa
 
 ## Versioning and releases (SemVer)
 
-- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.72.0**).
+- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.72.1**).
   versionCode = MAJOR*10000 + MINOR*100 + PATCH (minor/patch < 100). Build fails if CHANGELOG.md has no
   `## [x.y.z]` entry for it.
 - Rules agreed with the user: MAJOR = breaks existing data/backups/sharing; MINOR = new features (also
