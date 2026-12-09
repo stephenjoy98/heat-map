@@ -1,5 +1,21 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.heatmap.apps.AppsSection
+
+import androidx.compose.runtime.setValue
+
+import androidx.compose.runtime.getValue
+
+import androidx.compose.runtime.mutableStateOf
+
+import androidx.compose.runtime.saveable.rememberSaveable
+
+import androidx.compose.ui.draw.rotate
+
+import androidx.compose.animation.core.animateFloatAsState
+
+import androidx.compose.animation.AnimatedVisibility
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -106,6 +122,7 @@ private val FEATURES = listOf(
     R.drawable.ic_explore to "Which satellites (GPS, Galileo, GLONASS, BeiDou…) fixed your location, and how often",
     R.drawable.ic_cloud to "Automatic backups of your dots, trips, answers and settings, with storage used on the phone and in the cloud",
     R.drawable.ic_group to "Friends: their profiles, a map of where they've been, and comparisons with yours",
+    R.drawable.ic_open_in_new to "Lists my other apps: open the ones you have, read about and install the others",
     R.drawable.ic_system_update to "Updates itself from its GitHub releases: stable, new features only or beta, automatically or when you choose",
 )
 
@@ -153,6 +170,7 @@ private val dataSources = listOf(
 @Composable
 fun AboutScreen(onBack: () -> Unit, onChangelog: () -> Unit) {
     val uri = LocalUriHandler.current
+    var featuresOpen by rememberSaveable { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -175,35 +193,53 @@ fun AboutScreen(onBack: () -> Unit, onChangelog: () -> Unit) {
                 .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Card {
-                Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    AppIcon(Modifier.size(80.dp))
-                    Spacer(Modifier.height(12.dp))
+            // Icon at the side, as in every app by @stephenjoy98 (see CLAUDE.md, "About page").
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AppIcon(Modifier.size(64.dp))
+                Column(Modifier.padding(start = 16.dp)) {
                     Text("Location Ticker", style = MaterialTheme.typography.headlineSmall)
+                    val channel = when (BuildConfig.CHANNEL) {
+                        "beta" -> " · beta ${BuildConfig.BUILD_NUMBER}"
+                        "dev" -> " · development build"
+                        else -> ""
+                    }
                     Text(
-                        "Version ${BuildConfig.VERSION_NAME}",
+                        "Version ${BuildConfig.VERSION_NAME}$channel",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        "Location Ticker quietly records where you go and turns it into a heatmap of your life: " +
-                            "the streets you walk, ride and drive most glow brightest.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FEATURES.forEach { (icon, text) ->
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                MaterialIcon(icon, size = 20, tint = MaterialTheme.colorScheme.primary)
-                                Spacer(Modifier.width(10.dp))
-                                Text(text, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            Text(
+                "Location Ticker quietly records where you go and turns it into a heatmap of your life: " +
+                    "the streets you walk, ride and drive most glow brightest.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Card {
+                // Folded by default, so people who want the list can open it and everyone else can skip past.
+                Column {
+                    val turn by animateFloatAsState(if (featuresOpen) 180f else 0f, label = "chevron")
+                    Row(
+                        Modifier.fillMaxWidth().clickable { featuresOpen = !featuresOpen }.padding(20.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("What it does", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        MaterialIcon(
+                            R.drawable.ic_expand_more, size = 24, tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.rotate(turn),
+                        )
+                    }
+                    AnimatedVisibility(featuresOpen) {
+                        Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp)) {
+                            FEATURES.forEach { (icon, text) ->
+                                Row(Modifier.padding(vertical = 6.dp)) {
+                                    MaterialIcon(icon, size = 20, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 14.dp))
+                                }
                             }
                         }
                     }
-                    Spacer(Modifier.height(16.dp))
-                    MadeWith(onProfile = { uri.openUri(GITHUB_PROFILE) })
                 }
             }
 
@@ -245,6 +281,8 @@ fun AboutScreen(onBack: () -> Unit, onChangelog: () -> Unit) {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
+            AppsSection(Modifier.fillMaxWidth())
+            MadeWith(modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp), onProfile = { uri.openUri(GITHUB_PROFILE) })
         }
     }
 }
@@ -261,7 +299,7 @@ private fun Card(content: @Composable () -> Unit) {
 
 /** "Made with ♥ by @stephenjoy98 with the help of ✳ Claude by Anthropic in 🇨🇦 Canada". */
 @Composable
-private fun MadeWith(onProfile: () -> Unit) {
+private fun MadeWith(modifier: Modifier = Modifier, onProfile: () -> Unit) {
     val inline = mapOf(
         "heart" to inlineIcon { MaterialIcon(R.drawable.ic_favorite, size = 20, tint = Color(0xFFE53935)) },
         "claude" to inlineIcon { ClaudeMark(Modifier.size(20.dp)) },
@@ -286,7 +324,7 @@ private fun MadeWith(onProfile: () -> Unit) {
         inlineContent = inline,
         style = MaterialTheme.typography.bodyLarge,
         textAlign = TextAlign.Center,
-        modifier = Modifier.clickable(onClick = onProfile),
+        modifier = modifier.clickable(onClick = onProfile),
     )
 }
 

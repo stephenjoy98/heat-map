@@ -375,9 +375,21 @@ tap text "Battery saver"
 shot 09-battery-saver 2
 tap text "User"
 back
+tap_scrolling text "Appearance"
+shot 09b-settings-appearance 2
+back
 tap_scrolling text "Updates"
 shot 10-settings-updates 4
 back
+back
+
+# About: folded features, the apps list and the credit at the bottom.
+tap_scrolling text "About"
+shot 10c-about 4
+tap text "What it does"
+shot 10d-about-features 2
+adb shell input swipe 540 1800 540 300 300; adb shell input swipe 540 1800 540 300 300; adb shell input swipe 540 1800 540 300 300
+shot 10e-about-bottom 4
 back
 
 tap text "Insights"

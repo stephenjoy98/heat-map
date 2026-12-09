@@ -19,6 +19,11 @@
 
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
+        <!-- To see which of @stephenjoy98's other apps are installed (About › My apps) and open them. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application
@@ -95,6 +100,9 @@
             android:name=".tracking.PlaceFenceReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".apps.CatalogInstallReceiver"
+            android:exported="false" />
         <receiver
             android:name=".update.InstallReceiver"
             android:exported="false" />
