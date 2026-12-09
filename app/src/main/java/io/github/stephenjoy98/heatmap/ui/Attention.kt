@@ -45,6 +45,8 @@ object Attention {
      */
     private val NEW_IN = mapOf(
         TIMELINE to "2.71.0",
+        ABOUT to "2.72.0",
+        settings("appearance") to "2.72.0",
         INSIGHTS to "2.54.0",
         PROFILE to "2.62.0",
         settings("battery") to "2.32.0",

@@ -54,9 +54,33 @@ Every app built for the user (heat-map, Mycopi, the next one) gets this About pa
   bundle the flag as `res/drawable-nodpi/joy_flag_ca.png` (from npm `emoji-assets`, png/64/1f1e8-1f1e6.png) and
   credit JoyPixels in THIRD_PARTY_NOTICES.
 
+- **Header**: icon (64 dp) at the side with the name and version beside it (not centred); a one-line description
+  below in onSurfaceVariant if the app has one. Feature rows: icon 20 dp in onSurfaceVariant, top-aligned, 14 dp gap,
+  6 dp vertical padding.
+- **Apps list** above the credit (user's request, 2026-12-09): `apps/AppCatalog.kt` + `apps/AppsSection.kt`, the same
+  files in every app (copy from heat-map or Mycopi, change only the package line and the R import; they need
+  `ic_open_in_new` and `ic_download`). "My apps" = installed (tap opens, hold for details), "More apps by
+  @stephenjoy98" = not installed (tap → sheet with the description, GitHub releases, Install). The list is
+  **https://github.com/stephenjoy98/apps** (`apps.json` + `icons/<id>.png`, 256 px full-bleed square from the
+  adaptive icon's safe zone; read from raw.githubusercontent.com, cached in filesDir/cacheDir). Manifest: `<queries>`
+  with the MAIN/LAUNCHER intent, `.apps.CatalogInstallReceiver` (not exported), REQUEST_INSTALL_PACKAGES. Install =
+  `releases/latest` of the app's repo, asset matching the entry's `apk` regex, PackageInstaller session; "Update" only
+  when that stable is numerically newer (`isNewer`), so betas never go backwards. **When a new app is made, add it to
+  apps.json with its icon.**
+
+## Same theme in every app (user's rule, 2026-12-09)
+
+- Theme.kt's dark and light colour schemes are identical across apps (neutral near-black, near-white accent; light =
+  white cards on grey), with `baseTypography` (a size up, no letter spacing), expressive shapes/type/springs.
+- Settings › Appearance has the same three controls everywhere: Theme (Light/Dark/System), **Colours from
+  wallpaper** (Monet, Android 12+, on by default) and **Material expressive** (shapes, type, motion; on by default).
+  Heat-map split its single switch into these two in 2.72.0 (`Prefs.expressive`, seeded from dynamic_color).
+
 ## How to work in this environment
 
-- **No Android SDK locally.** CI (`.github/workflows/android.yml`, builds assembleDebug + assembleRelease
+- **Android SDK at /opt/android-sdk** (installed 2026-12-09): `./gradlew --no-daemon -q assembleDebug` builds locally
+  (local.properties `sdk.dir=/opt/android-sdk`, ~5 min). There's still no emulator (no KVM), so CI's screenshots are the UI check.
+- (Older note) **No Android SDK locally.** CI (`.github/workflows/android.yml`, builds assembleDebug + assembleRelease
   and uploads `location-ticker-<version>-apk`; on main it publishes a release with `location-ticker-X.Y.Z.apk` +
   `-debug.apk`. **Since 2.33.0 every push is a beta** (pre-release `vX.Y.Z-beta.<run>`, newest 3 kept, notes = changes
   since the last stable); a **stable** release (`vX.Y.Z`, latest, notes from `tools/release_notes.py` = every entry since
@@ -87,7 +111,7 @@ Every app built for the user (heat-map, Mycopi, the next one) gets this About pa
 
 ## Versioning and releases (SemVer)
 
-- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.71.0**).
+- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.72.0**).
   versionCode = MAJOR*10000 + MINOR*100 + PATCH (minor/patch < 100). Build fails if CHANGELOG.md has no
   `## [x.y.z]` entry for it.
 - Rules agreed with the user: MAJOR = breaks existing data/backups/sharing; MINOR = new features (also

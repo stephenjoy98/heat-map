@@ -125,10 +125,10 @@ fun isDarkTheme(): Boolean {
     }
 }
 
-/** Whether Material expressive is on: Monet wallpaper colours, rounder shapes and springier motion. */
+/** Whether Material expressive is on: rounder shapes, bolder headings and springier motion. */
 val LocalExpressive = staticCompositionLocalOf { false }
 
-/** Material expressive needs Android 12's Monet colour engine. */
+/** Colours from the wallpaper need Android 12's Monet colour engine. */
 val expressiveSupported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 // Expressive shapes: generously rounded, in the spirit of Material 3 Expressive.
@@ -177,17 +177,18 @@ fun <T> spatialSpring(): FiniteAnimationSpec<T> =
     if (LocalExpressive.current) spring(dampingRatio = 0.72f, stiffness = 380f) else spring(dampingRatio = 1f, stiffness = 600f)
 
 /**
- * Material 3 theme. Light, dark or following the system; with Material expressive on (Android 12+), colours
- * come from the wallpaper through Android's Monet engine, with expressive shapes, type and motion. Otherwise
- * a neutral dark theme or the orange light one. The heat ramps themselves never change.
+ * Material 3 theme, the same in every app by @stephenjoy98. Light, dark or following the system; "Colours from
+ * wallpaper" (Android 12+) takes them from Android's Monet engine, otherwise a neutral dark theme or the orange
+ * light one. Material expressive adds rounder shapes, bolder headings and springier motion. The heat ramps themselves never change.
  */
 @Composable
 fun TickerTheme(dark: Boolean = isDarkTheme(), content: @Composable () -> Unit) {
     val wanted by Prefs.dynamicColor.collectAsStateWithLifecycle()
-    val expressive = wanted && expressiveSupported
+    val expressive by Prefs.expressive.collectAsStateWithLifecycle()
+    val wallpaper = wanted && expressiveSupported
     val context = LocalContext.current
     val scheme = when {
-        expressive && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+        wallpaper && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         dark -> darkColors
         else -> lightColors

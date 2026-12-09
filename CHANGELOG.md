@@ -12,6 +12,22 @@ The app shows the entries since your last version as "What's new" after an updat
 
 ## [Unreleased]
 
+## [2.72.0] - 2026-12-09
+
+### Added
+
+- About lists my other apps at the bottom: **My apps** (installed, tap to open, hold for details) and **More apps
+  by @stephenjoy98** (tap for what it does, its GitHub releases, and Install, which downloads the latest stable
+  release and hands it to Android's installer). The list comes from github.com/stephenjoy98/apps.
+
+### Changed
+
+- About has the same look as my other apps: the icon sits beside the name, "What it does" folds up (tap it to see
+  every feature), there's a GitHub link next to the Changelog, and "Made with ♥ by @stephenjoy98…" is at the very
+  bottom.
+- Settings › Appearance: "Colours from wallpaper" and "Material expressive" are now two switches, as in my other
+  apps, so both apps look the same. Your current setting carries over to both.
+
 ## [2.71.0] - 2026-12-06
 
 ### Added

@@ -152,6 +152,9 @@ object Prefs {
     /** Material You: take the app's colours from the wallpaper (Android 12+). */
     private val _dynamicColor = MutableStateFlow(true)
     val dynamicColor: StateFlow<Boolean> = _dynamicColor
+    // Rounder shapes, bolder headings and springier motion; split from wallpaper colours in 2.72.0 (as in Mycopi).
+    private val _expressive = MutableStateFlow(true)
+    val expressive: StateFlow<Boolean> = _expressive
 
     /** Download new versions from GitHub releases and install them, on Wi-Fi only if [updateWifiOnly]. */
     private val _autoUpdate = MutableStateFlow(true)
@@ -270,6 +273,8 @@ object Prefs {
         _backupEveryHours.value = sp.getInt("backup_every_hours", 24)
         _lastBackup.value = sp.getLong("last_backup", 0L)
         _dynamicColor.value = sp.getBoolean("dynamic_color", true)
+        // Before 2.72.0 one switch did both, so expressive starts where wallpaper colours were.
+        _expressive.value = sp.getBoolean("expressive", _dynamicColor.value)
         _smoothRoutes.value = sp.getBoolean("smooth_routes", true)
         _mapBrightnessDark.value = sp.getFloat("map_brightness_dark", 0f)
         _mapBrightnessLight.value = sp.getFloat("map_brightness_light", 0f)
@@ -537,6 +542,11 @@ object Prefs {
         sp.edit().putBoolean("dynamic_color", on).apply()
     }
 
+    fun setExpressive(on: Boolean) {
+        _expressive.value = on
+        sp.edit().putBoolean("expressive", on).apply()
+    }
+
     fun setAutoInterval(on: Boolean) {
         _autoInterval.value = on
         sp.edit().putBoolean("auto_interval", on).apply()
@@ -590,7 +600,7 @@ object Prefs {
     // Everything the user chooses or sets up, kept in the backup so a new phone is set up the same way.
     // (Not state like "recording now", sync bookkeeping or caches.)
     private val BACKED_UP_KEYS = listOf(
-        "interval_sec", "auto_interval", "high_accuracy", "display_mode", "map_theme", "units", "dynamic_color",
+        "interval_sec", "auto_interval", "high_accuracy", "display_mode", "map_theme", "units", "dynamic_color", "expressive",
         "smooth_routes", "snap_roads", "map_layer", "buildings_3d", "map_tilted", "mode_filter", "ai_engine", "cloud_model",
         "share_routes", "auto_backup", "backup_every_hours", "settings_pages", "saved_places", "custom_modes",
         "deleted_modes", "next_mode_id", "mode_labels", "mode_colors", "modes_seeded_v1", "idle_mode_v1", "auto_update", "update_wifi_only", "update_frequency",

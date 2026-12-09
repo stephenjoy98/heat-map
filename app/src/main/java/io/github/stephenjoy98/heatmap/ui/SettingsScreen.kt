@@ -118,7 +118,7 @@ private enum class SettingsPage(val title: String, val summary: String, @Drawabl
     MAP("Map & routes", "Routes or points, smoothing and road snapping", R.drawable.ic_map, "Map and trips"),
     MODES("Travel modes", "Add, rename, recolour and delete modes and sub-modes", R.drawable.ic_directions_bike, "Map and trips"),
     GENERAL("General", "Units, and how Settings are laid out", R.drawable.ic_tune, "App"),
-    APPEARANCE("Appearance", "Theme and Material expressive colours", R.drawable.ic_palette, "App"),
+    APPEARANCE("Appearance", "Theme, wallpaper colours and Material expressive", R.drawable.ic_palette, "App"),
     INSIGHTS("Insights", "Who writes your insights", R.drawable.ic_auto_awesome, "App"),
     PERMISSIONS("Permissions", "Location, activity, notifications, battery and Health Connect", R.drawable.ic_lock, "System"),
     DATA("Data", "Export to GPX, or delete your history", R.drawable.ic_storage, "System"),
@@ -149,6 +149,7 @@ fun SettingsScreen(
     val mapTheme by Prefs.mapTheme.collectAsStateWithLifecycle()
     val units by Prefs.units.collectAsStateWithLifecycle()
     val dynamicColor by Prefs.dynamicColor.collectAsStateWithLifecycle()
+    val expressive by Prefs.expressive.collectAsStateWithLifecycle()
     val smoothRoutes by Prefs.smoothRoutes.collectAsStateWithLifecycle()
     val snapToRoads by Prefs.snapToRoads.collectAsStateWithLifecycle()
     val aiEngine by Prefs.aiEngine.collectAsStateWithLifecycle()
@@ -418,18 +419,18 @@ fun SettingsScreen(
                 }
                 ItemDivider()
                 SettingRow(
-                    title = "Material expressive",
-                    subtitle = if (expressiveSupported) {
-                        "Colours from your wallpaper through Android's Monet engine, with rounder shapes and springier motion"
-                    } else {
-                        "Needs Android 12 or later for wallpaper colours"
-                    },
+                    title = "Colours from wallpaper",
+                    subtitle = if (expressiveSupported) "Match your phone's colours" else "Needs Android 12 or later",
                 ) {
                     Switch(
                         checked = dynamicColor && expressiveSupported,
                         enabled = expressiveSupported,
                         onCheckedChange = Prefs::setDynamicColor,
                     )
+                }
+                ItemDivider()
+                SettingRow(title = "Material expressive", subtitle = "Rounder shapes and springier motion") {
+                    Switch(checked = expressive, onCheckedChange = Prefs::setExpressive)
                 }
             }
 
