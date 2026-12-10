@@ -12,6 +12,13 @@ The app shows the entries since your last version as "What's new" after an updat
 
 ## [Unreleased]
 
+## [2.72.1] - 2026-12-09
+
+### Changed
+
+- About: the line about your data staying on your phone now sits just above "Made with", below the apps list,
+  the same as in Mycopi.
+
 ## [2.72.0] - 2026-12-09
 
 ### Added

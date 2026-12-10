@@ -274,15 +274,16 @@ fun AboutScreen(onBack: () -> Unit, onChangelog: () -> Unit) {
             CreditsCard("Open-source libraries", libraries) { uri.openUri(it) }
             CreditsCard("Maps and data", dataSources) { uri.openUri(it) }
 
+            AppsSection(Modifier.fillMaxWidth())
+            // Privacy line, then the credit: the same order and look in every app.
             Text(
                 "Your location history stays on this phone unless you sign in to back it up or share routes with friends.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             )
-            AppsSection(Modifier.fillMaxWidth())
-            MadeWith(modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp), onProfile = { uri.openUri(GITHUB_PROFILE) })
+            MadeWith(modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 24.dp), onProfile = { uri.openUri(GITHUB_PROFILE) })
         }
     }
 }
