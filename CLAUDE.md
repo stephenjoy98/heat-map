@@ -41,12 +41,20 @@ travel stats, Insights (AI write-ups), backup and friends.
 ## About page: the same look in every app (user's rule, 2026-12-09)
 
 Every app built for the user (heat-map, Mycopi, the next one) gets this About page:
-- Header: app icon, name, "Version x.y.z · beta N" (or "· development build").
-- **"What it does" card, folded by default**: just the title and a chevron (tap the row to open); open, it shows the
-  full `FEATURES` list (Material icon + one line each), kept in sync with every release. No summary line.
-- Links card (label column ~110 dp, value in the accent colour): **Changelog** · What's new in each version, **GitHub** ·
-  @stephenjoy98 (https://github.com/stephenjoy98), then the app's own links (source it's based on, licence).
-- Open-source / credits cards as the app needs.
+Layout, top to bottom (user's rules 2026-12-09/10; the same `FeaturesCard`, `FeaturesScreen`, `FeatureRow`, `LinkRow`,
+`CreditsCard` composables in each app's ui/AboutScreen.kt — copy them; page `spacedBy(16.dp)`, cards padded 20 dp):
+- Header: app icon, name, "Version x.y.z · beta N" (or "· development build", bodyMedium), then a **short description
+  of the app** (one or two sentences, bodyMedium, onSurfaceVariant).
+- **"What it does" card**: title, the **first 3 `FEATURES`** rows, a divider, then "See all N features ›" (titleSmall,
+  primary). Tapping it opens **`FeaturesScreen`**, its own page (large top bar "What it does", "N features", every row in a
+  LazyColumn) so About never shifts. (A bottom sheet was tried and glitched: its scroll fought the sheet's drag.) Order `FEATURES` so the first three say
+  the most. Keep `FEATURES` in sync with every release.
+- **Links card**, rows = Material icon (onSurfaceVariant) + title (bodyLarge) + grey line (bodyMedium), padding 20/12 dp:
+  **GitHub** · @stephenjoy98 (ic_code), **Changelog** · Everything that changed, version by version (ic_history), the
+  app's own source links (ic_code), **Licence** · GNU GPL 3.0 or later (ic_description, opens the repo's LICENSE).
+- Text cards (title + body, no buttons): "Open source" / "Based on …" as the app needs.
+- **"Open-source libraries"** `CreditsCard` listing everything the app uses with its licence (name bodyLarge, licence
+  bodySmall grey, tap opens the project), plus other credit lists (e.g. "Maps and data").
 - **Privacy line** (user's rule, 2026-12-09): one short sentence on where the data stays (e.g. "Your contacts never
   leave your phone."), bodySmall, onSurfaceVariant, centred, `padding(top = 8.dp)`, placed **after the apps list and
   right before "Made with"**, nowhere else; no other credits in it (they go in the links/credits cards).
@@ -57,8 +65,7 @@ Every app built for the user (heat-map, Mycopi, the next one) gets this About pa
   bundle the flag as `res/drawable-nodpi/joy_flag_ca.png` (from npm `emoji-assets`, png/64/1f1e8-1f1e6.png) and
   credit JoyPixels in THIRD_PARTY_NOTICES.
 
-- **Header**: icon (64 dp) at the side with the name and version beside it (not centred); a one-line description
-  below in onSurfaceVariant if the app has one. Feature rows: icon 20 dp in onSurfaceVariant, top-aligned, 14 dp gap,
+- **Header**: icon (64 dp) at the side with the name and version beside it (not centred). Feature rows: icon 20 dp in onSurfaceVariant, top-aligned, 14 dp gap,
   6 dp vertical padding.
 - **Apps list** above the credit (user's request, 2026-12-09): `apps/AppCatalog.kt` + `apps/AppsSection.kt`, the same
   files in every app (copy from heat-map or Mycopi, change only the package line and the R import; they need
@@ -114,7 +121,7 @@ Every app built for the user (heat-map, Mycopi, the next one) gets this About pa
 
 ## Versioning and releases (SemVer)
 
-- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.72.1**).
+- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.72.2**).
   versionCode = MAJOR*10000 + MINOR*100 + PATCH (minor/patch < 100). Build fails if CHANGELOG.md has no
   `## [x.y.z]` entry for it.
 - Rules agreed with the user: MAJOR = breaks existing data/backups/sharing; MINOR = new features (also

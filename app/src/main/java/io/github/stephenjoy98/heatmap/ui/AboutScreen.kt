@@ -2,19 +2,12 @@ package io.github.stephenjoy98.heatmap.ui
 
 import io.github.stephenjoy98.heatmap.apps.AppsSection
 
-import androidx.compose.runtime.setValue
 
-import androidx.compose.runtime.getValue
 
-import androidx.compose.runtime.mutableStateOf
 
-import androidx.compose.runtime.saveable.rememberSaveable
 
-import androidx.compose.ui.draw.rotate
 
-import androidx.compose.animation.core.animateFloatAsState
 
-import androidx.compose.animation.AnimatedVisibility
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -34,6 +27,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -69,6 +64,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import androidx.annotation.DrawableRes
 import io.github.stephenjoy98.heatmap.BuildConfig
 import io.github.stephenjoy98.heatmap.R
 import kotlin.math.PI
@@ -168,9 +164,8 @@ private val dataSources = listOf(
 /** Who made the app, its open-source licence, and the licences of everything it builds on. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AboutScreen(onBack: () -> Unit, onChangelog: () -> Unit) {
+fun AboutScreen(onBack: () -> Unit, onChangelog: () -> Unit, onFeatures: () -> Unit) {
     val uri = LocalUriHandler.current
-    var featuresOpen by rememberSaveable { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -216,38 +211,15 @@ fun AboutScreen(onBack: () -> Unit, onChangelog: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Card {
-                // Folded by default, so people who want the list can open it and everyone else can skip past.
-                Column {
-                    val turn by animateFloatAsState(if (featuresOpen) 180f else 0f, label = "chevron")
-                    Row(
-                        Modifier.fillMaxWidth().clickable { featuresOpen = !featuresOpen }.padding(20.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text("What it does", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        MaterialIcon(
-                            R.drawable.ic_expand_more, size = 24, tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.rotate(turn),
-                        )
-                    }
-                    AnimatedVisibility(featuresOpen) {
-                        Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp)) {
-                            FEATURES.forEach { (icon, text) ->
-                                Row(Modifier.padding(vertical = 6.dp)) {
-                                    MaterialIcon(icon, size = 20, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 14.dp))
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            FeaturesCard(onSeeAll = onFeatures)
 
+            // Links: icon, title, grey line; GitHub, Changelog, the app's own links, Licence. Same in every app.
             Card {
-                Column {
-                    LinkRow("Changelog", "What's new in each version", dot = Attention.changelogUnread()) { onChangelog() }
-                    HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                    LinkRow("GitHub", "@$GITHUB_USER") { uri.openUri(GITHUB_PROFILE) }
+                Column(Modifier.padding(vertical = 8.dp)) {
+                    LinkRow(R.drawable.ic_code, "GitHub", "@$GITHUB_USER") { uri.openUri(GITHUB_PROFILE) }
+                    LinkRow(R.drawable.ic_history, "Changelog", "Everything that changed, version by version", dot = Attention.changelogUnread()) { onChangelog() }
+                    LinkRow(R.drawable.ic_code, "Source code", "github.com/$GITHUB_USER/heat-map") { uri.openUri(REPO_URL) }
+                    LinkRow(R.drawable.ic_description, "Licence", "GNU GPL 3.0 or later") { uri.openUri("$REPO_URL/blob/main/LICENSE") }
                 }
             }
 
@@ -260,13 +232,6 @@ fun AboutScreen(onBack: () -> Unit, onChangelog: () -> Unit) {
                             "You're free to use, study, share and change it; versions you share must stay open under " +
                             "the same licence, with their source code.",
                         style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        "Read the licence",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.clickable { uri.openUri("$REPO_URL/blob/main/LICENSE") }.padding(vertical = 8.dp),
                     )
                 }
             }
@@ -367,14 +332,80 @@ fun ClaudeMark(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun LinkRow(title: String, value: String, dot: Boolean = false, onClick: () -> Unit) {
+private fun LinkRow(@DrawableRes icon: Int, title: String, subtitle: String, dot: Boolean = false, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 16.dp),
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.width(110.dp))
-        Text(value, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+        MaterialIcon(icon, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.padding(start = 16.dp).weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         if (dot) AttentionDot()
+    }
+}
+
+@Composable
+private fun FeatureRow(@DrawableRes icon: Int, text: String) {
+    Row(Modifier.padding(vertical = 6.dp)) {
+        MaterialIcon(icon, size = 20, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 14.dp))
+    }
+}
+
+/** "What it does": the first three features, then "See all", which slides up [FeaturesSheet]. Same in every app. */
+@Composable
+private fun FeaturesCard(onSeeAll: () -> Unit) {
+    Card {
+        Column(Modifier.padding(top = 20.dp)) {
+            Text("What it does", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 20.dp))
+            Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 8.dp)) {
+                FEATURES.take(3).forEach { (icon, text) -> FeatureRow(icon, text) }
+            }
+            HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            Row(
+                Modifier.fillMaxWidth().clickable(onClick = onSeeAll).padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "See all ${FEATURES.size} features",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f),
+                )
+                MaterialIcon(R.drawable.ic_chevron_right, tint = MaterialTheme.colorScheme.primary)
+            }
+        }
+    }
+}
+
+/** Every feature on its own page (opened from "See all" on About), so the About page itself never shifts. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FeaturesScreen(onBack: () -> Unit) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    Scaffold(
+        modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            LargeTopAppBar(title = { Text("What it does") }, navigationIcon = { BackButton(onBack) }, scrollBehavior = scrollBehavior)
+        },
+    ) { inner ->
+        LazyColumn(
+            contentPadding = inner,
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+        ) {
+            item {
+                Text(
+                    "${FEATURES.size} features",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+            }
+            items(FEATURES) { (icon, text) -> FeatureRow(icon, text) }
+            item { Spacer(Modifier.height(24.dp)) }
+        }
     }
 }
 

@@ -386,10 +386,13 @@ back
 # About: folded features, the apps list and the credit at the bottom.
 tap_scrolling text "About"
 shot 10c-about 4
-tap text "What it does"
+# "See all N features" slides up a sheet with every feature; back closes it.
+xy=$(centre_match prefix "See all")
+if [ -n "$xy" ]; then adb shell input tap $xy; note "tapped See all at $xy"; else note "MISSING \"See all\" features row"; fi
 shot 10d-about-features 2
-# Fold the long feature list again, then scroll to the apps list and the credit.
-tap text "What it does"
+adb shell input swipe 540 1900 540 700 300
+shot 10d2-about-features-scrolled 2
+back
 sleep 1
 for i in 1 2 3 4 5 6; do adb shell input swipe 540 1800 540 300 300; done
 shot 10e-about-bottom 4
