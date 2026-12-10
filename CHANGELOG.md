@@ -16,8 +16,8 @@ The app shows the entries since your last version as "What's new" after an updat
 
 ### Changed
 
-- About looks the same as in Mycopi: "What it does" shows the first three features, and "See all" slides up a sheet
-  with the whole list, so the page no longer jumps; the links card has icons (GitHub, Changelog, Source code,
+- About looks the same as in Mycopi: "What it does" shows the first three features, and "See all" opens the whole list
+  on its own page, so the About page no longer jumps; the links card has icons (GitHub, Changelog, Source code,
   Licence).
 
 ## [2.72.1] - 2026-12-09

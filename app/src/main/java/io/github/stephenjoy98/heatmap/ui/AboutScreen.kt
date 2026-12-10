@@ -2,13 +2,9 @@ package io.github.stephenjoy98.heatmap.ui
 
 import io.github.stephenjoy98.heatmap.apps.AppsSection
 
-import androidx.compose.runtime.setValue
 
-import androidx.compose.runtime.getValue
 
-import androidx.compose.runtime.mutableStateOf
 
-import androidx.compose.runtime.saveable.rememberSaveable
 
 
 
@@ -31,6 +27,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -67,9 +65,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.annotation.DrawableRes
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.foundation.layout.navigationBarsPadding
 import io.github.stephenjoy98.heatmap.BuildConfig
 import io.github.stephenjoy98.heatmap.R
 import kotlin.math.PI
@@ -169,9 +164,8 @@ private val dataSources = listOf(
 /** Who made the app, its open-source licence, and the licences of everything it builds on. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AboutScreen(onBack: () -> Unit, onChangelog: () -> Unit) {
+fun AboutScreen(onBack: () -> Unit, onChangelog: () -> Unit, onFeatures: () -> Unit) {
     val uri = LocalUriHandler.current
-    var featuresOpen by rememberSaveable { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -217,7 +211,7 @@ fun AboutScreen(onBack: () -> Unit, onChangelog: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            FeaturesCard(onSeeAll = { featuresOpen = true })
+            FeaturesCard(onSeeAll = onFeatures)
 
             // Links: icon, title, grey line; GitHub, Changelog, the app's own links, Licence. Same in every app.
             Card {
@@ -257,7 +251,6 @@ fun AboutScreen(onBack: () -> Unit, onChangelog: () -> Unit) {
             MadeWith(modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 24.dp), onProfile = { uri.openUri(GITHUB_PROFILE) })
         }
     }
-    if (featuresOpen) FeaturesSheet { featuresOpen = false }
 }
 
 @Composable
@@ -387,23 +380,31 @@ private fun FeaturesCard(onSeeAll: () -> Unit) {
     }
 }
 
-/** Every feature, in a sheet that slides up and scrolls on its own, so the About page doesn't move. */
+/** Every feature on its own page (opened from "See all" on About), so the About page itself never shifts. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FeaturesSheet(onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp).navigationBarsPadding().padding(bottom = 24.dp),
+fun FeaturesScreen(onBack: () -> Unit) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    Scaffold(
+        modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            LargeTopAppBar(title = { Text("What it does") }, navigationIcon = { BackButton(onBack) }, scrollBehavior = scrollBehavior)
+        },
+    ) { inner ->
+        LazyColumn(
+            contentPadding = inner,
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
         ) {
-            Text("What it does", style = MaterialTheme.typography.headlineSmall)
-            Text(
-                "${FEATURES.size} features",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp, bottom = 12.dp),
-            )
-            FEATURES.forEach { (icon, text) -> FeatureRow(icon, text) }
+            item {
+                Text(
+                    "${FEATURES.size} features",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+            }
+            items(FEATURES) { (icon, text) -> FeatureRow(icon, text) }
+            item { Spacer(Modifier.height(24.dp)) }
         }
     }
 }

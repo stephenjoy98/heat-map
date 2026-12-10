@@ -41,13 +41,13 @@ travel stats, Insights (AI write-ups), backup and friends.
 ## About page: the same look in every app (user's rule, 2026-12-09)
 
 Every app built for the user (heat-map, Mycopi, the next one) gets this About page:
-Layout, top to bottom (user's rules 2026-12-09/10; the same `FeaturesCard`, `FeaturesSheet`, `FeatureRow`, `LinkRow`,
+Layout, top to bottom (user's rules 2026-12-09/10; the same `FeaturesCard`, `FeaturesScreen`, `FeatureRow`, `LinkRow`,
 `CreditsCard` composables in each app's ui/AboutScreen.kt — copy them; page `spacedBy(16.dp)`, cards padded 20 dp):
 - Header: app icon, name, "Version x.y.z · beta N" (or "· development build", bodyMedium), then a **short description
   of the app** (one or two sentences, bodyMedium, onSurfaceVariant).
 - **"What it does" card**: title, the **first 3 `FEATURES`** rows, a divider, then "See all N features ›" (titleSmall,
-  primary). Tapping it opens **`FeaturesSheet`** (ModalBottomSheet, skipPartiallyExpanded, scrolls on its own: "What
-  it does" headlineSmall, "N features", every row) so the page never shifts. Order `FEATURES` so the first three say
+  primary). Tapping it opens **`FeaturesScreen`**, its own page (large top bar "What it does", "N features", every row in a
+  LazyColumn) so About never shifts. (A bottom sheet was tried and glitched: its scroll fought the sheet's drag.) Order `FEATURES` so the first three say
   the most. Keep `FEATURES` in sync with every release.
 - **Links card**, rows = Material icon (onSurfaceVariant) + title (bodyLarge) + grey line (bodyMedium), padding 20/12 dp:
   **GitHub** · @stephenjoy98 (ic_code), **Changelog** · Everything that changed, version by version (ic_history), the
