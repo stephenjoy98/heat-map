@@ -232,7 +232,9 @@ fun MapLayersSheet(onDismiss: () -> Unit) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                         )
-                        if (colour != 0f) TextButton(onClick = { Prefs.setMapColour(dark, 0f) }) { Text("Reset") }
+                        // Reset goes back to this map type's own starting point (a quarter vivid for the standard dark map).
+                        val start = Prefs.defaultMapColour(dark)
+                        if (colour != start) TextButton(onClick = { Prefs.setMapColour(dark, start) }) { Text("Reset") }
                     }
                     Slider(value = colour, onValueChange = { Prefs.setMapColour(dark, it) }, valueRange = 0f..1f)
                     Row {
