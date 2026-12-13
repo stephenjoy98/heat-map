@@ -12,7 +12,7 @@ import androidx.compose.animation.togetherWith
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
@@ -57,7 +57,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextAlign
@@ -104,6 +104,8 @@ import kotlin.math.abs
 import androidx.annotation.DrawableRes
 import io.github.stephenjoy98.heatmap.R
 import kotlin.math.roundToInt
+import io.github.stephenjoy98.common.settings.*
+import io.github.stephenjoy98.common.ui.SwipeSnackbarHost
 
 /** Asks Settings to open a section when it next shows (set by MainActivity for notifications). */
 internal object SettingsNav {
@@ -284,7 +286,7 @@ fun SettingsScreen(
                                     Spacer(Modifier.width(8.dp))
                                     AttentionDot()
                                 }
-                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
@@ -498,22 +500,19 @@ fun SettingsScreen(
     }
 }
 
-/** A titled group of settings on a rounded card. */
+/**
+ * A titled group of settings, Gmail-style (same look as Toolkit and Mycopi): a small grey title, then the rows on a
+ * [TiledCard] where each [ItemDivider] is a 2 dp gap between tiles.
+ */
 @Composable
 internal fun Section(title: String, content: @Composable () -> Unit) {
     Text(
         title,
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp),
     )
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column { content() }
-    }
+    TiledCard { content() }
 }
 
 /**
@@ -592,9 +591,7 @@ private fun Recalculate3dRow(store: PointStore, snapToRoads: Boolean) {
 }
 
 @Composable
-internal fun ItemDivider() {
-    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-}
+internal fun ItemDivider() = TileGap()
 
 @Composable
 private fun ActionRow(title: String, subtitle: String, onClick: () -> Unit, color: Color = MaterialTheme.colorScheme.onSurface) {

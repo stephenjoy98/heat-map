@@ -10,7 +10,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.ui.graphics.Color
 import io.github.stephenjoy98.heatmap.data.Polyline
 import io.github.stephenjoy98.heatmap.data.RoadQuestion
@@ -264,7 +264,7 @@ private fun RoadQuestionCard(
                     label = { Text(option.label) },
                     leadingIcon = {
                         if (n == chosen) {
-                            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         } else {
                             Box(Modifier.size(10.dp).background(colors[n], CircleShape))
                         }

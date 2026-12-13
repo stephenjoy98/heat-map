@@ -24,11 +24,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -133,7 +133,7 @@ fun PlacesSection() {
             Modifier.fillMaxWidth().clickable { editing = newPlace(context, null) }.padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Icon(Icons.Rounded.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(16.dp))
             Text("Add a place", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
         }
@@ -248,7 +248,7 @@ private fun PlaceEditor(
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
-                    Tip("Cancel") { IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = "Cancel") } }
+                    Tip("Cancel") { IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = "Cancel") } }
                     Text(if (isNew) "Add a place" else "Edit place", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                     TextButton(
                         onClick = {
@@ -297,7 +297,7 @@ private fun PlaceEditor(
                             if (p != null) camera.animateTo(p.lat, p.lon, 16f)
                         }
                     }) {
-                        Icon(Icons.Filled.Place, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Place, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("Where I am now")
                     }

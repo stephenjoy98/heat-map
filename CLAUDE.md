@@ -42,7 +42,7 @@ travel stats, Insights (AI write-ups), backup and friends.
 
 Every app built for the user (heat-map, Mycopi, the next one) gets this About page:
 Layout, top to bottom (user's rules 2026-12-09/10; the same `FeaturesCard`, `FeaturesScreen`, `FeatureRow`, `LinkRow`,
-`CreditsCard` composables in each app's ui/AboutScreen.kt — copy them; page `spacedBy(16.dp)`, cards padded 20 dp):
+`CreditsCard` composables, from app-common's `about` package since 2.73.0 (FeaturesScreen stays in each app); page `spacedBy(16.dp)`, cards padded 20 dp):
 - Header: app icon, name, "Version x.y.z · beta N" (or "· development build", bodyMedium), then a **short description
   of the app** (one or two sentences, bodyMedium, onSurfaceVariant).
 - **"What it does" card**: title, the **first 3 `FEATURES`** rows, a divider, then "See all N features ›" (titleSmall,
@@ -61,15 +61,13 @@ Layout, top to bottom (user's rules 2026-12-09/10; the same `FeaturesCard`, `Fea
 - **At the very bottom**, centred, bodyLarge, tap opens the GitHub profile: "Made with ♥ by **@stephenjoy98** /
   with the help of ✳ **Claude** by Anthropic / in 🇨🇦 Canada" (three lines; heart = `ic_favorite` tinted #E53935,
   ✳ = `ClaudeMark` drawn on a Canvas in #D97757, flag = JoyPixels 🇨🇦; inline icons 1.3 em centred on the text).
-  Copy `MadeWith`, `inlineIcon` and `ClaudeMark` from heat-map's ui/AboutScreen.kt or Mycopi's. Apps without Coil
-  bundle the flag as `res/drawable-nodpi/joy_flag_ca.png` (from npm `emoji-assets`, png/64/1f1e8-1f1e6.png) and
-  credit JoyPixels in THIRD_PARTY_NOTICES.
+  `MadeWith` and `ClaudeMark` come from app-common, which bundles the flag as `joy_flag_ca.png` (npm `emoji-assets`,
+  png/64/1f1e8-1f1e6.png); credit JoyPixels in each app's THIRD_PARTY_NOTICES.
 
 - **Header**: icon (64 dp) at the side with the name and version beside it (not centred). Feature rows: icon 20 dp in onSurfaceVariant, top-aligned, 14 dp gap,
   6 dp vertical padding.
-- **Apps list** above the credit (user's request, 2026-12-09): `apps/AppCatalog.kt` + `apps/AppsSection.kt`, the same
-  files in every app (copy from heat-map or Mycopi, change only the package line and the R import; they need
-  `ic_open_in_new` and `ic_download`). "My apps" = installed (tap opens, hold for details), "More apps by
+- **Apps list** above the credit (user's request, 2026-12-09): app-common's `apps.AppCatalog` + `apps.AppsSection`
+  (with the receiver, `<queries>` and REQUEST_INSTALL_PACKAGES in its manifest). "My apps" = installed (tap opens, hold for details), "More apps by
   @stephenjoy98" = not installed (tap → sheet with the description, GitHub releases, Install). The list is
   **https://github.com/stephenjoy98/apps** (`apps.json` + `icons/<id>.png`, 256 px full-bleed square from the
   adaptive icon's safe zone; read from raw.githubusercontent.com, cached in filesDir/cacheDir). Manifest: `<queries>`
@@ -78,9 +76,51 @@ Layout, top to bottom (user's rules 2026-12-09/10; the same `FeaturesCard`, `Fea
   when that stable is numerically newer (`isNewer`), so betas never go backwards. **When a new app is made, add it to
   apps.json with its icon.**
 
+## Docs in every app (user's rule, 2026-12-12)
+
+Every app built for the user is open source and ships these docs from its first release (Toolkit 0.1.0 is the
+model; copy its files and adapt them). Keep them true with every release, alongside CHANGELOG and `FEATURES`.
+- **Code comments**: KDoc on every public class and function; say *why*, and explain Android quirks where they
+  bite (e.g. why a step waits for window focus). A new developer should be able to change a feature from the
+  comments and docs alone.
+- **README.md** (for users): what the app does, feature by feature; privacy (what leaves the phone and when);
+  install (release APK name, minimum Android); build (`./gradlew assembleDebug testDebugUnitTest`, any Gradle
+  properties); links to the docs below; licence.
+- **docs/ARCHITECTURE.md** (for developers): package layout tree, how pages/navigation work and how to add one,
+  how to add a feature/tool (every file to touch, incl. FEATURES, CHANGELOG, README, smoke test), each subsystem's
+  flow in order, storage (databases, prefs files), background jobs, tests and checks.
+- **CONTRIBUTING.md**: house rules (design/mockup first, Material 3 + Material icons, wide dialogs, privacy by
+  default, SemVer + CHANGELOG entry, comments), the checks to run before a PR, and the GPL contribution line.
+- **NOTICE** (copyright + licence, bundled third-party data) and **THIRD_PARTY_NOTICES.md** (table: component,
+  licence, use; test-only and server-only dependencies listed separately).
+- **CLAUDE.md**: working notes for the next session (rules, toolchain, keystore SHA-1, architecture, open items).
+- Any **server or extra component** gets its own README: endpoints, privacy rules it enforces, step-by-step
+  setup/deploy, local development and test commands, and how to change its format safely.
+
+## Shared code: app-common (user's request, 2026-12-13)
+
+- **https://github.com/stephenjoy98/app-common** (public) holds everything the apps share, so one change reaches every
+  app: `AppTheme` (neutral schemes, Colours from wallpaper, Material expressive, `LocalExpressive`, `spatialSpring`),
+  Gmail-style settings tiles (`SettingsGroup(title) { tile(highlight) { SettingRow(..., new = true) } }`, `TiledCard` +
+  `TileGap()`, `NewBadge`), About parts (`AboutCard`, `LinkRow`, `FeaturesCard`, `FeatureRow`, `CreditsCard`, `MadeWith`,
+  `ClaudeMark`, `GITHUB_USER`), the apps list (`AppsSection`, `AppCatalog`, `CatalogInstallReceiver` + its manifest
+  entries), `SwipeSnackbarHost`, the JoyPixels flag and **every `ic_*` icon** (Material **Round**: filled, rounded
+  corners; new ones with app-common's `tools/make_icons.py`; Compose `Icons.Rounded` / `Icons.AutoMirrored.Rounded`).
+- It is the `app-common/` git submodule, built from source as Gradle module `:common` (settings.gradle.kts), with
+  `android.nonTransitiveRClass=false` so app code keeps writing `R.drawable.ic_*`. CI checks it out with
+  `submodules: recursive`; Dependabot (`gitsubmodule`) opens a PR when it moves. Clone with `--recurse-submodules` or
+  run `git submodule update --init`.
+- Change shared things **in app-common** (never fork a copy into an app): edit, build, push its `main`, then in each
+  app `git submodule update --remote app-common`, build, commit (version + CHANGELOG if people will see it). Keep its
+  API stable (new parameters get defaults). The app keeps only its own bits: a thin `ui/Theme.kt` that feeds its prefs
+  to `AppTheme`, its About text, `FEATURES` and `LIBRARIES`. Rules still apply: settings rows are tiles (outer corners
+  24 dp expressive / 16 dp, inner 4 dp, 2 dp gaps), a new feature's tile is highlighted with a NEW badge until people
+  have tried it, theme buttons Light · Dark · System.
+
 ## Same theme in every app (user's rule, 2026-12-09)
 
-- Theme.kt's dark and light colour schemes are identical across apps (neutral near-black, near-white accent; light =
+- app-common's `AppTheme`: the dark and light colour schemes are identical across apps (heat-map alone passes its own
+  orange `lightScheme`, as it had before) (neutral near-black, near-white accent; light =
   white cards on grey), with `baseTypography` (a size up, no letter spacing), expressive shapes/type/springs.
 - Settings › Appearance has the same three controls everywhere: Theme (Light/Dark/System), **Colours from
   wallpaper** (Monet, Android 12+, on by default) and **Material expressive** (shapes, type, motion; on by default).
@@ -121,7 +161,7 @@ Layout, top to bottom (user's rules 2026-12-09/10; the same `FeaturesCard`, `Fea
 
 ## Versioning and releases (SemVer)
 
-- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.72.2**).
+- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.73.0**).
   versionCode = MAJOR*10000 + MINOR*100 + PATCH (minor/patch < 100). Build fails if CHANGELOG.md has no
   `## [x.y.z]` entry for it.
 - Rules agreed with the user: MAJOR = breaks existing data/backups/sharing; MINOR = new features (also
@@ -318,7 +358,7 @@ Layout, top to bottom (user's rules 2026-12-09/10; the same `FeaturesCard`, `Fea
   chips hidden behind the filter button, Review named **Insights**, **Google Material icons, not emoji** (since 2.29.0; the one exception the user asked for: JoyPixels
   flags/globes in the profile's country/city/continent lists and the 🇨🇦 on About, `JoyEmoji` in ui/JoyEmoji.kt;
   `MaterialIcon(R.drawable.ic_*)` in ui/MaterialIcon.kt; add icons as vector drawables generated from the npm package
-  `@material-design-icons/svg` outlined SVGs — material-icons-extended isn't used, it would bloat the unminified APK),
+  `@material-design-icons/svg` **Round** SVGs (filled, rounded corners: every app since 2.73.0, the user's pick from 6 styles, 2026-12-13) with app-common's `tools/make_icons.py` (every `ic_*` lives in app-common now); place icons regenerate from the source name in each file's header; Compose `Icons.Rounded`/`Icons.AutoMirrored.Rounded` only — material-icons-extended isn't used, it would bloat the unminified APK),
   neutral near-white accent in the default dark theme (no orange in the UI) but **map elements are never
   Material-themed**: 3D ribbon `#FF7A1A`, preview lines/rings/edit dots use `MapAccent` (Theme.kt), graphs use `ChartColors` (Theme.kt, bright like the mode bars), text a size up
   from Material defaults with no letter spacing (`baseTypography` in Theme.kt, user compares with Gmail/Claude apps), units setting respected everywhere (`Units`), long-press tooltips on icon buttons.

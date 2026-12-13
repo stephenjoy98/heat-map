@@ -12,6 +12,7 @@ The app shows the same list under **Account → About**.
 
 | Library | Licence |
 | --- | --- |
+| [app-common](https://github.com/stephenjoy98/app-common) (the owner's shared theme, settings tiles, About parts, apps list and icons; a git submodule) | GPL-3.0-or-later | Shared look of every app by @stephenjoy98 |
 | Jetpack Compose, Material 3, AndroidX (Core, Activity, Lifecycle, WorkManager, Credentials) | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 | Health Connect client | Apache License 2.0 |
 | Kotlin standard library, kotlinx.coroutines | Apache License 2.0 |

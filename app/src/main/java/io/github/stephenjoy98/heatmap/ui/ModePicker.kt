@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -83,7 +83,7 @@ fun ColumnScope.ModeMenuItems(current: TravelMode?, onPick: (TravelMode) -> Unit
                 )
             },
             leadingIcon = { ModeDot(m, if (sub) 10.dp else 12.dp) },
-            trailingIcon = { if (m == current) Icon(Icons.Filled.Check, contentDescription = "Current") },
+            trailingIcon = { if (m == current) Icon(Icons.Rounded.Check, contentDescription = "Current") },
             onClick = { onPick(m) },
             modifier = if (sub) Modifier.padding(start = 20.dp) else Modifier,
         )
@@ -119,7 +119,7 @@ fun ModeDropdown(
                     Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(selected?.fullLabel ?: "Pick a travel mode", style = MaterialTheme.typography.bodyLarge)
                 }
-                Icon(Icons.Filled.ArrowDropDown, contentDescription = "Choose")
+                Icon(Icons.Rounded.ArrowDropDown, contentDescription = "Choose")
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {

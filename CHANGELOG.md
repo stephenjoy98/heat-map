@@ -12,6 +12,15 @@ The app shows the entries since your last version as "What's new" after an updat
 
 ## [Unreleased]
 
+## [2.73.0] - 2026-12-13
+
+### Changed
+- **Settings look like Gmail's**: every setting is its own rounded tile, with small gaps instead of lines between
+  them, the same in all my apps.
+- **Filled icons** with rounded corners everywhere, instead of outlines, the same in all my apps.
+- Under the hood: the look all my apps share (theme, settings tiles, About page, icons) now comes from one shared
+  library, app-common, so they stay alike.
+
 ## [2.72.2] - 2026-12-10
 
 ### Changed

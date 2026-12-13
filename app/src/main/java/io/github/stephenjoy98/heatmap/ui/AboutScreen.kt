@@ -1,6 +1,5 @@
 package io.github.stephenjoy98.heatmap.ui
 
-import io.github.stephenjoy98.heatmap.apps.AppsSection
 
 
 
@@ -30,7 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -70,9 +69,9 @@ import io.github.stephenjoy98.heatmap.R
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import io.github.stephenjoy98.common.apps.*
+import io.github.stephenjoy98.common.about.*
 
-private const val GITHUB_USER = "stephenjoy98"
-private const val GITHUB_PROFILE = "https://github.com/$GITHUB_USER"
 private const val REPO_URL = "https://github.com/$GITHUB_USER/heat-map"
 
 /** What the app does, in a few lines for the About page. */
@@ -134,10 +133,8 @@ private fun AppIcon(modifier: Modifier = Modifier) {
     }
 }
 
-/** A library or data source the app uses, and the licence it's used under. */
-private class Credit(val name: String, val licence: String, val url: String)
-
 private val libraries = listOf(
+    Credit("app-common (shared look of @stephenjoy98's apps)", "GNU GPL 3.0 or later", "https://github.com/stephenjoy98/app-common"),
     Credit("Jetpack Compose, Material 3 and AndroidX", "Apache License 2.0", "https://developer.android.com/jetpack/androidx"),
     Credit("Kotlin and kotlinx.coroutines", "Apache License 2.0", "https://github.com/Kotlin/kotlinx.coroutines"),
     Credit("MapLibre Native for Android", "BSD 2-Clause License", "https://github.com/maplibre/maplibre-native"),
@@ -211,19 +208,19 @@ fun AboutScreen(onBack: () -> Unit, onChangelog: () -> Unit, onFeatures: () -> U
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            FeaturesCard(onSeeAll = onFeatures)
+            FeaturesCard(FEATURES, onSeeAll = onFeatures)
 
             // Links: icon, title, grey line; GitHub, Changelog, the app's own links, Licence. Same in every app.
-            Card {
+            AboutCard(padding = 0.dp) {
                 Column(Modifier.padding(vertical = 8.dp)) {
                     LinkRow(R.drawable.ic_code, "GitHub", "@$GITHUB_USER") { uri.openUri(GITHUB_PROFILE) }
-                    LinkRow(R.drawable.ic_history, "Changelog", "Everything that changed, version by version", dot = Attention.changelogUnread()) { onChangelog() }
+                    LinkRow(R.drawable.ic_history, "Changelog", "Everything that changed, version by version", trailing = if (Attention.changelogUnread()) { { AttentionDot() } } else null) { onChangelog() }
                     LinkRow(R.drawable.ic_code, "Source code", "github.com/$GITHUB_USER/heat-map") { uri.openUri(REPO_URL) }
                     LinkRow(R.drawable.ic_description, "Licence", "GNU GPL 3.0 or later") { uri.openUri("$REPO_URL/blob/main/LICENSE") }
                 }
             }
 
-            Card {
+            AboutCard(padding = 0.dp) {
                 Column(Modifier.padding(20.dp)) {
                     Text("Open source", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(6.dp))
@@ -249,133 +246,6 @@ fun AboutScreen(onBack: () -> Unit, onChangelog: () -> Unit, onFeatures: () -> U
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             )
             MadeWith(modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 24.dp), onProfile = { uri.openUri(GITHUB_PROFILE) })
-        }
-    }
-}
-
-@Composable
-private fun Card(content: @Composable () -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth(),
-        content = content,
-    )
-}
-
-/** "Made with ♥ by @stephenjoy98 with the help of ✳ Claude by Anthropic in 🇨🇦 Canada". */
-@Composable
-private fun MadeWith(modifier: Modifier = Modifier, onProfile: () -> Unit) {
-    val inline = mapOf(
-        "heart" to inlineIcon { MaterialIcon(R.drawable.ic_favorite, size = 20, tint = Color(0xFFE53935)) },
-        "claude" to inlineIcon { ClaudeMark(Modifier.size(20.dp)) },
-        "canada" to inlineIcon { JoyEmoji("🇨🇦", size = 20) },
-    )
-    val accent = MaterialTheme.colorScheme.primary
-    val text = buildAnnotatedString {
-        append("Made with ")
-        appendInlineContent("heart", "love")
-        append(" by ")
-        withStyle(SpanStyle(color = accent, fontWeight = FontWeight.SemiBold)) { append("@$GITHUB_USER") }
-        append("\nwith the help of ")
-        appendInlineContent("claude", "Claude logo")
-        append(" ")
-        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("Claude") }
-        append(" by Anthropic\nin ")
-        appendInlineContent("canada", "Canadian flag")
-        append(" Canada")
-    }
-    Text(
-        text,
-        inlineContent = inline,
-        style = MaterialTheme.typography.bodyLarge,
-        textAlign = TextAlign.Center,
-        modifier = modifier.clickable(onClick = onProfile),
-    )
-}
-
-// Centred on the middle of the letters (not the line box), and centred within its space, so each picture sits
-// level with the words around it.
-private fun inlineIcon(content: @Composable () -> Unit) = InlineTextContent(
-    Placeholder(width = 1.3.em, height = 1.3.em, placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter),
-) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
-}
-
-/** A simplified drawing of Claude's spark mark: tapered rays of uneven length in Claude's orange. */
-@Composable
-fun ClaudeMark(modifier: Modifier = Modifier) {
-    val orange = Color(0xFFD97757)
-    // Relative ray lengths, going round clockwise from the top.
-    val rays = floatArrayOf(1f, 0.78f, 0.92f, 0.7f, 1f, 0.82f, 0.9f, 0.74f, 0.96f, 0.8f, 0.88f, 0.72f)
-    Canvas(modifier) {
-        val c = Offset(size.width / 2, size.height / 2)
-        val max = size.minDimension / 2
-        val base = max * 0.12f
-        rays.forEachIndexed { i, len ->
-            val a = (i * 2 * PI / rays.size - PI / 2).toFloat()
-            val tip = Offset(c.x + cos(a) * max * len, c.y + sin(a) * max * len)
-            val side = Offset(-sin(a) * base, cos(a) * base)
-            drawPath(
-                Path().apply {
-                    moveTo(c.x + side.x, c.y + side.y)
-                    lineTo(tip.x + side.x * 0.35f, tip.y + side.y * 0.35f)
-                    lineTo(tip.x - side.x * 0.35f, tip.y - side.y * 0.35f)
-                    lineTo(c.x - side.x, c.y - side.y)
-                    close()
-                },
-                orange,
-            )
-        }
-        drawCircle(orange, radius = base * 1.4f, center = c)
-    }
-}
-
-@Composable
-private fun LinkRow(@DrawableRes icon: Int, title: String, subtitle: String, dot: Boolean = false, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        MaterialIcon(icon, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Column(Modifier.padding(start = 16.dp).weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        if (dot) AttentionDot()
-    }
-}
-
-@Composable
-private fun FeatureRow(@DrawableRes icon: Int, text: String) {
-    Row(Modifier.padding(vertical = 6.dp)) {
-        MaterialIcon(icon, size = 20, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 14.dp))
-    }
-}
-
-/** "What it does": the first three features, then "See all", which slides up [FeaturesSheet]. Same in every app. */
-@Composable
-private fun FeaturesCard(onSeeAll: () -> Unit) {
-    Card {
-        Column(Modifier.padding(top = 20.dp)) {
-            Text("What it does", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 20.dp))
-            Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 8.dp)) {
-                FEATURES.take(3).forEach { (icon, text) -> FeatureRow(icon, text) }
-            }
-            HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
-            Row(
-                Modifier.fillMaxWidth().clickable(onClick = onSeeAll).padding(horizontal = 20.dp, vertical = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    "See all ${FEATURES.size} features",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f),
-                )
-                MaterialIcon(R.drawable.ic_chevron_right, tint = MaterialTheme.colorScheme.primary)
-            }
         }
     }
 }
@@ -409,17 +279,3 @@ fun FeaturesScreen(onBack: () -> Unit) {
     }
 }
 
-@Composable
-private fun CreditsCard(title: String, credits: List<Credit>, open: (String) -> Unit) {
-    Card {
-        Column(Modifier.padding(vertical = 12.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
-            for (c in credits) {
-                Column(Modifier.fillMaxWidth().clickable { open(c.url) }.padding(horizontal = 20.dp, vertical = 10.dp)) {
-                    Text(c.name, style = MaterialTheme.typography.bodyLarge)
-                    Text(c.licence, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-    }
-}

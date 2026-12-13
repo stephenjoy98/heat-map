@@ -37,7 +37,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -208,7 +208,7 @@ fun ZoomButtons(camera: MapCamera, modifier: Modifier = Modifier) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Tip("Zoom in") {
                 IconButton(onClick = { camera.zoomIn() }, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Filled.Add, contentDescription = "Zoom in")
+                    Icon(Icons.Rounded.Add, contentDescription = "Zoom in")
                 }
             }
             HorizontalDivider(Modifier.width(28.dp), color = MaterialTheme.colorScheme.outlineVariant)

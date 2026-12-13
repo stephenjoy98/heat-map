@@ -291,8 +291,15 @@ The next push (or *Run workflow* on the Actions tab) builds an APK with everythi
 Requires JDK 17 and the Android SDK (API 36).
 
 ```sh
-./gradlew assembleDebug
+git clone --recurse-submodules https://github.com/stephenjoy98/heat-map.git
+./gradlew assembleDebug testDebugUnitTest
 ```
+
+The look shared by the owner's apps (theme, settings tiles, About page, icons) comes from the
+[app-common](https://github.com/stephenjoy98/app-common) submodule; after a plain clone run `git submodule update --init`.
+
+How the code fits together: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). How to change it:
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## How it works
 

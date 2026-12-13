@@ -52,10 +52,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
@@ -117,6 +117,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import io.github.stephenjoy98.common.theme.spatialSpring
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -559,7 +560,7 @@ fun MapScreen(contentPadding: PaddingValues, snackbar: SnackbarHostState, resume
                             },
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            if (following) MaterialIcon(R.drawable.ic_navigation) else Icon(Icons.Filled.LocationOn, contentDescription = null)
+                            if (following) MaterialIcon(R.drawable.ic_navigation) else Icon(Icons.Rounded.LocationOn, contentDescription = null)
                         }
                     }
                     ZoomButtons(camera)
@@ -739,7 +740,7 @@ private fun ControlPanel(
                         // Stop symbol.
                         Box(Modifier.size(20.dp).background(Color.White, RoundedCornerShape(3.dp)))
                     } else {
-                        Icon(Icons.Filled.PlayArrow, contentDescription = "Start recording", modifier = Modifier.size(34.dp), tint = Color.White)
+                        Icon(Icons.Rounded.PlayArrow, contentDescription = "Start recording", modifier = Modifier.size(34.dp), tint = Color.White)
                     }
                 }
             }
@@ -779,7 +780,7 @@ private fun ControlPanel(
             }
             Tip("Trip type and interval") {
                 Icon(
-                    Icons.Filled.KeyboardArrowUp,
+                    Icons.Rounded.KeyboardArrowUp,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(end = 4.dp),
