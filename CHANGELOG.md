@@ -15,8 +15,8 @@ The app shows the entries since your last version as "What's new" after an updat
 ## [2.74.0] - 2026-12-13
 
 ### Added
-- **Neon Coast** map theme in the layers sheet, next to Default and Terrain: warm sand, palm-green parks, sea-teal
-  water, blush main roads and sunset-pink highways by day; navy land, deep indigo water with violet shallows,
+- **Neon Coast** map theme in the layers sheet, next to Default and Terrain: pale grey-blue land, white streets with
+  cream-yellow highways, sea-blue water, mint parks and periwinkle buildings by day; navy land, deep indigo water with violet shallows,
   periwinkle buildings, pale lavender-grey roads and teal-green parks by night. It follows the app's light or dark theme; Map colours (muted to vivid) is for the Default map.
 
 ## [2.73.0] - 2026-12-13

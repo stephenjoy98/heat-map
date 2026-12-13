@@ -105,8 +105,8 @@ object VectorMaps {
     )
 
     /**
-     * Neon Coast: an original beach-city colour theme. By day warm sand, palm-green parks, sea-teal water, white
-     * streets, blush main roads and sunset-pink highways; by night navy land, deep indigo water with violet
+     * Neon Coast: an original beach-city colour theme. By day pale grey-blue land, white streets with cream-yellow
+     * highways, sea-blue water, mint parks and periwinkle buildings; by night navy land, deep indigo water with violet
      * shallows, periwinkle buildings, pale lavender-grey roads and teal-green parks.
      */
     fun applyCoast(style: Style, dark: Boolean) {
@@ -163,11 +163,13 @@ object VectorMaps {
         val label: Int, val waterLabel: Int, val halo: Int,
     )
 
+    // Day: the colour palette the user picked from reference screenshots (colours only): pale grey-blue land, white
+    // streets with cream-yellow highways, sea-blue water, mint parks and periwinkle buildings.
     private val coastLight = CoastPalette(
-        background = c("#F4E9DA"), landuse = c("#EFE1CD"), park = c("#A9D39A"), beach = c("#F7DDB0"), water = c("#549CB4"),
-        building = c("#E8D2C2"), minorRoad = c("#FFFFFF"), majorRoad = c("#F3C9D5"), highway = c("#E8689A"),
-        casing = c("#C98AA2"), rail = c("#B77B9D"), border = c("#B77B9D"), label = c("#4A2340"), waterLabel = c("#123F52"),
-        halo = c("#FFF6EC"),
+        background = c("#D5DBE5"), landuse = c("#DCE1EB"), park = c("#9FD9BB"), beach = c("#EEDDA8"), water = c("#5BB4D0"),
+        building = c("#98B6D4"), minorRoad = c("#FEFEFB"), majorRoad = c("#FEFEFB"), highway = c("#F1EAC4"),
+        casing = c("#C3C9D6"), rail = c("#9AA3B8"), border = c("#B0B8C8"), label = c("#3B4558"), waterLabel = c("#1E5C74"),
+        halo = c("#FFFFFF"),
     )
     // Night: the colour palette the user picked from reference screenshots (colours only): deep indigo water with
     // violet shallows, navy land, periwinkle buildings, pale lavender-grey streets and teal-green parks.
