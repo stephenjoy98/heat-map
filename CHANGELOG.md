@@ -12,6 +12,13 @@ The app shows the entries since your last version as "What's new" after an updat
 
 ## [Unreleased]
 
+## [2.73.1] - 2026-12-13
+
+### Changed
+
+- The list of my other apps on the About page shows straight away, even offline on a new install. It now comes from
+  the same shared library as the rest of the look.
+
 ## [2.73.0] - 2026-12-13
 
 ### Changed

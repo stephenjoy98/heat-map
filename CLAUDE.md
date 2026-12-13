@@ -69,12 +69,13 @@ Layout, top to bottom (user's rules 2026-12-09/10; the same `FeaturesCard`, `Fea
 - **Apps list** above the credit (user's request, 2026-12-09): app-common's `apps.AppCatalog` + `apps.AppsSection`
   (with the receiver, `<queries>` and REQUEST_INSTALL_PACKAGES in its manifest). "My apps" = installed (tap opens, hold for details), "More apps by
   @stephenjoy98" = not installed (tap → sheet with the description, GitHub releases, Install). The list is
-  **https://github.com/stephenjoy98/apps** (`apps.json` + `icons/<id>.png`, 256 px full-bleed square from the
-  adaptive icon's safe zone; read from raw.githubusercontent.com, cached in filesDir/cacheDir). Manifest: `<queries>`
+  **app-common's `common/src/main/assets/apps/`** (`apps.json` + `icons/<id>.png`, 256 px full-bleed square from the
+  adaptive icon's safe zone; bundled in the APK, refreshed from raw.githubusercontent.com, cached in filesDir/cacheDir;
+  moved there from stephenjoy98/apps in 2.73.1, which stays frozen for older builds). Manifest: `<queries>`
   with the MAIN/LAUNCHER intent, `.apps.CatalogInstallReceiver` (not exported), REQUEST_INSTALL_PACKAGES. Install =
   `releases/latest` of the app's repo, asset matching the entry's `apk` regex, PackageInstaller session; "Update" only
   when that stable is numerically newer (`isNewer`), so betas never go backwards. **When a new app is made, add it to
-  apps.json with its icon.**
+  app-common's apps.json with its icon.**
 
 ## Docs in every app (user's rule, 2026-12-12)
 
@@ -161,7 +162,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning and releases (SemVer)
 
-- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.73.0**).
+- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.73.1**).
   versionCode = MAJOR*10000 + MINOR*100 + PATCH (minor/patch < 100). Build fails if CHANGELOG.md has no
   `## [x.y.z]` entry for it.
 - Rules agreed with the user: MAJOR = breaks existing data/backups/sharing; MINOR = new features (also
