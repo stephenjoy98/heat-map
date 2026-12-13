@@ -106,8 +106,8 @@ object VectorMaps {
 
     /**
      * Neon Coast: an original beach-city colour theme. By day warm sand, palm-green parks, sea-teal water, white
-     * streets, blush main roads and sunset-pink highways; by night deep plum land, dark teal water, mauve main
-     * roads and neon-pink highways with a soft glow under them.
+     * streets, blush main roads and sunset-pink highways; by night navy land, deep indigo water with violet
+     * shallows, periwinkle buildings, pale lavender-grey roads and teal-green parks.
      */
     fun applyCoast(style: Style, dark: Boolean) {
         if (!style.isFullyLoaded) return
@@ -143,11 +143,6 @@ object VectorMaps {
                         else -> k.minorRoad
                     }
                     layer.setProperties(PropertyFactory.lineColor(colour))
-                    // At night the highways glow: a wide, blurred, see-through copy of the road under it. (Ordinary main
-                    // roads are most streets on this map, so they stay a softer colour without glow.)
-                    if (dark && "casing" !in id && colour == k.highway) {
-                        addGlow(style, layer, colour)
-                    }
                 }
                 is SymbolLayer -> if ("shield" in id) {
                     layer.setProperties(PropertyFactory.textColor("#1F1F1F"), PropertyFactory.iconOpacity(if (dark) 0.85f else 1f))
@@ -159,30 +154,6 @@ object VectorMaps {
                 }
             }
         }
-    }
-
-    private fun addGlow(style: Style, road: LineLayer, colour: Int) {
-        val glowId = COAST_GLOW + road.id
-        if (style.getLayer(glowId) != null) return
-        val glow = LineLayer(glowId, road.sourceId).withSourceLayer(road.sourceLayer)
-        road.filter?.let { glow.withFilter(it) }
-        glow.setProperties(
-            PropertyFactory.lineColor(colour),
-            PropertyFactory.lineOpacity(0.32f),
-            PropertyFactory.lineWidth(
-                Expression.interpolate(
-                    Expression.exponential(1.5f), Expression.zoom(),
-                    Expression.stop(8, 3f), Expression.stop(12, 8f), Expression.stop(15, 16f), Expression.stop(18, 34f),
-                )
-            ),
-            PropertyFactory.lineBlur(
-                Expression.interpolate(
-                    Expression.exponential(1.5f), Expression.zoom(),
-                    Expression.stop(8, 2f), Expression.stop(12, 6f), Expression.stop(15, 12f), Expression.stop(18, 24f),
-                )
-            ),
-        )
-        runCatching { style.addLayerBelow(glow, road.id) }
     }
 
     /** Neon Coast's colours, by day or by night. */
@@ -198,11 +169,13 @@ object VectorMaps {
         casing = c("#C98AA2"), rail = c("#B77B9D"), border = c("#B77B9D"), label = c("#4A2340"), waterLabel = c("#123F52"),
         halo = c("#FFF6EC"),
     )
+    // Night: the colour palette the user picked from reference screenshots (colours only): deep indigo water with
+    // violet shallows, navy land, periwinkle buildings, pale lavender-grey streets and teal-green parks.
     private val coastDark = CoastPalette(
-        background = c("#1E1428"), landuse = c("#22172E"), park = c("#163A36"), beach = c("#3A2A44"), water = c("#1D4C5C"),
-        building = c("#2D2140"), minorRoad = c("#33264A"), majorRoad = c("#5E3A72"), highway = c("#FF5FA8"),
-        casing = c("#12091A"), rail = c("#72375F"), border = c("#72375F"), label = c("#F1D9F2"), waterLabel = c("#7FE3EE"),
-        halo = c("#1E1428"),
+        background = c("#232951"), landuse = c("#1F2549"), park = c("#1E7F68"), beach = c("#4F3E6D"), water = c("#171633"),
+        building = c("#505F95"), minorRoad = c("#7F8BA8"), majorRoad = c("#A9AEC6"), highway = c("#C4C0CF"),
+        casing = c("#2D335A"), rail = c("#6B7D9E"), border = c("#7B5F88"), label = c("#E6E4EE"), waterLabel = c("#B9B6D6"),
+        halo = c("#171633"),
     )
 
     private const val COAST_GLOW = "coast-glow-"

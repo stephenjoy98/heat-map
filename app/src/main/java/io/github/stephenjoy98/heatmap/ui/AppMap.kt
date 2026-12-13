@@ -425,6 +425,8 @@ private class VectorMapHolder(context: Context) {
             if (look.coast) VectorMaps.applyCoast(style, look.dark) else if (look.dark) VectorMaps.applyDark(style)
             if (look.terrain) VectorMaps.addTerrain(style, look.dark)
             if (look.buildings) VectorMaps.addBuildings(style, look.dark)
+            // Neon Coast colours the 3D buildings too, once they're there.
+            if (look.coast && look.buildings) VectorMaps.applyCoast(style, look.dark)
             onLoaded(style)
             styleVersion++
         }

@@ -41,7 +41,7 @@ up to your Google account, and lets you compare explored areas with friends.
 - **Check your height**: tap the altimeter to compare GPS with the ground height and the barometer.
 - **Time at your places** on the Profile, and an icon of your choice for each saved place.
 - **Idle** travel mode for time spent sitting somewhere: never matched to roads, no CO₂.
-- **Map layers** (layers button on the right, like Google Maps): **Default**, **Terrain** or **Neon Coast** map type (Neon Coast: an original beach-city colour theme, sand and sea teal with sunset-pink highways by day, plum with glowing neon-pink highways by night)
+- **Map layers** (layers button on the right, like Google Maps): **Default**, **Terrain** or **Neon Coast** map type (Neon Coast: an original beach-city colour theme, sand and sea teal with sunset-pink highways by day, navy and indigo with periwinkle buildings and lavender-grey roads by night)
   (hill shading from the keyless [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)), and **3D buildings** under Map details, shown on
   the flat map and when tilted. Tilting the map (compass or two fingers) shows your routes in **3D**: every dot records its elevation, and
   routes are drawn as an orange ribbon at their recorded height (above a fixed low point of everything
