@@ -329,7 +329,7 @@ private fun DrawScope.drawCoastArt(dark: Boolean) {
     for (i in 1..3) drawLine(street, Offset(w * 0.15f * i, 0f), Offset(w * 0.15f * i, h), strokeWidth = w * 0.03f)
     drawLine(street, Offset(0f, h * 0.3f), Offset(w * 0.64f, h * 0.3f), strokeWidth = w * 0.03f)
     drawLine(pink, Offset(0f, h * 0.55f), Offset(w * 0.66f, h * 0.55f), strokeWidth = w * 0.06f)
-    drawRect(if (dark) Color(0xFF445189) else Color(0xFF7F96C8), topLeft = Offset(w * 0.05f, h * 0.65f), size = androidx.compose.ui.geometry.Size(w * 0.18f, h * 0.2f))
+    drawRect(if (dark) Color(0xFF3D4878) else Color(0xFF7F96C8), topLeft = Offset(w * 0.05f, h * 0.65f), size = androidx.compose.ui.geometry.Size(w * 0.18f, h * 0.2f))
     drawLine(highway, Offset(w * 0.3f, 0f), Offset(w * 0.4f, h), strokeWidth = w * 0.07f)
 }
 

@@ -198,7 +198,7 @@ object VectorMaps {
     // violet shallows, navy land, buildings in the darker "enterable" blue, pale lavender-grey streets and teal-green parks.
     private val coastDark = CoastPalette(
         background = c("#232951"), landuse = c("#1F2549"), park = c("#1E7F68"), beach = c("#4F3E6D"), water = c("#171633"),
-        building = c("#445189"), minorRoad = c("#7F8BA8"), majorRoad = c("#A9AEC6"), highway = c("#C4C0CF"),
+        building = c("#3D4878"), minorRoad = c("#7F8BA8"), majorRoad = c("#A9AEC6"), highway = c("#C4C0CF"),
         casing = c("#2D335A"), rail = c("#6B7D9E"), border = c("#7B5F88"), label = c("#E6E4EE"), waterLabel = c("#B9B6D6"),
         halo = c("#171633"),
     )
