@@ -106,8 +106,8 @@ object VectorMaps {
 
     /**
      * Neon Coast: an original beach-city colour theme. By day warm sand, palm-green parks, sea-teal water, white
-     * streets, sunset-pink main roads and orange highways; by night deep plum land, dark teal water and main roads
-     * in neon pink and purple with a soft glow under them.
+     * streets, blush main roads and sunset-pink highways; by night deep plum land, dark teal water, mauve main
+     * roads and neon-pink highways with a soft glow under them.
      */
     fun applyCoast(style: Style, dark: Boolean) {
         if (!style.isFullyLoaded) return
@@ -143,8 +143,9 @@ object VectorMaps {
                         else -> k.minorRoad
                     }
                     layer.setProperties(PropertyFactory.lineColor(colour))
-                    // At night the main roads glow: a wide, blurred, see-through copy of the road under it.
-                    if (dark && "casing" !in id && colour != k.minorRoad && (colour == k.highway || colour == k.majorRoad)) {
+                    // At night the highways glow: a wide, blurred, see-through copy of the road under it. (Ordinary main
+                    // roads are most streets on this map, so they stay a softer colour without glow.)
+                    if (dark && "casing" !in id && colour == k.highway) {
                         addGlow(style, layer, colour)
                     }
                 }
@@ -167,7 +168,7 @@ object VectorMaps {
         road.filter?.let { glow.withFilter(it) }
         glow.setProperties(
             PropertyFactory.lineColor(colour),
-            PropertyFactory.lineOpacity(0.38f),
+            PropertyFactory.lineOpacity(0.32f),
             PropertyFactory.lineWidth(
                 Expression.interpolate(
                     Expression.exponential(1.5f), Expression.zoom(),
@@ -193,13 +194,13 @@ object VectorMaps {
 
     private val coastLight = CoastPalette(
         background = c("#F4E9DA"), landuse = c("#EFE1CD"), park = c("#A9D39A"), beach = c("#F7DDB0"), water = c("#549CB4"),
-        building = c("#E8D2C2"), minorRoad = c("#FFFFFF"), majorRoad = c("#E896AC"), highway = c("#F2A65A"),
+        building = c("#E8D2C2"), minorRoad = c("#FFFFFF"), majorRoad = c("#F3C9D5"), highway = c("#E8689A"),
         casing = c("#C98AA2"), rail = c("#B77B9D"), border = c("#B77B9D"), label = c("#4A2340"), waterLabel = c("#123F52"),
         halo = c("#FFF6EC"),
     )
     private val coastDark = CoastPalette(
         background = c("#1E1428"), landuse = c("#22172E"), park = c("#163A36"), beach = c("#3A2A44"), water = c("#1D4C5C"),
-        building = c("#2D2140"), minorRoad = c("#3B2B55"), majorRoad = c("#FF5FA8"), highway = c("#A86BFF"),
+        building = c("#2D2140"), minorRoad = c("#33264A"), majorRoad = c("#5E3A72"), highway = c("#FF5FA8"),
         casing = c("#12091A"), rail = c("#72375F"), border = c("#72375F"), label = c("#F1D9F2"), waterLabel = c("#7FE3EE"),
         halo = c("#1E1428"),
     )
