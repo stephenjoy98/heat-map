@@ -105,7 +105,7 @@ object VectorMaps {
     )
 
     /**
-     * Neon Coast: an original beach-city colour theme. By day pale grey-blue land, white streets with cream-yellow
+     * VC🌴: an original beach-city colour theme. By day pale grey-blue land, white streets with cream-yellow
      * highways, sea-blue water, mint parks and periwinkle buildings; by night navy land, deep indigo water with violet
      * shallows, periwinkle buildings, pale lavender-grey roads and teal-green parks.
      */
@@ -156,7 +156,7 @@ object VectorMaps {
         }
     }
 
-    /** Neon Coast's colours, by day or by night. */
+    /** VC🌴's colours, by day or by night. */
     private class CoastPalette(
         val background: Int, val landuse: Int, val park: Int, val beach: Int, val water: Int, val building: Int,
         val minorRoad: Int, val majorRoad: Int, val highway: Int, val casing: Int, val rail: Int, val border: Int,

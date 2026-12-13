@@ -219,7 +219,7 @@ fun AppMap(
     VectorAppMap(camera, layers, style, refreshKey, latest, onMapClick, onMapLongClick, cacheKey, route3d, modifier, bottomInset, heading, navMarker, tilted, altitude, freeze3d)
 }
 
-/** How the base map looks: theme, terrain shading, 3D buildings (shown flat or tilted) and the Neon Coast colours. */
+/** How the base map looks: theme, terrain shading, 3D buildings (shown flat or tilted) and the VC🌴 colours. */
 private data class MapLook(val dark: Boolean, val terrain: Boolean = false, val buildings: Boolean = false, val coast: Boolean = false)
 
 private const val TILT_3D = 45f
@@ -243,7 +243,7 @@ private fun MapBrightness(holder: VectorMapHolder, dark: Boolean, coast: Boolean
     // turning it back down paints the muted palette (a freshly loaded style starts untouched again).
     val recoloured = remember(holder, holder.styleVersion) { booleanArrayOf(false) }
     LaunchedEffect(holder, holder.styleVersion, colour, roads, coast) {
-        // Neon Coast has its own colours; Map colours (muted to vivid) is for the standard map.
+        // VC🌴 has its own colours; Map colours (muted to vivid) is for the standard map.
         if (coast) return@LaunchedEffect
         if (dark || colour > 0f || recoloured[0]) {
             recoloured[0] = true
@@ -425,7 +425,7 @@ private class VectorMapHolder(context: Context) {
             if (look.coast) VectorMaps.applyCoast(style, look.dark) else if (look.dark) VectorMaps.applyDark(style)
             if (look.terrain) VectorMaps.addTerrain(style, look.dark)
             if (look.buildings) VectorMaps.addBuildings(style, look.dark)
-            // Neon Coast colours the 3D buildings too, once they're there.
+            // VC🌴 colours the 3D buildings too, once they're there.
             if (look.coast && look.buildings) VectorMaps.applyCoast(style, look.dark)
             onLoaded(style)
             styleVersion++

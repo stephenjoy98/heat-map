@@ -11,7 +11,7 @@ enum class DisplayMode { ROUTES, POINTS, NONE }
 
 enum class MapTheme { SYSTEM, DARK, LIGHT }
 
-/** The base map: Default (Positron), Terrain (with hill shading), or the Neon Coast colour theme. */
+/** The base map: Default (Positron), Terrain (with hill shading), or the VC🌴 colour theme. */
 enum class MapLayerType { DEFAULT, TERRAIN, COAST }
 
 /** The heatmap's colours: Fire (dark red to white) or Ice (darkest blue to white). */

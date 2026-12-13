@@ -111,8 +111,8 @@ fun MapLayersSheet(onDismiss: () -> Unit) {
                 LayerTile("Terrain", layer == MapLayerType.TERRAIN, { Prefs.setMapLayer(MapLayerType.TERRAIN) }, preview = {
                     TilePicture(if (dark) R.drawable.layer_terrain_dark else R.drawable.layer_terrain)
                 }) { drawTerrainArt(it) }
-                // Neon Coast: an original beach-city colour theme (sand, sea teal, sunset pink), by day or night.
-                LayerTile("Neon Coast", layer == MapLayerType.COAST, { Prefs.setMapLayer(MapLayerType.COAST) }) { drawCoastArt(dark) }
+                // VC🌴: an original beach-city colour theme (sand, sea teal, sunset pink), by day or night.
+                LayerTile("VC🌴", layer == MapLayerType.COAST, { Prefs.setMapLayer(MapLayerType.COAST) }) { drawCoastArt(dark) }
             }
             Spacer(Modifier.height(20.dp))
             Text("Map details", style = MaterialTheme.typography.titleMedium)
@@ -311,7 +311,7 @@ private fun DrawScope.drawDefaultArt(c: ArtColors) {
     drawCircle(c.accent, radius = w * 0.08f, center = Offset(w * 0.7f, h * 0.7f))
 }
 
-/** A little beach city in Neon Coast's own colours: land, sea, white streets and pink and purple main roads. */
+/** A little beach city in VC🌴's own colours: land, sea, white streets and pink and purple main roads. */
 private fun DrawScope.drawCoastArt(dark: Boolean) {
     val w = size.width
     val h = size.height
