@@ -243,8 +243,11 @@ private fun MapBrightness(holder: VectorMapHolder, dark: Boolean, coast: Boolean
     // turning it back down paints the muted palette (a freshly loaded style starts untouched again).
     val recoloured = remember(holder, holder.styleVersion) { booleanArrayOf(false) }
     LaunchedEffect(holder, holder.styleVersion, colour, roads, coast) {
-        // VC🌴 has its own colours; Map colours (muted to vivid) is for the standard map.
-        if (coast) return@LaunchedEffect
+        // VC🌴 has its own colours; Map colours makes them richer (muted = the theme as designed).
+        if (coast) {
+            holder.withMap { m -> m.style?.let { VectorMaps.applyCoast(it, dark, colour, roads) } }
+            return@LaunchedEffect
+        }
         if (dark || colour > 0f || recoloured[0]) {
             recoloured[0] = true
             holder.withMap { m -> m.style?.let { VectorMaps.applyColours(it, dark, colour, roads) } }

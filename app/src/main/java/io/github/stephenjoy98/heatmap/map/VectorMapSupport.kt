@@ -109,9 +109,12 @@ object VectorMaps {
      * highways, sea-blue water, mint parks and periwinkle buildings; by night navy land, deep indigo water with violet
      * shallows, periwinkle buildings, pale lavender-grey roads and teal-green parks.
      */
-    fun applyCoast(style: Style, dark: Boolean) {
+    fun applyCoast(style: Style, dark: Boolean, vivid: Float = 0f, roads: Boolean = true) {
         if (!style.isFullyLoaded) return
-        val k = if (dark) coastDark else coastLight
+        // Map colours (muted to vivid): the user's reference colours at the muted end, richer and more saturated
+        // towards vivid. Roads follow only with "Colour roads too".
+        val base = if (dark) coastDark else coastLight
+        val k = base.vivid(vivid, dark, roads)
         for (layer in style.layers) {
             val id = layer.id.lowercase()
             if (id.startsWith("route-3d") || id.startsWith("map-tint") || id.startsWith("preview") || id.startsWith("terrain") ||
@@ -161,21 +164,41 @@ object VectorMaps {
         val background: Int, val landuse: Int, val park: Int, val beach: Int, val water: Int, val building: Int,
         val minorRoad: Int, val majorRoad: Int, val highway: Int, val casing: Int, val rail: Int, val border: Int,
         val label: Int, val waterLabel: Int, val halo: Int,
-    )
+    ) {
+        /** The same colours [t] of the way (0–1) to vivid: more saturated, a touch brighter at night. */
+        fun vivid(t: Float, dark: Boolean, roads: Boolean): CoastPalette {
+            if (t <= 0f) return this
+            fun v(color: Int) = boost(color, t, dark)
+            fun r(color: Int) = if (roads) v(color) else color
+            return CoastPalette(
+                v(background), v(landuse), v(park), v(beach), v(water), v(building),
+                r(minorRoad), r(majorRoad), r(highway), casing, v(rail), v(border), label, v(waterLabel), halo,
+            )
+        }
+    }
+
+    /** [color] with its saturation raised by up to 70% at [t] = 1 (and brightness by up to 15% on the dark map). */
+    private fun boost(color: Int, t: Float, dark: Boolean): Int {
+        val hsv = FloatArray(3)
+        Color.colorToHSV(color, hsv)
+        hsv[1] = (hsv[1] * (1f + 0.7f * t) + 0.08f * t).coerceIn(0f, 1f)
+        if (dark) hsv[2] = (hsv[2] * (1f + 0.15f * t)).coerceIn(0f, 1f)
+        return Color.HSVToColor(hsv)
+    }
 
     // Day: the colour palette the user picked from reference screenshots (colours only): pale grey-blue land, white
-    // streets with cream-yellow highways, sea-blue water, mint parks and periwinkle buildings.
+    // streets with cream-yellow highways, sea-blue water, mint parks and buildings in the darker "enterable" blue.
     private val coastLight = CoastPalette(
         background = c("#D5DBE5"), landuse = c("#DCE1EB"), park = c("#9FD9BB"), beach = c("#EEDDA8"), water = c("#5BB4D0"),
-        building = c("#98B6D4"), minorRoad = c("#FEFEFB"), majorRoad = c("#FEFEFB"), highway = c("#F1EAC4"),
+        building = c("#7F96C8"), minorRoad = c("#FEFEFB"), majorRoad = c("#FEFEFB"), highway = c("#F1EAC4"),
         casing = c("#C3C9D6"), rail = c("#9AA3B8"), border = c("#B0B8C8"), label = c("#3B4558"), waterLabel = c("#1E5C74"),
         halo = c("#FFFFFF"),
     )
     // Night: the colour palette the user picked from reference screenshots (colours only): deep indigo water with
-    // violet shallows, navy land, periwinkle buildings, pale lavender-grey streets and teal-green parks.
+    // violet shallows, navy land, buildings in the darker "enterable" blue, pale lavender-grey streets and teal-green parks.
     private val coastDark = CoastPalette(
         background = c("#232951"), landuse = c("#1F2549"), park = c("#1E7F68"), beach = c("#4F3E6D"), water = c("#171633"),
-        building = c("#505F95"), minorRoad = c("#7F8BA8"), majorRoad = c("#A9AEC6"), highway = c("#C4C0CF"),
+        building = c("#445189"), minorRoad = c("#7F8BA8"), majorRoad = c("#A9AEC6"), highway = c("#C4C0CF"),
         casing = c("#2D335A"), rail = c("#6B7D9E"), border = c("#7B5F88"), label = c("#E6E4EE"), waterLabel = c("#B9B6D6"),
         halo = c("#171633"),
     )
