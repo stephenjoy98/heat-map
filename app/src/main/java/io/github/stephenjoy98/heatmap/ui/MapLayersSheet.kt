@@ -111,6 +111,8 @@ fun MapLayersSheet(onDismiss: () -> Unit) {
                 LayerTile("Terrain", layer == MapLayerType.TERRAIN, { Prefs.setMapLayer(MapLayerType.TERRAIN) }, preview = {
                     TilePicture(if (dark) R.drawable.layer_terrain_dark else R.drawable.layer_terrain)
                 }) { drawTerrainArt(it) }
+                // VC🌴: an original beach-city colour theme (sand, sea teal, sunset pink), by day or night.
+                LayerTile("VC🌴", layer == MapLayerType.COAST, { Prefs.setMapLayer(MapLayerType.COAST) }) { drawCoastArt(dark) }
             }
             Spacer(Modifier.height(20.dp))
             Text("Map details", style = MaterialTheme.typography.titleMedium)
@@ -230,7 +232,9 @@ fun MapLayersSheet(onDismiss: () -> Unit) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                         )
-                        if (colour != 0f) TextButton(onClick = { Prefs.setMapColour(dark, 0f) }) { Text("Reset") }
+                        // Reset goes back to this map type's own starting point (a quarter vivid for the standard dark map).
+                        val start = Prefs.defaultMapColour(dark)
+                        if (colour != start) TextButton(onClick = { Prefs.setMapColour(dark, start) }) { Text("Reset") }
                     }
                     Slider(value = colour, onValueChange = { Prefs.setMapColour(dark, it) }, valueRange = 0f..1f)
                     Row {
@@ -307,6 +311,28 @@ private fun DrawScope.drawDefaultArt(c: ArtColors) {
     drawLine(c.line, Offset(w * 0.35f, 0f), Offset(w * 0.55f, h), strokeWidth = road * 0.7f)
     drawLine(c.accent, Offset(0f, h * 0.2f), Offset(w * 0.6f, h * 0.05f), strokeWidth = road * 0.5f)
     drawCircle(c.accent, radius = w * 0.08f, center = Offset(w * 0.7f, h * 0.7f))
+}
+
+/** A little beach city in VC🌴's own colours: land, sea, white streets and pink and purple main roads. */
+private fun DrawScope.drawCoastArt(dark: Boolean) {
+    val w = size.width
+    val h = size.height
+    val land = if (dark) Color(0xFF232951) else Color(0xFFD5DBE5)
+    val sea = if (dark) Color(0xFF171633) else Color(0xFF5BB4D0)
+    val street = if (dark) Color(0xFF7F8BA8) else Color.White
+    val pink = if (dark) Color(0xFFA9AEC6) else Color.White
+    val highway = if (dark) Color(0xFFC4C0CF) else Color(0xFFF1EAC4)
+    drawRect(land, size = size)
+    val coast = Path().apply {
+        moveTo(w * 0.68f, 0f); lineTo(w, 0f); lineTo(w, h); lineTo(w * 0.58f, h)
+        lineTo(w * 0.66f, h * 0.65f); lineTo(w * 0.62f, h * 0.35f); close()
+    }
+    drawPath(coast, sea)
+    for (i in 1..3) drawLine(street, Offset(w * 0.15f * i, 0f), Offset(w * 0.15f * i, h), strokeWidth = w * 0.03f)
+    drawLine(street, Offset(0f, h * 0.3f), Offset(w * 0.64f, h * 0.3f), strokeWidth = w * 0.03f)
+    drawLine(pink, Offset(0f, h * 0.55f), Offset(w * 0.66f, h * 0.55f), strokeWidth = w * 0.06f)
+    drawRect(if (dark) Color(0xFF3D4878) else Color(0xFF7F96C8), topLeft = Offset(w * 0.05f, h * 0.65f), size = androidx.compose.ui.geometry.Size(w * 0.18f, h * 0.2f))
+    drawLine(highway, Offset(w * 0.3f, 0f), Offset(w * 0.4f, h), strokeWidth = w * 0.07f)
 }
 
 private fun DrawScope.drawTerrainArt(c: ArtColors) {

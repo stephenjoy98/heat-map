@@ -104,6 +104,110 @@ object VectorMaps {
         c("#B3B3B3"), c("#B39DCB"), c("#A47CC9"), c("#2E2E2E"), c("#FFFFFF"),
     )
 
+    /**
+     * VC🌴: an original beach-city colour theme. By day pale grey-blue land, white streets with cream-yellow
+     * highways, sea-blue water, mint parks and periwinkle buildings; by night navy land, deep indigo water with violet
+     * shallows, periwinkle buildings, pale lavender-grey roads and teal-green parks.
+     */
+    fun applyCoast(style: Style, dark: Boolean, vivid: Float = 0f, roads: Boolean = true) {
+        if (!style.isFullyLoaded) return
+        // Map colours (muted to vivid): the user's reference colours at the muted end, richer and more saturated
+        // towards vivid. Roads follow only with "Colour roads too".
+        val base = if (dark) coastDark else coastLight
+        val k = base.vivid(vivid, dark, roads)
+        for (layer in style.layers) {
+            val id = layer.id.lowercase()
+            if (id.startsWith("route-3d") || id.startsWith("map-tint") || id.startsWith("preview") || id.startsWith("terrain") ||
+                id.startsWith(COAST_GLOW)
+            ) continue
+            when (layer) {
+                is FillExtrusionLayer -> if (id == BUILDINGS_LAYER) layer.setProperties(PropertyFactory.fillExtrusionColor(k.building))
+                is BackgroundLayer -> layer.setProperties(PropertyFactory.backgroundColor(k.background))
+                is FillLayer -> layer.setProperties(
+                    PropertyFactory.fillColor(
+                        when {
+                            "water" in id -> k.water
+                            "building" in id -> k.building
+                            "sand" in id || "beach" in id -> k.beach
+                            listOf("park", "wood", "grass", "forest", "landcover", "green").any { it in id } -> k.park
+                            else -> k.landuse
+                        }
+                    ),
+                    PropertyFactory.fillOutlineColor(k.background),
+                )
+                is LineLayer -> {
+                    val colour = when {
+                        "water" in id || "river" in id -> k.water
+                        "casing" in id -> k.casing
+                        "boundary" in id || "admin" in id -> k.border
+                        "rail" in id -> k.rail
+                        listOf("motorway", "trunk").any { it in id } -> k.highway
+                        listOf("primary", "major").any { it in id } -> k.majorRoad
+                        else -> k.minorRoad
+                    }
+                    layer.setProperties(PropertyFactory.lineColor(colour))
+                }
+                is SymbolLayer -> if ("shield" in id) {
+                    layer.setProperties(PropertyFactory.textColor("#1F1F1F"), PropertyFactory.iconOpacity(if (dark) 0.85f else 1f))
+                } else {
+                    layer.setProperties(
+                        PropertyFactory.textColor(if ("water" in id) k.waterLabel else k.label),
+                        PropertyFactory.textHaloColor(k.halo),
+                    )
+                }
+            }
+        }
+    }
+
+    /** VC🌴's colours, by day or by night. */
+    private class CoastPalette(
+        val background: Int, val landuse: Int, val park: Int, val beach: Int, val water: Int, val building: Int,
+        val minorRoad: Int, val majorRoad: Int, val highway: Int, val casing: Int, val rail: Int, val border: Int,
+        val label: Int, val waterLabel: Int, val halo: Int,
+    ) {
+        /** The same colours [t] of the way (0–1) to vivid: more saturated, a touch brighter at night. */
+        fun vivid(t: Float, dark: Boolean, roads: Boolean): CoastPalette {
+            if (t <= 0f) return this
+            fun v(color: Int) = boost(color, t, dark)
+            fun r(color: Int) = if (roads) v(color) else color
+            return CoastPalette(
+                v(background), v(landuse), v(park), v(beach), v(water), v(building),
+                r(minorRoad), r(majorRoad), r(highway), casing, v(rail), v(border), label, v(waterLabel), halo,
+            )
+        }
+    }
+
+    /**
+     * [color] with its saturation raised by up to 35% at [t] = 1 (and brightness by up to 8% on the dark map). At 70%
+     * the night navy turned a loud royal blue and lost the theme's look.
+     */
+    private fun boost(color: Int, t: Float, dark: Boolean): Int {
+        val hsv = FloatArray(3)
+        Color.colorToHSV(color, hsv)
+        hsv[1] = (hsv[1] * (1f + 0.35f * t) + 0.04f * t).coerceIn(0f, 1f)
+        if (dark) hsv[2] = (hsv[2] * (1f + 0.08f * t)).coerceIn(0f, 1f)
+        return Color.HSVToColor(hsv)
+    }
+
+    // Day: the colour palette the user picked from reference screenshots (colours only): pale grey-blue land, white
+    // streets with cream-yellow highways, sea-blue water, mint parks and buildings in the darker "enterable" blue.
+    private val coastLight = CoastPalette(
+        background = c("#D5DBE5"), landuse = c("#DCE1EB"), park = c("#9FD9BB"), beach = c("#EEDDA8"), water = c("#5BB4D0"),
+        building = c("#7F96C8"), minorRoad = c("#FEFEFB"), majorRoad = c("#FEFEFB"), highway = c("#F1EAC4"),
+        casing = c("#C3C9D6"), rail = c("#9AA3B8"), border = c("#B0B8C8"), label = c("#3B4558"), waterLabel = c("#1E5C74"),
+        halo = c("#FFFFFF"),
+    )
+    // Night: the colour palette the user picked from reference screenshots (colours only): deep indigo water with
+    // violet shallows, navy land, buildings in the darker "enterable" blue, pale lavender-grey streets and teal-green parks.
+    private val coastDark = CoastPalette(
+        background = c("#232951"), landuse = c("#1F2549"), park = c("#1E7F68"), beach = c("#4F3E6D"), water = c("#171633"),
+        building = c("#3D4878"), minorRoad = c("#7F8BA8"), majorRoad = c("#A9AEC6"), highway = c("#C4C0CF"),
+        casing = c("#2D335A"), rail = c("#6B7D9E"), border = c("#7B5F88"), label = c("#E6E4EE"), waterLabel = c("#B9B6D6"),
+        halo = c("#171633"),
+    )
+
+    private const val COAST_GLOW = "coast-glow-"
+
     /** Recolours every layer of the light style for dark mode, matching on layer type and name. */
     fun applyDark(style: Style) = applyColours(style, dark = true, vivid = 0f)
 
@@ -118,7 +222,9 @@ object VectorMaps {
         val r = if (roads) p else if (dark) darkMuted else lightMuted
         for (layer in style.layers) {
             val id = layer.id.lowercase()
-            if (id.startsWith("route-3d") || id.startsWith("map-tint") || id.startsWith("preview") || id.startsWith("terrain")) continue
+            if (id.startsWith("route-3d") || id.startsWith("map-tint") || id.startsWith("preview") || id.startsWith("terrain") ||
+                id.startsWith(COAST_GLOW)
+            ) continue
             when (layer) {
                 is FillExtrusionLayer -> if (id == BUILDINGS_LAYER) {
                     layer.setProperties(PropertyFactory.fillExtrusionColor(mix(if (dark) building3dDark else building3dLight, p.building, vivid)))

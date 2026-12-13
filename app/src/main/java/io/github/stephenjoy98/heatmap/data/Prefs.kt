@@ -11,7 +11,8 @@ enum class DisplayMode { ROUTES, POINTS, NONE }
 
 enum class MapTheme { SYSTEM, DARK, LIGHT }
 
-enum class MapLayerType { DEFAULT, TERRAIN }
+/** The base map: Default (Positron), Terrain (with hill shading), or the VC🌴 colour theme. */
+enum class MapLayerType { DEFAULT, TERRAIN, COAST }
 
 /** The heatmap's colours: Fire (dark red to white) or Ice (darkest blue to white). */
 /** How your own routes show on the map: Fire or Ice heat, or Fog (a fog of war lifted where you've been). */
@@ -170,7 +171,11 @@ object Prefs {
     private val _mapBrightnessLight = MutableStateFlow(0f)
     val mapBrightnessLight: StateFlow<Float> = _mapBrightnessLight
 
-    /** How colourful the map is, 0 (muted standard colours) to 1 (vivid), for the dark and light themes. */
+    /**
+     * How colourful the map is, 0 (muted standard colours) to 1 (vivid), for the dark and light themes, of the map
+     * type showing now. Each map type keeps its own pair ("map_colour_dark_<TYPE>"), so switching between Default,
+     * Terrain and VC🌴 brings each one back as you left it.
+     */
     private val _mapColourDark = MutableStateFlow(0f)
     val mapColourDark: StateFlow<Float> = _mapColourDark
     private val _mapColourLight = MutableStateFlow(0f)
@@ -196,7 +201,35 @@ object Prefs {
     fun setMapColour(dark: Boolean, amount: Float) {
         val v = amount.coerceIn(0f, 1f)
         if (dark) _mapColourDark.value = v else _mapColourLight.value = v
-        sp.edit().putFloat(if (dark) "map_colour_dark" else "map_colour_light", v).apply()
+        sp.edit().putFloat(mapColourKey(dark, _mapLayer.value), v).apply()
+    }
+
+    private fun mapColourKey(dark: Boolean, layer: MapLayerType) = (if (dark) "map_colour_dark_" else "map_colour_light_") + layer.name
+
+    /**
+     * A map type's saved colour, or its default: the standard maps start a quarter vivid at night (asked 2026-12-13)
+     * and keep the single setting they shared before (light); VC🌴 starts muted, its colours as designed.
+     */
+    private fun mapColour(dark: Boolean, layer: MapLayerType): Float {
+        val key = mapColourKey(dark, layer)
+        if (sp.contains(key)) return sp.getFloat(key, 0f)
+        return when {
+            layer == MapLayerType.COAST -> 0f
+            dark -> DEFAULT_DARK_MAP_COLOUR
+            else -> sp.getFloat("map_colour_light", 0f)
+        }
+    }
+
+    /** What Reset goes back to for the map type showing now. */
+    fun defaultMapColour(dark: Boolean): Float = when {
+        _mapLayer.value == MapLayerType.COAST -> 0f
+        dark -> DEFAULT_DARK_MAP_COLOUR
+        else -> 0f
+    }
+
+    private fun loadMapColours(layer: MapLayerType) {
+        _mapColourDark.value = mapColour(true, layer)
+        _mapColourLight.value = mapColour(false, layer)
     }
 
     fun setMapBrightness(dark: Boolean, amount: Float) {
@@ -206,6 +239,8 @@ object Prefs {
     }
 
     const val MAX_MAP_BRIGHTNESS = 0.6f
+    /** The standard maps (Default, Terrain) start this vivid at night. */
+    const val DEFAULT_DARK_MAP_COLOUR = 0.25f
 
     /** Draw unsnapped routes as smooth curves rather than straight hops between fixes. */
     private val _smoothRoutes = MutableStateFlow(true)
@@ -278,8 +313,6 @@ object Prefs {
         _smoothRoutes.value = sp.getBoolean("smooth_routes", true)
         _mapBrightnessDark.value = sp.getFloat("map_brightness_dark", 0f)
         _mapBrightnessLight.value = sp.getFloat("map_brightness_light", 0f)
-        _mapColourDark.value = sp.getFloat("map_colour_dark", 0f)
-        _mapColourLight.value = sp.getFloat("map_colour_light", 0f)
         _mapColourRoads.value = sp.getBoolean("map_colour_roads", false)
         // Snow (WHITE) was replaced by Fog in 2.70.0: whoever had Snow gets Fog.
         _heatPalette.value = sp.getString("heat_palette", null).let { if (it == "WHITE") HeatPalette.FOG else HeatPalette.entries.byName(it) }
@@ -298,6 +331,7 @@ object Prefs {
         _savedPlaces.value = SavedPlace.decode(sp.getString("saved_places", null))
         _settingsAsPages.value = sp.getBoolean("settings_pages", true)
         _mapLayer.value = MapLayerType.entries.byName(sp.getString("map_layer", null)) ?: MapLayerType.DEFAULT
+        loadMapColours(_mapLayer.value)
         _buildings3d.value = sp.getBoolean("buildings_3d", false)
         // Before 2.47.0 one switch did both: a map with 3D buildings was a tilted one.
         _mapTilted.value = sp.getBoolean("map_tilted", _buildings3d.value)
@@ -580,6 +614,8 @@ object Prefs {
     fun setMapLayer(layer: MapLayerType) {
         _mapLayer.value = layer
         sp.edit().putString("map_layer", layer.name).apply()
+        // Each map type comes back with its own colour setting.
+        loadMapColours(layer)
     }
 
     fun setBuildings3d(on: Boolean) {
@@ -605,6 +641,8 @@ object Prefs {
         "share_routes", "auto_backup", "backup_every_hours", "settings_pages", "saved_places", "custom_modes",
         "deleted_modes", "next_mode_id", "mode_labels", "mode_colors", "modes_seeded_v1", "idle_mode_v1", "auto_update", "update_wifi_only", "update_frequency",
         "power_profile", "user_profile", "map_brightness_dark", "map_brightness_light", "map_colour_dark", "map_colour_light",
+        "map_colour_dark_DEFAULT", "map_colour_light_DEFAULT", "map_colour_dark_TERRAIN", "map_colour_light_TERRAIN",
+        "map_colour_dark_COAST", "map_colour_light_COAST",
         "show_location_dot", "breakdown_pie", "map_colour_roads", "heat_palette", "routes_3d", "location_3d", "altitude_msl_v1",
     )
 

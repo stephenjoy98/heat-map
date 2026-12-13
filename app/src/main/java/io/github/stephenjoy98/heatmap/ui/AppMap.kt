@@ -215,12 +215,12 @@ fun AppMap(
     val mapLayer by Prefs.mapLayer.collectAsStateWithLifecycle()
     val buildings by Prefs.buildings3d.collectAsStateWithLifecycle()
     val tilted by Prefs.mapTilted.collectAsStateWithLifecycle()
-    val style = MapLook(dark, mapLayer == MapLayerType.TERRAIN, buildings)
+    val style = MapLook(dark, mapLayer == MapLayerType.TERRAIN, buildings, coast = mapLayer == MapLayerType.COAST)
     VectorAppMap(camera, layers, style, refreshKey, latest, onMapClick, onMapLongClick, cacheKey, route3d, modifier, bottomInset, heading, navMarker, tilted, altitude, freeze3d)
 }
 
-/** How the base map looks: theme, terrain shading and 3D buildings (shown flat or tilted). */
-private data class MapLook(val dark: Boolean, val terrain: Boolean = false, val buildings: Boolean = false)
+/** How the base map looks: theme, terrain shading, 3D buildings (shown flat or tilted) and the VC🌴 colours. */
+private data class MapLook(val dark: Boolean, val terrain: Boolean = false, val buildings: Boolean = false, val coast: Boolean = false)
 
 private const val TILT_3D = 45f
 
@@ -236,13 +236,18 @@ private const val AUTO_FLAT_TILT = 2f
  * colourful it is (muted to vivid), and a lighter or darker sheet over it.
  */
 @Composable
-private fun MapBrightness(holder: VectorMapHolder, dark: Boolean) {
+private fun MapBrightness(holder: VectorMapHolder, dark: Boolean, coast: Boolean = false) {
     val colour by (if (dark) Prefs.mapColourDark else Prefs.mapColourLight).collectAsStateWithLifecycle()
     val roads by Prefs.mapColourRoads.collectAsStateWithLifecycle()
     // The light style is left exactly as OpenFreeMap draws it until colour is turned up; once recoloured,
     // turning it back down paints the muted palette (a freshly loaded style starts untouched again).
     val recoloured = remember(holder, holder.styleVersion) { booleanArrayOf(false) }
-    LaunchedEffect(holder, holder.styleVersion, colour, roads) {
+    LaunchedEffect(holder, holder.styleVersion, colour, roads, coast) {
+        // VC🌴 has its own colours; Map colours makes them richer (muted = the theme as designed).
+        if (coast) {
+            holder.withMap { m -> m.style?.let { VectorMaps.applyCoast(it, dark, colour, roads) } }
+            return@LaunchedEffect
+        }
         if (dark || colour > 0f || recoloured[0]) {
             recoloured[0] = true
             holder.withMap { m -> m.style?.let { VectorMaps.applyColours(it, dark, colour, roads) } }
@@ -420,9 +425,11 @@ private class VectorMapHolder(context: Context) {
         if (styleLook == look) return@withMap
         styleLook = look
         m.setStyle(Style.Builder().fromUri(VectorMaps.STYLE_URL)) { style ->
-            if (look.dark) VectorMaps.applyDark(style)
+            if (look.coast) VectorMaps.applyCoast(style, look.dark) else if (look.dark) VectorMaps.applyDark(style)
             if (look.terrain) VectorMaps.addTerrain(style, look.dark)
             if (look.buildings) VectorMaps.addBuildings(style, look.dark)
+            // VC🌴 colours the 3D buildings too, once they're there.
+            if (look.coast && look.buildings) VectorMaps.applyCoast(style, look.dark)
             onLoaded(style)
             styleVersion++
         }
@@ -614,7 +621,7 @@ private fun VectorAppMap(
     }
 
     LaunchedEffect(look) { holder.setLook(look) }
-    MapBrightness(holder, look.dark)
+    MapBrightness(holder, look.dark, look.coast)
 
     LaunchedEffect(tilted) {
         holder.withMap { m ->

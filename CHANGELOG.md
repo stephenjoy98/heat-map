@@ -12,6 +12,19 @@ The app shows the entries since your last version as "What's new" after an updat
 
 ## [Unreleased]
 
+## [2.74.0] - 2026-12-13
+
+### Added
+- **VC🌴** map theme in the layers sheet, next to Default and Terrain: pale grey-blue land, white streets with
+  cream-yellow highways, sea-blue water, mint parks and deep periwinkle buildings by day; navy land, deep indigo water with violet shallows,
+  periwinkle buildings, pale lavender-grey roads and teal-green parks by night. It follows the app's light or dark theme, and Map colours (muted to vivid) makes it richer. Buildings
+  are in a deeper blue.
+
+### Changed
+- **Map colours are kept for each map type**: Default, Terrain and VC🌴 each remember their own muted-to-vivid
+  setting (for light and dark), so switching between them no longer needs the slider moved again. The dark Default
+  and Terrain maps start a quarter vivid; VC🌴 starts with its colours as designed.
+
 ## [2.73.1] - 2026-12-13
 
 ### Changed

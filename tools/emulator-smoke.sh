@@ -204,6 +204,17 @@ tap_scrolling text "Ice"
 shot 02d-layers-ice 2
 back
 shot 02c-map-vivid 4
+# VC🌴 map theme, then back to Default.
+tap desc "Map layers"
+# Matched by its start, in case the dump writes the palm emoji differently.
+read -r cx cy <<< "$(centre_match prefix 'VC')"
+if [ -n "${cx:-}" ]; then adb shell input tap "$cx" "$cy"; note "tapped the VC theme tile"; else note "MISSING the VC theme tile"; fi
+sleep 1
+back
+shot 02g-map-coast 5
+tap desc "Map layers"
+tap text "Default"
+back
 # Fog of war: the map hidden except where the dots are, with the explored share in the top bar; then back to Fire.
 tap desc "Map layers"
 tap_scrolling text "Fog"
