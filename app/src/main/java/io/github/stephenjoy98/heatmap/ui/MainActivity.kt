@@ -22,8 +22,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.rounded.DateRange
+import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -348,7 +348,7 @@ private fun AppScaffold(
                             NavigationBarItem(
                                 selected = tab == MainActivity.TAB_MAP,
                                 onClick = { tab = MainActivity.TAB_MAP },
-                                icon = { Icon(Icons.Filled.Place, contentDescription = null) },
+                                icon = { Icon(Icons.Rounded.Place, contentDescription = null) },
                                 label = { Text("Map") },
                             )
                             NavigationBarItem(
@@ -363,7 +363,7 @@ private fun AppScaffold(
                                             else if (Attention.isNew(Attention.TIMELINE)) NewMarker()
                                         },
                                     ) {
-                                        Icon(Icons.Filled.DateRange, contentDescription = null)
+                                        Icon(Icons.Rounded.DateRange, contentDescription = null)
                                     }
                                 },
                                 label = { Text("Timeline") },

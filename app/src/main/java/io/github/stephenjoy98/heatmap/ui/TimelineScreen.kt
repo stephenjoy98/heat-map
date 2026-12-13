@@ -25,9 +25,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -47,7 +47,7 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.rememberDatePickerState
 import androidx.activity.compose.BackHandler
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -101,8 +101,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Date
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Button
@@ -124,13 +124,13 @@ import io.github.stephenjoy98.heatmap.roads.RoadSnapper
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.runtime.mutableStateMapOf
 import io.github.stephenjoy98.heatmap.timeline.flattened
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Checkbox
 import androidx.compose.runtime.key
 import androidx.compose.foundation.verticalScroll
@@ -674,7 +674,7 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
             actions = {
                 if (!mapEditing && scale == TimelineScale.DAY && picked == null) {
                     Tip("Add a trip on this day") {
-                        IconButton(onClick = { adding = period.fromMs..period.fromMs }) { Icon(Icons.Filled.Add, contentDescription = "Add a trip") }
+                        IconButton(onClick = { adding = period.fromMs..period.fromMs }) { Icon(Icons.Rounded.Add, contentDescription = "Add a trip") }
                     }
                 }
                 if (!mapEditing) {
@@ -683,7 +683,7 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
                             edit.day = anchor
                             edit.showingDeleted = false
                             editing = true
-                        }) { Icon(Icons.Filled.Edit, contentDescription = "Edit dots") }
+                        }) { Icon(Icons.Rounded.Edit, contentDescription = "Edit dots") }
                     }
                 }
                 ProfileButton(onClick = onProfile)
@@ -758,7 +758,7 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
                 Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Tip("Previous ${scale.label.lowercase()}") {
                         IconButton(onClick = { anchor = period.previous().anchor }) {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Previous")
+                            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, contentDescription = "Previous")
                         }
                     }
                     TextButton(onClick = { picking = true }, modifier = Modifier.weight(1f)) {
@@ -766,7 +766,7 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
                     }
                     Tip("Next ${scale.label.lowercase()}") {
                         IconButton(onClick = { anchor = period.next().anchor }, enabled = !period.isCurrent) {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next")
+                            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = "Next")
                         }
                     }
                 }
@@ -1275,13 +1275,13 @@ private fun GroupRow(
                     Row {
                         if (selection == null) {
                             Tip("Change all ${group.moves.size} parts") {
-                                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Change all parts") }
+                                IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, contentDescription = "Change all parts") }
                             }
                         }
                         Tip(if (expanded) "Hide the parts" else "Show the parts") {
                             IconButton(onClick = onToggle) {
                                 Icon(
-                                    if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                                    if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
                                     contentDescription = if (expanded) "Hide the parts" else "Show the parts",
                                 )
                             }
@@ -1319,7 +1319,7 @@ private fun GroupRow(
                 )
                 DropdownMenuItem(
                     text = { Text("Join parts and fix route") },
-                    leadingIcon = { Icon(Icons.Filled.Place, contentDescription = null) },
+                    leadingIcon = { Icon(Icons.Rounded.Place, contentDescription = null) },
                     onClick = {
                         menu = false
                         onFix(null)
@@ -1327,7 +1327,7 @@ private fun GroupRow(
                 )
                 DropdownMenuItem(
                     text = { Text("Select parts…") },
-                    leadingIcon = { Icon(Icons.Filled.CheckCircle, contentDescription = null) },
+                    leadingIcon = { Icon(Icons.Rounded.CheckCircle, contentDescription = null) },
                     onClick = {
                         menu = false
                         if (!expanded) onToggle()
@@ -1410,7 +1410,7 @@ private fun MoveRow(
             HorizontalDivider(Modifier.padding(vertical = 4.dp))
             DropdownMenuItem(
                 text = { Text("Change times") },
-                leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
                 onClick = {
                     menu = false
                     onRetime()
@@ -1427,7 +1427,7 @@ private fun MoveRow(
             // Fix route works on part of a trip too: narrow its range and only that stretch is snapped.
             DropdownMenuItem(
                 text = { Text("Snap to a road (all or part)") },
-                leadingIcon = { Icon(Icons.Filled.Place, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Rounded.Place, contentDescription = null) },
                 onClick = {
                     menu = false
                     onFix()
@@ -1435,7 +1435,7 @@ private fun MoveRow(
             )
             DropdownMenuItem(
                 text = { Text("Select…") },
-                leadingIcon = { Icon(Icons.Filled.CheckCircle, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Rounded.CheckCircle, contentDescription = null) },
                 onClick = {
                     menu = false
                     onSelect(listOf(t.id), true)
@@ -1538,16 +1538,16 @@ private fun MapPickDialog(
             }
             Spacer(Modifier.height(8.dp))
             if (trip != null) {
-                PickAction("Change times", Icons.Filled.Edit) { act { onRetime(trip) } }
+                PickAction("Change times", Icons.Rounded.Edit) { act { onRetime(trip) } }
                 PickAction("Split into two trips", null, R.drawable.ic_content_cut) { act { onSplit(trip) } }
-                PickAction("Snap to a road (all or part)", Icons.Filled.Place) { act(onFix) }
+                PickAction("Snap to a road (all or part)", Icons.Rounded.Place) { act(onFix) }
                 // A road match that went wrong (a straight line across the map, say): back to the recorded line.
                 if (pick.snapped) PickAction("Draw the recorded route instead of the road", null, R.drawable.ic_route) { act { onUnsnap(trip) } }
                 PickAction("Edit its dots (delete or move stray ones)", null, R.drawable.ic_open_with) { act { onEditDots(trip) } }
             } else {
                 if (canJoin && prev != null && next != null) PickAction("Join the ${prev.mode.label} and ${next.mode.label} trips around them", null) { act(onJoin) }
-                PickAction("Make them a trip", Icons.Filled.Add) { act(onMakeTrip) }
-                PickAction("Join and fix route on the map", Icons.Filled.Place) { act(onFix) }
+                PickAction("Make them a trip", Icons.Rounded.Add) { act(onMakeTrip) }
+                PickAction("Join and fix route on the map", Icons.Rounded.Place) { act(onFix) }
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
@@ -1601,7 +1601,7 @@ private fun RetimePanel(
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).verticalScroll(rememberScrollState())) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Tip("Cancel") { IconButton(onClick = onCancel) { Icon(Icons.Filled.Close, contentDescription = "Cancel") } }
+                Tip("Cancel") { IconButton(onClick = onCancel) { Icon(Icons.Rounded.Close, contentDescription = "Cancel") } }
                 if (trip != null) {
                     Box(Modifier.size(12.dp).background(Color(trip.mode.color), CircleShape))
                     Spacer(Modifier.width(8.dp))
@@ -1699,7 +1699,7 @@ private fun SplitPanel(trip: Trip, state: DotEditState, loading: Boolean, onCanc
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).verticalScroll(rememberScrollState())) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Tip("Cancel") { IconButton(onClick = onCancel) { Icon(Icons.Filled.Close, contentDescription = "Cancel") } }
+                Tip("Cancel") { IconButton(onClick = onCancel) { Icon(Icons.Rounded.Close, contentDescription = "Cancel") } }
                 Box(Modifier.size(12.dp).background(Color(trip.mode.color), CircleShape))
                 Spacer(Modifier.width(8.dp))
                 Text("Split this ${trip.mode.fullLabel} trip", style = MaterialTheme.typography.titleMedium)
@@ -1756,7 +1756,7 @@ private fun SelectionBar(trips: Int, stays: Int, onJoin: () -> Unit, onMode: (Tr
         shadowElevation = 4.dp,
     ) {
         Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Tip("Stop selecting") { IconButton(onClick = onCancel) { Icon(Icons.Filled.Close, contentDescription = "Stop selecting") } }
+            Tip("Stop selecting") { IconButton(onClick = onCancel) { Icon(Icons.Rounded.Close, contentDescription = "Stop selecting") } }
             Text(
                 when {
                     count == 0 -> "Tap trips or stays to select them"
@@ -1880,7 +1880,7 @@ private fun RouteFixPanel(
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).verticalScroll(rememberScrollState())) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Tip("Cancel") { IconButton(onClick = onCancel) { Icon(Icons.Filled.Close, contentDescription = "Cancel") } }
+                Tip("Cancel") { IconButton(onClick = onCancel) { Icon(Icons.Rounded.Close, contentDescription = "Cancel") } }
                 Text("Join and fix the route", style = MaterialTheme.typography.titleMedium)
             }
             if (loading || pts.size < 2) {
@@ -1986,8 +1986,8 @@ private fun SnapProgressDialog(steps: List<SnapStep>, running: Boolean, onDismis
                         Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
                             when (s.state) {
                                 SnapStep.State.RUNNING -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                                SnapStep.State.DONE -> Icon(Icons.Filled.Check, contentDescription = "Done", tint = MaterialTheme.colorScheme.primary)
-                                SnapStep.State.FAILED -> Icon(Icons.Filled.Close, contentDescription = "Failed", tint = MaterialTheme.colorScheme.error)
+                                SnapStep.State.DONE -> Icon(Icons.Rounded.Check, contentDescription = "Done", tint = MaterialTheme.colorScheme.primary)
+                                SnapStep.State.FAILED -> Icon(Icons.Rounded.Close, contentDescription = "Failed", tint = MaterialTheme.colorScheme.error)
                             }
                         }
                         Spacer(Modifier.width(12.dp))
@@ -2048,7 +2048,7 @@ private fun StayRow(
                 if (saved != null) {
                     MaterialIcon(PlaceIcons.res(saved), size = 16, tint = MaterialTheme.colorScheme.primary)
                 } else {
-                    Icon(Icons.Filled.Place, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Rounded.Place, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                 }
                 Spacer(Modifier.width(4.dp))
                 Text(entry.place ?: "Stayed here", style = MaterialTheme.typography.titleSmall)
@@ -2062,7 +2062,7 @@ private fun StayRow(
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, offset = DpOffset(48.dp, 0.dp)) {
             DropdownMenuItem(
                 text = { Text("Add a trip here") },
-                leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null) },
                 onClick = {
                     menu = false
                     onAddTrip()
@@ -2070,7 +2070,7 @@ private fun StayRow(
             )
             DropdownMenuItem(
                 text = { Text("Select…") },
-                leadingIcon = { Icon(Icons.Filled.CheckCircle, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Rounded.CheckCircle, contentDescription = null) },
                 onClick = {
                     menu = false
                     onSelect(true)

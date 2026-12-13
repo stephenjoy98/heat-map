@@ -68,8 +68,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.ui.unit.dp
@@ -886,14 +886,14 @@ fun TripPreviewLinesMap(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 PreviewButton("Zoom in", { holder.withMap { it.animateCamera(org.maplibre.android.camera.CameraUpdateFactory.zoomBy(1.0), 250) } }) {
-                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(20.dp))
                 }
                 PreviewButton("Zoom out", { holder.withMap { it.animateCamera(org.maplibre.android.camera.CameraUpdateFactory.zoomBy(-1.0), 250) } }) {
                     // A plain minus sign; the core icon set has no "remove" glyph.
                     Text("−", fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurface)
                 }
                 PreviewButton("Show the whole trip", { holder.withMap { fitPreview(it, all) } }) {
-                    Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
             }
         }

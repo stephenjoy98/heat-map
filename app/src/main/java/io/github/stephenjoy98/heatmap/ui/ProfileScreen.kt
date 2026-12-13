@@ -27,13 +27,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ExitToApp
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -306,7 +306,7 @@ private fun HomeBaseCard(s: ProfileStats) {
             Box(
                 Modifier.size(64.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(20.dp)),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Filled.Place, contentDescription = null, modifier = Modifier.size(30.dp)) }
+            ) { Icon(Icons.Rounded.Place, contentDescription = null, modifier = Modifier.size(30.dp)) }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text("HOME BASE", style = capsLabel, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -548,7 +548,7 @@ private fun PlacesCard(s: ProfileStats, onExplore: () -> Unit) {
                     onClick = onExplore,
                 ) {
                     Text("Explore")
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
                 }
             }
         }

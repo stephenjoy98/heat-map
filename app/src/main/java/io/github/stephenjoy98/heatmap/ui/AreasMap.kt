@@ -14,7 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -80,7 +80,7 @@ fun AreasMapDialog(title: String, explanation: String, from: Long, to: Long, row
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
-                    Tip("Close") { IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = "Close") } }
+                    Tip("Close") { IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = "Close") } }
                     Text(title, style = MaterialTheme.typography.titleLarge)
                 }
                 Box(

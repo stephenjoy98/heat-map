@@ -25,14 +25,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.automirrored.rounded.ExitToApp
+import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -105,7 +105,7 @@ fun Avatar(size: Int = 32) {
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    Icons.Filled.Person,
+                    Icons.Rounded.Person,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier.size((size * 0.62f).dp),
@@ -302,7 +302,7 @@ fun AccountScreen(
             ) {
                 Column(Modifier.padding(vertical = 6.dp)) {
                     // A red dot where a notification's subject waits; "New" where something changed since you last looked.
-                    MenuRow(Icons.Filled.AccountCircle, "Profile", "Your stats and the places you've explored", new = Attention.anyNew(Attention.PROFILE)) {
+                    MenuRow(Icons.Rounded.AccountCircle, "Profile", "Your stats and the places you've explored", new = Attention.anyNew(Attention.PROFILE)) {
                         Attention.seen(Attention.PROFILE)
                         onProfile()
                     }
@@ -310,20 +310,20 @@ fun AccountScreen(
                         Attention.seen(Attention.FRIENDS)
                         onFriends()
                     }
-                    MenuRow(Icons.Filled.Refresh, "Backup", "Back up or restore your location history", new = Attention.anyNew(Attention.BACKUP)) {
+                    MenuRow(Icons.Rounded.Refresh, "Backup", "Back up or restore your location history", new = Attention.anyNew(Attention.BACKUP)) {
                         Attention.seen(Attention.BACKUP)
                         onBackup()
                     }
-                    MenuRow(Icons.Filled.Star, "Insights", "Your stats, steps and write-ups about your travels", new = Attention.anyNew(Attention.INSIGHTS)) {
+                    MenuRow(Icons.Rounded.Star, "Insights", "Your stats, steps and write-ups about your travels", new = Attention.anyNew(Attention.INSIGHTS)) {
                         Attention.seen(Attention.INSIGHTS)
                         onReview()
                     }
                     MenuRow(
-                        Icons.Filled.Settings, "Settings", "Recording, places, appearance, map and more",
+                        Icons.Rounded.Settings, "Settings", "Recording, places, appearance, map and more",
                         dot = Attention.updateWaiting(), new = Attention.anyNew(Attention.SETTINGS), onClick = onSettings,
                     )
                     MenuRow(
-                        Icons.Filled.Info, "About", "Who made it, open source and licences",
+                        Icons.Rounded.Info, "About", "Who made it, open source and licences",
                         dot = Attention.changelogUnread(), new = Attention.anyNew(Attention.ABOUT),
                     ) {
                         Attention.seen(Attention.ABOUT)
@@ -331,7 +331,7 @@ fun AccountScreen(
                     }
                     if (user != null) {
                         HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
-                        MenuRow(Icons.AutoMirrored.Filled.ExitToApp, "Sign out", null) {
+                        MenuRow(Icons.AutoMirrored.Rounded.ExitToApp, "Sign out", null) {
                             scope.launch { Account.signOut(context) }
                         }
                     }

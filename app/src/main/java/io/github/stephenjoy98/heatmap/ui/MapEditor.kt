@@ -15,11 +15,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -318,17 +318,17 @@ fun EditPanel(
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).verticalScroll(rememberScrollState())) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Tip("Stop editing") { IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Stop editing") } }
+                Tip("Stop editing") { IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = "Stop editing") } }
                 Text("Edit dots", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Tip("Previous day") {
                     IconButton(onClick = { onDay(state.day.minusDays(1)) }) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Previous day")
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, contentDescription = "Previous day")
                     }
                 }
                 TextButton(onClick = { picking = true }) { Text(state.day.format(dayFormat)) }
                 Tip("Next day") {
                     IconButton(onClick = { onDay(state.day.plusDays(1)) }, enabled = state.day < LocalDate.now()) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next day")
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = "Next day")
                     }
                 }
             }
@@ -365,13 +365,13 @@ fun EditPanel(
                                 IconButton(
                                     onClick = { state.selected = (state.selected!! - 1).also { onFocus(pts[it]) } },
                                     enabled = state.selected!! > 0,
-                                ) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Previous dot") }
+                                ) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, contentDescription = "Previous dot") }
                             }
                             Tip("Next dot") {
                                 IconButton(
                                     onClick = { state.selected = (state.selected!! + 1).also { onFocus(pts[it]) } },
                                     enabled = state.selected!! < pts.size - 1,
-                                ) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next dot") }
+                                ) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = "Next dot") }
                             }
                         }
                         val placing = state.placing
@@ -536,7 +536,7 @@ fun EditPanel(
             properties = DialogProperties(usePlatformDefaultWidth = false),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             onDismissRequest = { confirming = null },
-            icon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+            icon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
             title = { Text(if (doomed.size == 1) "Delete this dot?" else "Delete ${doomed.size} dots?") },
             text = {
                 Text(
@@ -586,7 +586,7 @@ private fun Hint(text: String) {
 @Composable
 private fun RestoreButton(label: String, onClick: () -> Unit) {
     Button(onClick = onClick) {
-        Icon(Icons.Filled.Refresh, contentDescription = null)
+        Icon(Icons.Rounded.Refresh, contentDescription = null)
         Spacer(Modifier.width(6.dp))
         Text(label)
     }
@@ -601,7 +601,7 @@ private fun DeleteButton(label: String, onClick: () -> Unit) {
             contentColor = MaterialTheme.colorScheme.onErrorContainer,
         ),
     ) {
-        Icon(Icons.Filled.Delete, contentDescription = null)
+        Icon(Icons.Rounded.Delete, contentDescription = null)
         Spacer(Modifier.width(6.dp))
         Text(label)
     }

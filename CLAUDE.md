@@ -99,6 +99,16 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 - Any **server or extra component** gets its own README: endpoints, privacy rules it enforces, step-by-step
   setup/deploy, local development and test commands, and how to change its format safely.
 
+## Settings tiles in every app (user's rule, 2026-12-13)
+
+- Settings are Gmail-style tiles (approved mockup): `ui/SettingsGroup.kt`, the **same file in every app** (copy from
+  Toolkit, change only the package line). `SettingsGroup(title) { tile(highlight) { SettingRow(..., new = true) } }`
+  for lists of rows; heat-map's block-built sections use `Section` → `TiledCard` with `ItemDivider()` = `TileGap()`.
+  Each row its own tile, 2 dp gaps in the page colour, outer corners 24 dp (expressive) / 16 dp, inner 4 dp,
+  `surfaceContainer`; group titles titleSmall in onSurfaceVariant. A new feature's tile is `primaryContainer` with a
+  `NewBadge` (primary) until people have tried it. Theme buttons: Light · Dark · System.
+- Icons: Material **Round** (filled, rounded corners) in every app.
+
 ## Same theme in every app (user's rule, 2026-12-09)
 
 - Theme.kt's dark and light colour schemes are identical across apps (neutral near-black, near-white accent; light =
@@ -142,7 +152,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning and releases (SemVer)
 
-- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.72.2**).
+- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.73.0**).
   versionCode = MAJOR*10000 + MINOR*100 + PATCH (minor/patch < 100). Build fails if CHANGELOG.md has no
   `## [x.y.z]` entry for it.
 - Rules agreed with the user: MAJOR = breaks existing data/backups/sharing; MINOR = new features (also
@@ -339,7 +349,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   chips hidden behind the filter button, Review named **Insights**, **Google Material icons, not emoji** (since 2.29.0; the one exception the user asked for: JoyPixels
   flags/globes in the profile's country/city/continent lists and the 🇨🇦 on About, `JoyEmoji` in ui/JoyEmoji.kt;
   `MaterialIcon(R.drawable.ic_*)` in ui/MaterialIcon.kt; add icons as vector drawables generated from the npm package
-  `@material-design-icons/svg` outlined SVGs — material-icons-extended isn't used, it would bloat the unminified APK),
+  `@material-design-icons/svg` **Round** SVGs (filled, rounded corners: every app since 2.73.0, the user's pick from 6 styles, 2026-12-13) with `tools/make_icons.py`; place icons regenerate from the source name in each file's header; Compose `Icons.Rounded`/`Icons.AutoMirrored.Rounded` only — material-icons-extended isn't used, it would bloat the unminified APK),
   neutral near-white accent in the default dark theme (no orange in the UI) but **map elements are never
   Material-themed**: 3D ribbon `#FF7A1A`, preview lines/rings/edit dots use `MapAccent` (Theme.kt), graphs use `ChartColors` (Theme.kt, bright like the mode bars), text a size up
   from Material defaults with no letter spacing (`baseTypography` in Theme.kt, user compares with Gmail/Claude apps), units setting respected everywhere (`Units`), long-press tooltips on icon buttons.

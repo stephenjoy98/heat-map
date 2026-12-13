@@ -3,7 +3,7 @@ package io.github.stephenjoy98.heatmap.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -156,7 +156,7 @@ internal fun UpdatesSection(resumeTick: Int, onChangelog: () -> Unit = {}) {
                 AttentionDot()
                 Spacer(Modifier.width(8.dp))
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (!canInstall) {
             ItemDivider()

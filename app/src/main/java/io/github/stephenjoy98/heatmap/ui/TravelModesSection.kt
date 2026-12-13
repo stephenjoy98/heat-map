@@ -19,8 +19,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
@@ -100,7 +100,7 @@ fun TravelModesSection() {
                 )
                 if (mode.deletable) {
                     Tip("Delete ${mode.label}") {
-                        IconButton(onClick = { deleting = mode }) { Icon(Icons.Filled.Delete, contentDescription = "Delete ${mode.label}") }
+                        IconButton(onClick = { deleting = mode }) { Icon(Icons.Rounded.Delete, contentDescription = "Delete ${mode.label}") }
                     }
                 }
             }
@@ -113,7 +113,7 @@ fun TravelModesSection() {
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+            Icon(Icons.Rounded.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
             Spacer(Modifier.width(16.dp))
             Text("Add travel mode", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
         }
@@ -180,7 +180,7 @@ fun TravelModesSection() {
             properties = DialogProperties(usePlatformDefaultWidth = false),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             onDismissRequest = { deleting = null },
-            icon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+            icon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
             title = { Text("Delete ${mode.label}?") },
             text = {
                 val becomes = parent?.label ?: "Other"
