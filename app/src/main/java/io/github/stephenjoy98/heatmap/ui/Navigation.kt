@@ -39,6 +39,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import io.github.stephenjoy98.common.theme.spatialSpring
 
 /** Full-screen pages opened over the tabs. Back walks back through them like breadcrumbs. */
 enum class Page { ACCOUNT, PROFILE, FRIENDS, BACKUP, SETTINGS, ABOUT, CHANGELOG, REVIEW, COMPARE, FRIEND, FEATURES }

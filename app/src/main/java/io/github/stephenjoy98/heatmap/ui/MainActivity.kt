@@ -73,6 +73,7 @@ import io.github.stephenjoy98.heatmap.update.UpdateWorker
 import io.github.stephenjoy98.heatmap.update.Updater
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
+import io.github.stephenjoy98.common.ui.SwipeSnackbarHost
 
 class MainActivity : ComponentActivity() {
     /** Friend code from an invite link, waiting to be confirmed. */

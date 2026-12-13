@@ -152,6 +152,7 @@ import io.github.stephenjoy98.heatmap.roads.SnapLog
 import androidx.compose.ui.window.DialogProperties
 import kotlin.math.ln
 import kotlin.math.min
+import io.github.stephenjoy98.common.ui.SwipeSnackbarHost
 
 /** Browse your history by day, week, month or year, like Google Maps' Timeline. */
 @OptIn(ExperimentalMaterial3Api::class)

@@ -104,6 +104,8 @@ import kotlin.math.abs
 import androidx.annotation.DrawableRes
 import io.github.stephenjoy98.heatmap.R
 import kotlin.math.roundToInt
+import io.github.stephenjoy98.common.settings.*
+import io.github.stephenjoy98.common.ui.SwipeSnackbarHost
 
 /** Asks Settings to open a section when it next shows (set by MainActivity for notifications). */
 internal object SettingsNav {
