@@ -161,7 +161,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning and releases (SemVer)
 
-- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.73.0**).
+- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.74.0**).
   versionCode = MAJOR*10000 + MINOR*100 + PATCH (minor/patch < 100). Build fails if CHANGELOG.md has no
   `## [x.y.z]` entry for it.
 - Rules agreed with the user: MAJOR = breaks existing data/backups/sharing; MINOR = new features (also
@@ -235,7 +235,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 - `map/`: `VectorMapSupport.kt` (`VectorMaps`: OpenFreeMap Positron style, dark recolour, terrain hillshade
   from AWS Terrarium DEM declared at tileSize 128 for sharpness, 3D buildings fill-extrusion, 3D route
   layers, `applyColours(style, dark, vivid)` (2.35.0: blends muted→vivid `Palette`s per theme; light is left
-  untouched at 0; Prefs `mapColourDark/Light`; roads only with Prefs `map_colour_roads`, else muted; 2.46.2 darker dark-map roads at the user's request: muted minor #1F1F1F / major #2B2B2B, vivid #30363E / #5C6570), `setTint` (2.34.0 world-polygon tint for Prefs `mapBrightnessDark/Light`; the slider was removed in 2.40.0 at the
+  untouched at 0; Prefs `mapColourDark/Light`; roads only with Prefs `map_colour_roads`, else muted; 2.46.2 darker dark-map roads at the user's request: muted minor #1F1F1F / major #2B2B2B, vivid #30363E / #5C6570), Neon Coast (2.74.0, branch `neon-coast`, user asked for a GTA 6-like map; built as an original theme, no Rockstar names/art — mood only: sea teal #549CB4, sunset pinks): `MapLayerType.COAST` → `MapLook.coast` → `VectorMaps.applyCoast(style, dark)` (`CoastPalette` coastLight/coastDark; dark adds blurred `coast-glow-<id>` copies under motorway/trunk/primary lines via `addGlow`; applyColours skips `coast-glow`; `MapBrightness` skips Map colours when coast); tile drawn by `drawCoastArt` in MapLayersSheet;  world-polygon tint for Prefs `mapBrightnessDark/Light`; the slider was removed in 2.40.0 at the
   user's request (sheet too cluttered) and AppMap now clears the tint; Map colours is a collapsible row in `MapLayersSheet`); `TileLayerRenderer`/`TileOverlayView`: heat tiles drawn over MapLibre with a 4-point matrix (2.70.1, user saw lag/reloads on zoom: missing tiles drawn from a cached coarser tile ≤4 levels up (cropped `drawPart`) or the 4 finer ones, else `TileBitmapSource.placeholderColor` (FogTiles = fog); LIFO ThreadPoolExecutor (3 threads, `LinkedBlockingDeque` offerFirst) that skips tiles no longer in `wanted`; cache = maxMemory/5 within 48–192 MB; AppMap refreshes tiles for new dots at most every `MIN_TILE_REFRESH_MS` 15 s),
   blue location dot that glides linearly between positions over the time between them (2.37.1; MapScreen feeds
   the newer of the last recorded dot and the live fix ≤50 m; `heading` arrow from the live fix's bearing when >1 m/s)),

@@ -104,6 +104,108 @@ object VectorMaps {
         c("#B3B3B3"), c("#B39DCB"), c("#A47CC9"), c("#2E2E2E"), c("#FFFFFF"),
     )
 
+    /**
+     * Neon Coast: an original beach-city colour theme. By day warm sand, palm-green parks, sea-teal water, white
+     * streets, sunset-pink main roads and orange highways; by night deep plum land, dark teal water and main roads
+     * in neon pink and purple with a soft glow under them.
+     */
+    fun applyCoast(style: Style, dark: Boolean) {
+        if (!style.isFullyLoaded) return
+        val k = if (dark) coastDark else coastLight
+        for (layer in style.layers) {
+            val id = layer.id.lowercase()
+            if (id.startsWith("route-3d") || id.startsWith("map-tint") || id.startsWith("preview") || id.startsWith("terrain") ||
+                id.startsWith(COAST_GLOW)
+            ) continue
+            when (layer) {
+                is FillExtrusionLayer -> if (id == BUILDINGS_LAYER) layer.setProperties(PropertyFactory.fillExtrusionColor(k.building))
+                is BackgroundLayer -> layer.setProperties(PropertyFactory.backgroundColor(k.background))
+                is FillLayer -> layer.setProperties(
+                    PropertyFactory.fillColor(
+                        when {
+                            "water" in id -> k.water
+                            "building" in id -> k.building
+                            "sand" in id || "beach" in id -> k.beach
+                            listOf("park", "wood", "grass", "forest", "landcover", "green").any { it in id } -> k.park
+                            else -> k.landuse
+                        }
+                    ),
+                    PropertyFactory.fillOutlineColor(k.background),
+                )
+                is LineLayer -> {
+                    val colour = when {
+                        "water" in id || "river" in id -> k.water
+                        "casing" in id -> k.casing
+                        "boundary" in id || "admin" in id -> k.border
+                        "rail" in id -> k.rail
+                        listOf("motorway", "trunk").any { it in id } -> k.highway
+                        listOf("primary", "major").any { it in id } -> k.majorRoad
+                        else -> k.minorRoad
+                    }
+                    layer.setProperties(PropertyFactory.lineColor(colour))
+                    // At night the main roads glow: a wide, blurred, see-through copy of the road under it.
+                    if (dark && "casing" !in id && colour != k.minorRoad && (colour == k.highway || colour == k.majorRoad)) {
+                        addGlow(style, layer, colour)
+                    }
+                }
+                is SymbolLayer -> if ("shield" in id) {
+                    layer.setProperties(PropertyFactory.textColor("#1F1F1F"), PropertyFactory.iconOpacity(if (dark) 0.85f else 1f))
+                } else {
+                    layer.setProperties(
+                        PropertyFactory.textColor(if ("water" in id) k.waterLabel else k.label),
+                        PropertyFactory.textHaloColor(k.halo),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun addGlow(style: Style, road: LineLayer, colour: Int) {
+        val glowId = COAST_GLOW + road.id
+        if (style.getLayer(glowId) != null) return
+        val glow = LineLayer(glowId, road.sourceId).withSourceLayer(road.sourceLayer)
+        road.filter?.let { glow.withFilter(it) }
+        glow.setProperties(
+            PropertyFactory.lineColor(colour),
+            PropertyFactory.lineOpacity(0.38f),
+            PropertyFactory.lineWidth(
+                Expression.interpolate(
+                    Expression.exponential(1.5f), Expression.zoom(),
+                    Expression.stop(8, 3f), Expression.stop(12, 8f), Expression.stop(15, 16f), Expression.stop(18, 34f),
+                )
+            ),
+            PropertyFactory.lineBlur(
+                Expression.interpolate(
+                    Expression.exponential(1.5f), Expression.zoom(),
+                    Expression.stop(8, 2f), Expression.stop(12, 6f), Expression.stop(15, 12f), Expression.stop(18, 24f),
+                )
+            ),
+        )
+        runCatching { style.addLayerBelow(glow, road.id) }
+    }
+
+    /** Neon Coast's colours, by day or by night. */
+    private class CoastPalette(
+        val background: Int, val landuse: Int, val park: Int, val beach: Int, val water: Int, val building: Int,
+        val minorRoad: Int, val majorRoad: Int, val highway: Int, val casing: Int, val rail: Int, val border: Int,
+        val label: Int, val waterLabel: Int, val halo: Int,
+    )
+
+    private val coastLight = CoastPalette(
+        background = c("#F4E9DA"), landuse = c("#EFE1CD"), park = c("#A9D39A"), beach = c("#F7DDB0"), water = c("#549CB4"),
+        building = c("#E8D2C2"), minorRoad = c("#FFFFFF"), majorRoad = c("#E896AC"), highway = c("#F2A65A"),
+        casing = c("#C98AA2"), rail = c("#B77B9D"), border = c("#B77B9D"), label = c("#4A2340"), waterLabel = c("#123F52"),
+        halo = c("#FFF6EC"),
+    )
+    private val coastDark = CoastPalette(
+        background = c("#1E1428"), landuse = c("#22172E"), park = c("#163A36"), beach = c("#3A2A44"), water = c("#1D4C5C"),
+        building = c("#2D2140"), minorRoad = c("#3B2B55"), majorRoad = c("#FF5FA8"), highway = c("#A86BFF"),
+        casing = c("#12091A"), rail = c("#72375F"), border = c("#72375F"), label = c("#F1D9F2"), waterLabel = c("#7FE3EE"),
+        halo = c("#1E1428"),
+    )
+
+    private const val COAST_GLOW = "coast-glow-"
+
     /** Recolours every layer of the light style for dark mode, matching on layer type and name. */
     fun applyDark(style: Style) = applyColours(style, dark = true, vivid = 0f)
 
@@ -118,7 +220,9 @@ object VectorMaps {
         val r = if (roads) p else if (dark) darkMuted else lightMuted
         for (layer in style.layers) {
             val id = layer.id.lowercase()
-            if (id.startsWith("route-3d") || id.startsWith("map-tint") || id.startsWith("preview") || id.startsWith("terrain")) continue
+            if (id.startsWith("route-3d") || id.startsWith("map-tint") || id.startsWith("preview") || id.startsWith("terrain") ||
+                id.startsWith(COAST_GLOW)
+            ) continue
             when (layer) {
                 is FillExtrusionLayer -> if (id == BUILDINGS_LAYER) {
                     layer.setProperties(PropertyFactory.fillExtrusionColor(mix(if (dark) building3dDark else building3dLight, p.building, vivid)))

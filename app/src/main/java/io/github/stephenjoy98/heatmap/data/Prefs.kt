@@ -11,7 +11,8 @@ enum class DisplayMode { ROUTES, POINTS, NONE }
 
 enum class MapTheme { SYSTEM, DARK, LIGHT }
 
-enum class MapLayerType { DEFAULT, TERRAIN }
+/** The base map: Default (Positron), Terrain (with hill shading), or the Neon Coast colour theme. */
+enum class MapLayerType { DEFAULT, TERRAIN, COAST }
 
 /** The heatmap's colours: Fire (dark red to white) or Ice (darkest blue to white). */
 /** How your own routes show on the map: Fire or Ice heat, or Fog (a fog of war lifted where you've been). */

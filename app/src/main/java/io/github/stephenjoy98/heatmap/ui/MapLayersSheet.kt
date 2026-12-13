@@ -111,6 +111,8 @@ fun MapLayersSheet(onDismiss: () -> Unit) {
                 LayerTile("Terrain", layer == MapLayerType.TERRAIN, { Prefs.setMapLayer(MapLayerType.TERRAIN) }, preview = {
                     TilePicture(if (dark) R.drawable.layer_terrain_dark else R.drawable.layer_terrain)
                 }) { drawTerrainArt(it) }
+                // Neon Coast: an original beach-city colour theme (sand, sea teal, sunset pink), by day or night.
+                LayerTile("Neon Coast", layer == MapLayerType.COAST, { Prefs.setMapLayer(MapLayerType.COAST) }) { drawCoastArt(dark) }
             }
             Spacer(Modifier.height(20.dp))
             Text("Map details", style = MaterialTheme.typography.titleMedium)
@@ -307,6 +309,28 @@ private fun DrawScope.drawDefaultArt(c: ArtColors) {
     drawLine(c.line, Offset(w * 0.35f, 0f), Offset(w * 0.55f, h), strokeWidth = road * 0.7f)
     drawLine(c.accent, Offset(0f, h * 0.2f), Offset(w * 0.6f, h * 0.05f), strokeWidth = road * 0.5f)
     drawCircle(c.accent, radius = w * 0.08f, center = Offset(w * 0.7f, h * 0.7f))
+}
+
+/** A little beach city in Neon Coast's own colours: land, sea, white streets and pink and purple main roads. */
+private fun DrawScope.drawCoastArt(dark: Boolean) {
+    val w = size.width
+    val h = size.height
+    val land = if (dark) Color(0xFF1E1428) else Color(0xFFF4E9DA)
+    val sea = if (dark) Color(0xFF1D4C5C) else Color(0xFF549CB4)
+    val street = if (dark) Color(0xFF3B2B55) else Color.White
+    val pink = if (dark) Color(0xFFFF5FA8) else Color(0xFFE896AC)
+    val highway = if (dark) Color(0xFFA86BFF) else Color(0xFFF2A65A)
+    drawRect(land, size = size)
+    val coast = Path().apply {
+        moveTo(w * 0.68f, 0f); lineTo(w, 0f); lineTo(w, h); lineTo(w * 0.58f, h)
+        lineTo(w * 0.66f, h * 0.65f); lineTo(w * 0.62f, h * 0.35f); close()
+    }
+    drawPath(coast, sea)
+    for (i in 1..3) drawLine(street, Offset(w * 0.15f * i, 0f), Offset(w * 0.15f * i, h), strokeWidth = w * 0.03f)
+    drawLine(street, Offset(0f, h * 0.3f), Offset(w * 0.64f, h * 0.3f), strokeWidth = w * 0.03f)
+    if (dark) drawLine(pink.copy(alpha = 0.35f), Offset(0f, h * 0.55f), Offset(w * 0.66f, h * 0.55f), strokeWidth = w * 0.16f)
+    drawLine(pink, Offset(0f, h * 0.55f), Offset(w * 0.66f, h * 0.55f), strokeWidth = w * 0.07f)
+    drawLine(highway, Offset(w * 0.3f, 0f), Offset(w * 0.4f, h), strokeWidth = w * 0.06f)
 }
 
 private fun DrawScope.drawTerrainArt(c: ArtColors) {

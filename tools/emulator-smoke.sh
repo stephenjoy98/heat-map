@@ -204,6 +204,14 @@ tap_scrolling text "Ice"
 shot 02d-layers-ice 2
 back
 shot 02c-map-vivid 4
+# Neon Coast map theme, then back to Default.
+tap desc "Map layers"
+tap text "Neon Coast"
+back
+shot 02g-map-coast 5
+tap desc "Map layers"
+tap text "Default"
+back
 # Fog of war: the map hidden except where the dots are, with the explored share in the top bar; then back to Fire.
 tap desc "Map layers"
 tap_scrolling text "Fog"
