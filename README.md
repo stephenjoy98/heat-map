@@ -298,6 +298,9 @@ git clone --recurse-submodules https://github.com/stephenjoy98/heat-map.git
 The look shared by the owner's apps (theme, settings tiles, About page, icons) comes from the
 [app-common](https://github.com/stephenjoy98/app-common) submodule; after a plain clone run `git submodule update --init`.
 
+How the code fits together: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). How to change it:
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## How it works
 
 | Piece | File |
