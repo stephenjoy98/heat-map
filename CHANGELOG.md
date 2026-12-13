@@ -25,6 +25,13 @@ The app shows the entries since your last version as "What's new" after an updat
   setting (for light and dark), so switching between them no longer needs the slider moved again. The dark Default
   and Terrain maps start a quarter vivid; VC🌴 starts with its colours as designed.
 
+## [2.73.1] - 2026-12-13
+
+### Changed
+
+- The list of my other apps on the About page shows straight away, even offline on a new install. It now comes from
+  the same shared library as the rest of the look.
+
 ## [2.73.0] - 2026-12-13
 
 ### Changed
