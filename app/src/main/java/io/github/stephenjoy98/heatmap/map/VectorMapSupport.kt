@@ -177,12 +177,15 @@ object VectorMaps {
         }
     }
 
-    /** [color] with its saturation raised by up to 70% at [t] = 1 (and brightness by up to 15% on the dark map). */
+    /**
+     * [color] with its saturation raised by up to 35% at [t] = 1 (and brightness by up to 8% on the dark map). At 70%
+     * the night navy turned a loud royal blue and lost the theme's look.
+     */
     private fun boost(color: Int, t: Float, dark: Boolean): Int {
         val hsv = FloatArray(3)
         Color.colorToHSV(color, hsv)
-        hsv[1] = (hsv[1] * (1f + 0.7f * t) + 0.08f * t).coerceIn(0f, 1f)
-        if (dark) hsv[2] = (hsv[2] * (1f + 0.15f * t)).coerceIn(0f, 1f)
+        hsv[1] = (hsv[1] * (1f + 0.35f * t) + 0.04f * t).coerceIn(0f, 1f)
+        if (dark) hsv[2] = (hsv[2] * (1f + 0.08f * t)).coerceIn(0f, 1f)
         return Color.HSVToColor(hsv)
     }
 
