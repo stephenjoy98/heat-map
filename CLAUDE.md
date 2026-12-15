@@ -168,7 +168,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning and releases (SemVer)
 
-- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.74.0**).
+- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.76.0**).
   versionCode = MAJOR*10000 + MINOR*100 + PATCH (minor/patch < 100). Build fails if CHANGELOG.md has no
   `## [x.y.z]` entry for it.
 - Rules agreed with the user: MAJOR = breaks existing data/backups/sharing; MINOR = new features (also
@@ -374,3 +374,10 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   bigger choices use `SlideUpSheet` instead.
 - When something can't be done exactly (e.g. no system dialog for revoking permissions), do the closest
   sensible thing and say so plainly in the reply.
+
+## M3 Expressive (user, 2026-12-15: "All UI, UX and animations follow M3 Expressive", in every app)
+
+- Motion: app-common's `spatialSpring()` (moves, sizes), `fastSpatialSpring()` (small parts, corners) and
+  `effectsSpring()` (colour, fades); no `tween`. Single choices: app-common's `ConnectedButtonGroup`, never
+  segmented buttons. material3 1.4.0 has no public expressive components, so build missing ones in app-common on the
+  M3 Expressive specs. Waypoint did it first (1.11.0); haptic strengths were raised a step in app-common the same day.

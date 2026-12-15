@@ -8,9 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.EaseIn
-import androidx.compose.animation.core.EaseOut
 import android.content.Intent
 import android.content.Context
 import android.app.PendingIntent
@@ -340,12 +337,12 @@ private fun AppScaffold(
                     contentWindowInsets = WindowInsets(0),
                     snackbarHost = { SwipeSnackbarHost(snackbar) },
                     bottomBar = {
-                        // Slides away while the map is full screen (easing out), and back (easing in).
+                        // Slides away while the map is full screen, and back, on the controls' spring.
                         val barShown = !(tab == MainActivity.TAB_MAP && MapChrome.fullscreen)
                         AnimatedVisibility(
                             visible = barShown,
-                            enter = slideInVertically(tween(FULLSCREEN_MS, easing = EaseIn)) { it },
-                            exit = slideOutVertically(tween(FULLSCREEN_MS, easing = EaseOut)) { it },
+                            enter = slideInVertically(FULLSCREEN_SPRING_OFFSET) { it },
+                            exit = slideOutVertically(FULLSCREEN_SPRING_OFFSET) { it },
                         ) { NavigationBar {
                             NavigationBarItem(
                                 selected = tab == MainActivity.TAB_MAP,

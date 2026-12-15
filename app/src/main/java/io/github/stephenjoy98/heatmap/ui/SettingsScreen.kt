@@ -1,10 +1,14 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.unit.IntOffset
+import io.github.stephenjoy98.common.theme.effectsSpring
+import io.github.stephenjoy98.common.theme.LocalExpressive
+import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -81,9 +85,6 @@ import io.github.stephenjoy98.heatmap.data.DisplayMode
 import io.github.stephenjoy98.heatmap.data.MapTheme
 import io.github.stephenjoy98.heatmap.roads.RoadSnapWorker
 import io.github.stephenjoy98.heatmap.BuildConfig
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import io.github.stephenjoy98.heatmap.review.HealthSteps
 import io.github.stephenjoy98.heatmap.tracking.ActivityTracker
 import androidx.health.connect.client.PermissionController
@@ -222,7 +223,7 @@ fun SettingsScreen(
         topBar = {
             LargeTopAppBar(
                 title = {
-                    Crossfade(page?.takeIf { asPages }?.title ?: "Settings", label = "settings title") { Text(it) }
+                    Crossfade(page?.takeIf { asPages }?.title ?: "Settings", animationSpec = effectsSpring(), label = "settings title") { Text(it) }
                 },
                 navigationIcon = {
                     BackButton { if (asPages && page != null) page = null else onBack() }
@@ -236,15 +237,18 @@ fun SettingsScreen(
         // motion), and back reverses it, instead of the page swapping in a single frame.
         // Switching between a page per section and one list fades one layout into the other (Material's fade
         // through), instead of swapping the whole page in a single frame.
+        val expressiveMotion = LocalExpressive.current
         AnimatedContent(
             targetState = asPages to page.takeIf { asPages },
             transitionSpec = {
+                // Material 3 expressive motion: slides on the spatial spring, fades on the effects spring.
                 if (initialState.first != targetState.first) {
-                    fadeIn(tween(240, delayMillis = 90)) togetherWith fadeOut(tween(90))
+                    fadeIn(effectsSpring()) togetherWith fadeOut(spring(stiffness = 3800f))
                 } else {
                     val dir = if (targetState.second != null) 1 else -1
-                    (slideInHorizontally(tween(320)) { dir * it / 5 } + fadeIn(tween(320, delayMillis = 60))) togetherWith
-                        (slideOutHorizontally(tween(320)) { -dir * it / 5 } + fadeOut(tween(160)))
+                    val slide = if (expressiveMotion) spring<IntOffset>(dampingRatio = 0.8f, stiffness = 380f) else spring(stiffness = 600f)
+                    (slideInHorizontally(slide) { dir * it / 5 } + fadeIn(effectsSpring())) togetherWith
+                        (slideOutHorizontally(slide) { -dir * it / 5 } + fadeOut(spring(stiffness = 3800f)))
                 }
             },
             label = "settings page",
@@ -694,15 +698,14 @@ private fun CustomInterval(intervalSec: Int, onChange: (Int) -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun <T> SegmentedChoice(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        options.forEachIndexed { i, (value, label) ->
-            SegmentedButton(
-                selected = value == selected,
-                onClick = tapped(Haptic.SELECT) { onSelect(value) },
-                shape = SegmentedButtonDefaults.itemShape(index = i, count = options.size),
-            ) { Text(label, maxLines = 1) }
-        }
-    }
+    // Material 3 expressive's connected button group (it buzzes by itself).
+    ConnectedButtonGroup(
+        labels = options.map { it.second },
+        selected = options.indexOfFirst { it.first == selected },
+        onSelect = { onSelect(options[it].first) },
+        modifier = Modifier.fillMaxWidth(),
+        showCheck = options.size <= 3,
+    )
 }
 
 @Composable

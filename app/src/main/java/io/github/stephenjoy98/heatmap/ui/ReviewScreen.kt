@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.material3.CardDefaults
 import androidx.compose.foundation.clickable
@@ -33,9 +34,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.AssistChipDefaults
@@ -129,15 +127,13 @@ fun ReviewScreen(contentPadding: PaddingValues, resumeTick: Int, onBack: () -> U
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    ReviewPeriod.entries.forEachIndexed { i, p ->
-                        SegmentedButton(
-                            selected = p == period,
-                            onClick = tapped(Haptic.SELECT) { period = p },
-                            shape = SegmentedButtonDefaults.itemShape(index = i, count = ReviewPeriod.entries.size),
-                        ) { Text(p.label, maxLines = 1) }
-                    }
-                }
+                ConnectedButtonGroup(
+                    labels = ReviewPeriod.entries.map { it.label },
+                    selected = ReviewPeriod.entries.indexOf(period),
+                    onSelect = { period = ReviewPeriod.entries[it] },
+                    modifier = Modifier.fillMaxWidth(),
+                    showCheck = false,
+                )
             }
 
             val d = data
