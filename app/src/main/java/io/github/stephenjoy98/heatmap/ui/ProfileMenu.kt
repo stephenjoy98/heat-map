@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
@@ -152,7 +153,7 @@ fun ProfileButton(onClick: () -> Unit, modifier: Modifier = Modifier, background
         // clip can cut it off.
         Box {
             val button: @Composable () -> Unit = {
-                IconButton(onClick = onClick, modifier = Modifier.size(48.dp).semantics { contentDescription = "Account" }) { Avatar(32) }
+                IconButton(onClick = tapped(onClick = onClick), modifier = Modifier.size(48.dp).semantics { contentDescription = "Account" }) { Avatar(32) }
             }
             if (background != null) {
                 Surface(shape = CircleShape, color = background, shadowElevation = 3.dp) { button() }
@@ -249,14 +250,14 @@ fun AccountScreen(
                         )
                         if (configured) {
                             Spacer(Modifier.height(12.dp))
-                            Button(enabled = !signingIn, onClick = {
-                                val activity = context.findActivity() ?: return@Button
+                            Button(enabled = !signingIn, onClick = tapped {
+                                val activity = context.findActivity() ?: return@tapped
                                 signingIn = true
                                 error = null
                                 scope.launch {
                                     runCatching { Account.signIn(activity) }
-                                        .onSuccess { SyncWorker.runNow(context) }
-                                        .onFailure { error = it.message }
+                                        .onSuccess { Haptics.play(Haptic.CONFIRM); SyncWorker.runNow(context) }
+                                        .onFailure { Haptics.play(Haptic.REJECT); error = it.message }
                                     signingIn = false
                                 }
                             }) { Text(if (signingIn) "Signing in…" else "Sign in with Google") }
@@ -271,7 +272,7 @@ fun AccountScreen(
             // What the badge on the account button is about, highlighted, and a tap away.
             if (reviewCount > 0) {
                 Surface(
-                    onClick = onQuestions,
+                    onClick = tapped(onClick = onQuestions),
                     shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier.fillMaxWidth(),
@@ -320,7 +321,7 @@ fun AccountScreen(
                     }
                     MenuRow(
                         Icons.Rounded.Settings, "Settings", "Recording, places, appearance, map and more",
-                        dot = Attention.updateWaiting(), new = Attention.anyNew(Attention.SETTINGS), onClick = onSettings,
+                        dot = Attention.updateWaiting(), new = Attention.anyNew(Attention.SETTINGS), onClick = tapped(onClick = onSettings),
                     )
                     MenuRow(
                         Icons.Rounded.Info, "About", "Who made it, open source and licences",
@@ -347,7 +348,7 @@ internal fun MenuRow(icon: ImageVector, title: String, subtitle: String?, dot: B
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(onClick = tapped(onClick = onClick))
             .padding(horizontal = 24.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

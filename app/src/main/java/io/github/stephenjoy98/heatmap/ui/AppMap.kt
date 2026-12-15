@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.unit.Dp
 import android.app.Activity
 import android.content.Context
@@ -919,7 +920,7 @@ private fun fitPreview(m: MapLibreMap, all: List<LatLng>) {
 private fun PreviewButton(label: String, onClick: () -> Unit, content: @Composable () -> Unit) {
     Tip(label) {
         Surface(
-            onClick = onClick,
+            onClick = tapped(onClick = onClick),
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
             shadowElevation = 2.dp,

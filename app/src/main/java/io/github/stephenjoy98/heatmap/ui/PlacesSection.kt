@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import android.location.Geocoder
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -112,7 +113,7 @@ fun PlacesSection() {
         places.forEach { p ->
             ItemDivider()
             Row(
-                Modifier.fillMaxWidth().clickable { editing = p }.padding(horizontal = 16.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().clickable(onClick = tapped { editing = p }).padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 MaterialIcon(PlaceIcons.res(p), tint = MaterialTheme.colorScheme.primary)
@@ -130,7 +131,7 @@ fun PlacesSection() {
         }
         ItemDivider()
         Row(
-            Modifier.fillMaxWidth().clickable { editing = newPlace(context, null) }.padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().clickable(onClick = tapped { editing = newPlace(context, null) }).padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Rounded.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -154,7 +155,7 @@ fun PlacesSection() {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    TextButton(onClick = { editing = newPlace(context, s) }) { Text("Add") }
+                    TextButton(onClick = tapped { editing = newPlace(context, s) }) { Text("Add") }
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -248,10 +249,10 @@ private fun PlaceEditor(
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
-                    Tip("Cancel") { IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = "Cancel") } }
+                    Tip("Cancel") { IconButton(onClick = tapped(onClick = onDismiss)) { Icon(Icons.Rounded.Close, contentDescription = "Cancel") } }
                     Text(if (isNew) "Add a place" else "Edit place", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                     TextButton(
-                        onClick = {
+                        onClick = tapped {
                             val c = camera.center ?: (place.lat to place.lon)
                             onSave(place.copy(name = name.trim().ifEmpty { kind.label }, kind = kind, lat = c.first, lon = c.second, radiusM = radius.roundToInt(), intervalSec = interval, icon = icon, followOnLeave = followOnLeave))
                         },
@@ -291,7 +292,7 @@ private fun PlaceEditor(
                     )
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp)) {
-                    OutlinedButton(onClick = {
+                    OutlinedButton(onClick = tapped {
                         scope.launch {
                             val p = withContext(Dispatchers.IO) { PointStore.get(context).latest() }
                             if (p != null) camera.animateTo(p.lat, p.lon, 16f)
@@ -306,7 +307,7 @@ private fun PlaceEditor(
                         PlaceKind.entries.forEach { k ->
                             FilterChip(
                                 selected = k == kind,
-                                onClick = {
+                                onClick = tapped(Haptic.SELECT) {
                                     // Keep a name the user typed; otherwise follow the kind.
                                     if (name.isBlank() || PlaceKind.entries.any { it.label == name }) name = k.label
                                     kind = k
@@ -331,7 +332,7 @@ private fun PlaceEditor(
                         PlaceIcons.all.forEach { (key, res) ->
                             val picked = key == shown
                             Surface(
-                                onClick = { icon = if (key == PlaceIcons.defaultKey(kind)) null else key },
+                                onClick = tapped { icon = if (key == PlaceIcons.defaultKey(kind)) null else key },
                                 shape = RoundedCornerShape(16.dp),
                                 color = if (picked) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
                                 border = if (picked) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface) else null,
@@ -348,12 +349,12 @@ private fun PlaceEditor(
                     Spacer(Modifier.height(6.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PLACE_INTERVALS.forEach { sec ->
-                            FilterChip(selected = sec == interval, onClick = { interval = sec }, label = { Text(formatInterval(sec)) })
+                            FilterChip(selected = sec == interval, onClick = tapped(Haptic.SELECT) { interval = sec }, label = { Text(formatInterval(sec)) })
                         }
                     }
                     Spacer(Modifier.height(12.dp))
                     Row(
-                        Modifier.fillMaxWidth().clickable { followOnLeave = !followOnLeave }.padding(vertical = 4.dp),
+                        Modifier.fillMaxWidth().clickable(onClick = tapped { followOnLeave = !followOnLeave }).padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
@@ -366,7 +367,7 @@ private fun PlaceEditor(
                             )
                         }
                         Spacer(Modifier.width(12.dp))
-                        Switch(checked = followOnLeave, onCheckedChange = { followOnLeave = it })
+                        Switch(checked = followOnLeave, onCheckedChange = switched { followOnLeave = it })
                     }
                     Text(
                         "As soon as you start walking or driving, recording checks about every 20 seconds, and goes back " +
@@ -378,7 +379,7 @@ private fun PlaceEditor(
                     )
                     if (!isNew) {
                         Spacer(Modifier.height(16.dp))
-                        TextButton(onClick = onDelete) { Text("Delete this place", color = MaterialTheme.colorScheme.error) }
+                        TextButton(onClick = tapped(Haptic.WARNING, onClick = onDelete)) { Text("Delete this place", color = MaterialTheme.colorScheme.error) }
                     }
                 }
             }

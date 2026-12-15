@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
@@ -114,34 +115,34 @@ internal fun UpdatesSection(resumeTick: Int, onChangelog: () -> Unit = {}) {
                     is Updater.State.Available, is Updater.State.Failed -> {
                         val r = release
                         if (r != null) {
-                            Button(onClick = { scope.launch { Updater.downloadAndInstall(context, r, whenAway = false) } }) {
+                            Button(onClick = tapped { scope.launch { Updater.downloadAndInstall(context, r, whenAway = false) } }) {
                                 Text(if (s is Updater.State.Failed) "Try again" else "Download and install")
                             }
                             Spacer(Modifier.width(8.dp))
                         }
                     }
                     is Updater.State.Ready -> {
-                        Button(onClick = { scope.launch { Updater.install(context, s.release, s.file) } }) { Text("Install now") }
+                        Button(onClick = tapped { scope.launch { Updater.install(context, s.release, s.file) } }) { Text("Install now") }
                         Spacer(Modifier.width(8.dp))
                     }
                     // Still "installing" (Android's confirmation can be missed): installing again brings it back.
                     is Updater.State.Installing -> {
-                        OutlinedButton(onClick = { scope.launch { Updater.install(context, s.release, s.file) } }) { Text("Install again") }
+                        OutlinedButton(onClick = tapped { scope.launch { Updater.install(context, s.release, s.file) } }) { Text("Install again") }
                         Spacer(Modifier.width(8.dp))
                     }
                     else -> Unit
                 }
                 val busy = state is Updater.State.Checking || state is Updater.State.Downloading
-                OutlinedButton(enabled = !busy, onClick = { scope.launch { Updater.check(context, manual = true) } }) { Text("Check now") }
+                OutlinedButton(enabled = !busy, onClick = tapped { scope.launch { Updater.check(context, manual = true) } }) { Text("Check now") }
             }
             if (release != null && release.pageUrl.isNotEmpty()) {
-                TextButton(onClick = { uri.openUri(release.pageUrl) }) { Text("Release page on GitHub") }
+                TextButton(onClick = tapped { uri.openUri(release.pageUrl) }) { Text("Release page on GitHub") }
             }
         }
         // Every version and what changed in it, the same page as About › Changelog.
         ItemDivider()
         Row(
-            Modifier.fillMaxWidth().clickable(onClick = onChangelog).padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().clickable(onClick = tapped(onClick = onChangelog)).padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
@@ -170,7 +171,7 @@ internal fun UpdatesSection(resumeTick: Int, onChangelog: () -> Unit = {}) {
                     )
                 }
                 Spacer(Modifier.width(12.dp))
-                OutlinedButton(onClick = {
+                OutlinedButton(onClick = tapped {
                     runCatching {
                         context.startActivity(
                             Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")),
@@ -234,7 +235,7 @@ internal fun UpdatesSection(resumeTick: Int, onChangelog: () -> Unit = {}) {
                 )
             }
             Spacer(Modifier.width(12.dp))
-            Switch(checked = auto, onCheckedChange = Prefs::setAutoUpdate)
+            Switch(checked = auto, onCheckedChange = switched(Prefs::setAutoUpdate))
         }
         ItemDivider()
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -247,7 +248,7 @@ internal fun UpdatesSection(resumeTick: Int, onChangelog: () -> Unit = {}) {
                 )
             }
             Spacer(Modifier.width(12.dp))
-            Switch(checked = wifiOnly, enabled = auto, onCheckedChange = Prefs::setUpdateWifiOnly)
+            Switch(checked = wifiOnly, enabled = auto, onCheckedChange = switched(Prefs::setUpdateWifiOnly))
         }
     }
 }

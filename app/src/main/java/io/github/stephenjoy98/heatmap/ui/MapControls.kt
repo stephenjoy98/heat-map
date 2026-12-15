@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateColorAsState
@@ -84,7 +85,7 @@ fun MapControls(camera: MapCamera, modifier: Modifier = Modifier, onLayers: (() 
 @Composable
 fun LayersButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Tip("Map type and 3D buildings", modifier) {
-        Surface(onClick = onClick, shape = CircleShape, color = controlColor(), shadowElevation = 3.dp, modifier = Modifier.size(48.dp)) {
+        Surface(onClick = tapped(onClick = onClick), shape = CircleShape, color = controlColor(), shadowElevation = 3.dp, modifier = Modifier.size(48.dp)) {
             Box(contentAlignment = Alignment.Center) { Icon(LayersIcon, contentDescription = "Map layers") }
         }
     }
@@ -128,7 +129,7 @@ fun CompassButton(
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape)
-                .combinedClickable(onClick = onTap, onLongClick = if (canOrbit && !orbiting) onOrbit else null)
+                .combinedClickable(onClick = tapped(onClick = onTap), onLongClick = (if (canOrbit && !orbiting) onOrbit else null)?.let { tapped(Haptic.LONG_PRESS, it) })
                 .semantics { contentDescription = "Compass: $action" + if (canOrbit && !orbiting) "; long-press to circle your location" else "" },
         ) {
             CompassNeedle(bearing = camera.bearing, modifier = Modifier.size(48.dp))
@@ -181,7 +182,7 @@ fun Altimeter(meters: Double?, modifier: Modifier = Modifier, onClick: () -> Uni
     val value = meters?.let { Units.lengthValue(it).toString() } ?: "–"
     Tip("Your height above sea level, from GPS; tap to check it", modifier) {
         Surface(
-            onClick = onClick,
+            onClick = tapped(onClick = onClick),
             shape = CircleShape,
             color = controlColor(),
             shadowElevation = 3.dp,
@@ -207,13 +208,13 @@ fun ZoomButtons(camera: MapCamera, modifier: Modifier = Modifier) {
     Surface(shape = RoundedCornerShape(24.dp), color = controlColor(), shadowElevation = 3.dp, modifier = modifier) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Tip("Zoom in") {
-                IconButton(onClick = { camera.zoomIn() }, modifier = Modifier.size(48.dp)) {
+                IconButton(onClick = tapped { camera.zoomIn() }, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Rounded.Add, contentDescription = "Zoom in")
                 }
             }
             HorizontalDivider(Modifier.width(28.dp), color = MaterialTheme.colorScheme.outlineVariant)
             Tip("Zoom out") {
-                IconButton(onClick = { camera.zoomOut() }, modifier = Modifier.size(48.dp).semantics { contentDescription = "Zoom out" }) {
+                IconButton(onClick = tapped { camera.zoomOut() }, modifier = Modifier.size(48.dp).semantics { contentDescription = "Zoom out" }) {
                     // A plain minus sign; the core icon set has no "remove" glyph.
                     Text("−", fontSize = 26.sp, color = MaterialTheme.colorScheme.onSurface)
                 }

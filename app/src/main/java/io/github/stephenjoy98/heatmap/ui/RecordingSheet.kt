@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -70,7 +71,7 @@ fun RecordingSheet(onDismiss: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             FilterChip(
                 selected = current == null,
-                onClick = { Prefs.setCurrentMode(null) },
+                onClick = tapped(Haptic.SELECT) { Prefs.setCurrentMode(null) },
                 label = { Text("Detect automatically") },
             )
             ModeChips(selected = current, onPick = { Prefs.setCurrentMode(if (it == current) null else it) })
@@ -88,7 +89,7 @@ fun RecordingSheet(onDismiss: () -> Unit) {
                     )
                 }
                 Spacer(Modifier.width(12.dp))
-                Switch(checked = auto, onCheckedChange = {
+                Switch(checked = auto, onCheckedChange = switched {
                     Prefs.setAutoInterval(it)
                     apply()
                 })

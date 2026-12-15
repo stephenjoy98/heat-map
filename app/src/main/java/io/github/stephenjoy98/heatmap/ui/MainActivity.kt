@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -315,12 +316,12 @@ private fun AppScaffold(
                 Text(if (tracking) "Recording keeps going in the background." else "Recording is paused.")
             },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(onClick = tapped {
                     confirmExit = false
                     activity?.finish()
                 }) { Text("Exit") }
             },
-            dismissButton = { TextButton(onClick = { confirmExit = false }) { Text("Stay") } },
+            dismissButton = { TextButton(onClick = tapped { confirmExit = false }) { Text("Stay") } },
         )
     }
 
@@ -348,13 +349,13 @@ private fun AppScaffold(
                         ) { NavigationBar {
                             NavigationBarItem(
                                 selected = tab == MainActivity.TAB_MAP,
-                                onClick = { tab = MainActivity.TAB_MAP },
+                                onClick = tapped(Haptic.SELECT) { tab = MainActivity.TAB_MAP },
                                 icon = { Icon(Icons.Rounded.Place, contentDescription = null) },
                                 label = { Text("Map") },
                             )
                             NavigationBarItem(
                                 selected = tab == MainActivity.TAB_TIMELINE,
-                                onClick = { tab = MainActivity.TAB_TIMELINE },
+                                onClick = tapped(Haptic.SELECT) { tab = MainActivity.TAB_TIMELINE },
                                 icon = {
                                     // Questions wait on the Timeline's Questions tab.
                                     // Otherwise "New" while it has changes you haven't opened it to see.

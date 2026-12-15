@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import io.github.stephenjoy98.heatmap.data.Carbon
 import io.github.stephenjoy98.heatmap.R
 
@@ -227,7 +228,7 @@ private fun PlaceTimeCard(year: Int?, changes: Any?) {
         value = withContext(Dispatchers.IO) { PointStore.get(context).timeAtPlaces(places, from, to) }
     }
     if (places.isEmpty()) return
-    Card(Modifier.clickable { period = PlacePeriod.entries[(period.ordinal + 1) % PlacePeriod.entries.size] }) {
+    Card(Modifier.clickable(onClick = tapped { period = PlacePeriod.entries[(period.ordinal + 1) % PlacePeriod.entries.size] })) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text("TIME AT YOUR PLACES", style = capsLabel, color = MaterialTheme.colorScheme.onSurfaceVariant)
             val t = times
@@ -341,9 +342,9 @@ private fun YearChips(years: List<Int>, selected: Int?, onSelect: (Int?) -> Unit
             selectedContainerColor = MaterialTheme.colorScheme.onSurface,
             selectedLabelColor = MaterialTheme.colorScheme.surface,
         )
-        FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text("All time") }, colors = colors, shape = RoundedCornerShape(14.dp))
+        FilterChip(selected = selected == null, onClick = tapped(Haptic.SELECT) { onSelect(null) }, label = { Text("All time") }, colors = colors, shape = RoundedCornerShape(14.dp))
         years.forEach { y ->
-            FilterChip(selected = selected == y, onClick = { onSelect(y) }, label = { Text(y.toString()) }, colors = colors, shape = RoundedCornerShape(14.dp))
+            FilterChip(selected = selected == y, onClick = tapped(Haptic.SELECT) { onSelect(y) }, label = { Text(y.toString()) }, colors = colors, shape = RoundedCornerShape(14.dp))
         }
     }
 }
@@ -391,7 +392,7 @@ private fun StatRow(items: List<Pair<String, String>>, onClick: Map<Int, () -> U
         items.forEachIndexed { i, (value, label) ->
             if (i > 0) VerticalDivider(Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
             val tap = onClick[i]
-            Column(Modifier.weight(1f).then(if (tap != null) Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = tap) else Modifier)) {
+            Column(Modifier.weight(1f).then(if (tap != null) Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = tapped(onClick = tap)) else Modifier)) {
                 Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1)
                 Text(label, style = capsLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
@@ -503,7 +504,7 @@ private fun PlacesCard(s: ProfileStats, onExplore: () -> Unit) {
                     Triple(PlaceKind.CONTINENTS, s.continents.size, R.drawable.ic_public),
                 ).forEach { (kind, count, icon) ->
                     Surface(
-                        onClick = { showing = kind },
+                        onClick = tapped { showing = kind },
                         enabled = count > 0,
                         shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -545,7 +546,7 @@ private fun PlacesCard(s: ProfileStats, onExplore: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                 Button(
-                    onClick = onExplore,
+                    onClick = tapped(onClick = onExplore),
                 ) {
                     Text("Explore")
                     Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
@@ -596,7 +597,7 @@ private fun PlacesDialog(kind: PlaceKind, s: ProfileStats, source: Rect?, onDism
                     }
                 }
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                    TextButton(onClick = close) { Text("Done") }
+                    TextButton(onClick = tapped(onClick = close)) { Text("Done") }
                 }
             }
         }
@@ -627,7 +628,7 @@ private fun CarbonCard(s: ProfileStats) {
             onDismiss = { details = false },
         )
     }
-    Card(Modifier.clickable { details = true }) {
+    Card(Modifier.clickable(onClick = tapped { details = true })) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(64.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape),

@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import io.github.stephenjoy98.heatmap.R
 
 import androidx.compose.ui.window.DialogProperties
@@ -87,12 +88,12 @@ fun WhatsNewDialog(releases: List<Release>, onDismiss: () -> Unit, onFullChangel
         }
         Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = {
+            TextButton(onClick = tapped {
                 full = true
                 close()
             }) { Text("Full changelog") }
             Spacer(Modifier.width(8.dp))
-            Button(onClick = close) { Text("Got it") }
+            Button(onClick = tapped(onClick = close)) { Text("Got it") }
         }
     }
 }

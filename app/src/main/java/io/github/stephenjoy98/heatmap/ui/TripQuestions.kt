@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -198,11 +199,11 @@ private fun TripQuestionCard(
         Spacer(Modifier.height(8.dp))
         ModeChips(selected = chosen, suggested = trip.inferredMode, onPick = { chosen = it })
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { onShowDay(trip) }) { Text("Show on Timeline") }
+            TextButton(onClick = tapped { onShowDay(trip) }) { Text("Show on Timeline") }
             Spacer(Modifier.weight(1f))
-            if (onSkip != null) TextButton(onClick = onSkip) { Text("Skip") }
+            if (onSkip != null) TextButton(onClick = tapped(onClick = onSkip)) { Text("Skip") }
             Spacer(Modifier.width(8.dp))
-            Button(onClick = { onAnswer(answer) }) { Text("Save") }
+            Button(onClick = tapped { onAnswer(answer) }) { Text("Save") }
         }
     }
 }
@@ -260,7 +261,7 @@ private fun RoadQuestionCard(
             question.options.forEachIndexed { n, option ->
                 FilterChip(
                     selected = n == chosen,
-                    onClick = { chosen = n },
+                    onClick = tapped(Haptic.SELECT) { chosen = n },
                     label = { Text(option.label) },
                     leadingIcon = {
                         if (n == chosen) {
@@ -274,9 +275,9 @@ private fun RoadQuestionCard(
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.weight(1f))
-            if (onSkip != null) TextButton(onClick = onSkip) { Text("Skip") }
+            if (onSkip != null) TextButton(onClick = tapped(onClick = onSkip)) { Text("Skip") }
             Spacer(Modifier.width(8.dp))
-            Button(onClick = { onAnswer(chosen) }) { Text("Save") }
+            Button(onClick = tapped { onAnswer(chosen) }) { Text("Save") }
         }
     }
 }
@@ -320,11 +321,11 @@ private fun LevelQuestionCard(
         TripPreviewLinesMap(lines, Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(12.dp)), interactive = true)
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            if (onSkip != null) TextButton(onClick = onSkip) { Text("Skip") }
+            if (onSkip != null) TextButton(onClick = tapped(onClick = onSkip)) { Text("Skip") }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = { onAnswer(false) }) { Text("Same level") }
+            TextButton(onClick = tapped { onAnswer(false) }) { Text("Same level") }
             Spacer(Modifier.width(8.dp))
-            Button(onClick = { onAnswer(true) }) { Text(if (place != null) "Different floors" else "Different levels") }
+            Button(onClick = tapped { onAnswer(true) }) { Text(if (place != null) "Different floors" else "Different levels") }
         }
         Text(
             "Same level draws one height there; different levels keeps each trip at its own height in 3D.",

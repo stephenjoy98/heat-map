@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import io.github.stephenjoy98.heatmap.data.Prefs
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
@@ -97,7 +98,7 @@ fun CompareScreen(friend: Friend, onBack: () -> Unit) {
         error = null
         value = withContext(Dispatchers.IO) {
             val routes = runCatching { Friends.downloadRoutes(context, friend.uid) }
-                .onFailure { error = "Couldn't download ${friend.name}'s routes: ${it.message}" }
+                .onFailure { Haptics.play(Haptic.REJECT); error = "Couldn't download ${friend.name}'s routes: ${it.message}" }
                 .getOrDefault(0)
             val mine = store.allCells()
             val theirs = Friends.friendCells(context, friend.uid)
@@ -160,7 +161,7 @@ fun CompareScreen(friend: Friend, onBack: () -> Unit) {
                     BackButton(onBack)
                 },
                 actions = {
-                    IconButton(onClick = { reload++ }) { Icon(Icons.Rounded.Refresh, contentDescription = "Refresh") }
+                    IconButton(onClick = tapped { reload++ }) { Icon(Icons.Rounded.Refresh, contentDescription = "Refresh") }
                 },
             )
 
@@ -175,7 +176,7 @@ fun CompareScreen(friend: Friend, onBack: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Highlight.entries.forEach { h ->
-                        FilterChip(selected = highlight == h, onClick = { highlight = h }, label = { Text(h.label) })
+                        FilterChip(selected = highlight == h, onClick = tapped(Haptic.SELECT) { highlight = h }, label = { Text(h.label) })
                     }
                 }
                 Row(

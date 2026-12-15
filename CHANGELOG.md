@@ -12,6 +12,18 @@ The app shows the entries since your last version as "What's new" after an updat
 
 ## [Unreleased]
 
+## [2.75.0] - 2026-12-15
+
+### Added
+
+- Vibration: every button, switch, tab and list row now buzzes, and each kind of action has its own feel: a light
+  tick for a tap, a softer one for picking from a list, a click for switching on and a low tick for switching off,
+  a double click when something worked, a rising buzz before something you can't undo, a double thud when something
+  failed or was deleted, and a little rising flourish when a long job finishes. Following you starts with a click and
+  stops with a low tick; backups, restores, GPX exports and adding a friend click twice; Delete questions warn first;
+  Recalculate everything ends with the flourish. Settings → Appearance → Vibration turns it off (it also follows the
+  phone's own touch feedback setting).
+
 ## [2.74.0] - 2026-12-13
 
 ### Added
