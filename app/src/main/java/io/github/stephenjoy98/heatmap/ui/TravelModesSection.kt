@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -73,7 +74,7 @@ fun TravelModesSection() {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clickable { editing = mode }
+                    .clickable(onClick = tapped { editing = mode })
                     .padding(start = if (sub) 40.dp else 16.dp, end = if (mode.deletable) 4.dp else 16.dp, top = 10.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -100,7 +101,7 @@ fun TravelModesSection() {
                 )
                 if (mode.deletable) {
                     Tip("Delete ${mode.label}") {
-                        IconButton(onClick = { deleting = mode }) { Icon(Icons.Rounded.Delete, contentDescription = "Delete ${mode.label}") }
+                        IconButton(onClick = tapped { deleting = mode }) { Icon(Icons.Rounded.Delete, contentDescription = "Delete ${mode.label}") }
                     }
                 }
             }
@@ -109,7 +110,7 @@ fun TravelModesSection() {
         Row(
             Modifier
                 .fillMaxWidth()
-                .clickable { adding = true }
+                .clickable(onClick = tapped { adding = true })
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -132,7 +133,7 @@ fun TravelModesSection() {
             ) {
                 removed.forEach { m ->
                     AssistChip(
-                        onClick = { Prefs.restoreMode(m) },
+                        onClick = tapped { Prefs.restoreMode(m) },
                         label = { Text(m.label) },
                         leadingIcon = { Box(Modifier.size(10.dp).background(Color(m.color), CircleShape)) },
                     )
@@ -141,7 +142,7 @@ fun TravelModesSection() {
         }
         if (ModeColors.anyCustom) {
             ItemDivider()
-            TextButton(onClick = Prefs::resetModeColors, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+            TextButton(onClick = tapped(onClick = Prefs::resetModeColors), modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
                 Text("Reset colours to default")
             }
         }
@@ -197,7 +198,7 @@ fun TravelModesSection() {
             confirmButton = {
                 TextButton(
                     enabled = trips != null,
-                    onClick = {
+                    onClick = tapped(Haptic.REJECT) {
                         deleting = null
                         scope.launch {
                             val store = PointStore.get(context)
@@ -212,7 +213,7 @@ fun TravelModesSection() {
                     },
                 ) { Text("Delete", color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = tapped { deleting = null }) { Text("Cancel") } },
         )
     }
 }
@@ -276,11 +277,11 @@ private fun ModeDialog(
                     )
                     Spacer(Modifier.height(6.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = parent == null, onClick = { parent = null }, label = { Text("Nothing") })
+                        FilterChip(selected = parent == null, onClick = tapped(Haptic.SELECT) { parent = null }, label = { Text("Nothing") })
                         parents.forEach { p ->
                             FilterChip(
                                 selected = p == parent,
-                                onClick = {
+                                onClick = tapped(Haptic.SELECT) {
                                     parent = p
                                     // A new sub-mode usually travels like its parent.
                                     if (mode == null) kind = p.kind
@@ -302,7 +303,7 @@ private fun ModeDialog(
                     Spacer(Modifier.height(6.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TravelMode.Kind.choosable.forEach { k ->
-                            FilterChip(selected = k == kind, onClick = { kind = k }, label = { Text(k.label) })
+                            FilterChip(selected = k == kind, onClick = tapped(Haptic.SELECT) { kind = k }, label = { Text(k.label) })
                         }
                     }
                 }
@@ -310,22 +311,22 @@ private fun ModeDialog(
                 Text("Colour", style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(6.dp))
                 Row(
-                    Modifier.fillMaxWidth().clickable { picking = true }.padding(vertical = 4.dp),
+                    Modifier.fillMaxWidth().clickable(onClick = tapped { picking = true }).padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(32.dp).background(Color(color), CircleShape))
                     Spacer(Modifier.width(12.dp))
                     Text(hexOf(color), style = MaterialTheme.typography.bodyLarge, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { picking = true }) { Text("Change") }
+                    TextButton(onClick = tapped { picking = true }) { Text("Change") }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(name, color, kind, parent) }, enabled = name.isNotEmpty() && error == null) {
+            TextButton(onClick = tapped { onSave(name, color, kind, parent) }, enabled = name.isNotEmpty() && error == null) {
                 Text(if (mode == null) "Add" else "Save")
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = tapped(onClick = onDismiss)) { Text("Cancel") } },
     )
 
     if (picking) {

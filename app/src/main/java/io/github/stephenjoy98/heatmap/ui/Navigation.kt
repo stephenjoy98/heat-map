@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
@@ -236,7 +237,7 @@ fun GrowFromSource(
         Box(
             Modifier
                 .fillMaxSize()
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = dismiss),
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = tapped(onClick = dismiss)),
             contentAlignment = alignment,
         ) {
             Box(

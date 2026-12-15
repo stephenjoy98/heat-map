@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.fillMaxWidth
 import io.github.stephenjoy98.heatmap.data.Units
@@ -238,7 +239,7 @@ fun SignalBars(quality: FixQuality, modifier: Modifier = Modifier) {
 fun AccuracyButton(quality: FixQuality, onClick: () -> Unit) {
     Tip("GPS accuracy and satellites") {
         Surface(
-            onClick = onClick,
+            onClick = tapped(onClick = onClick),
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
             shadowElevation = 3.dp,
@@ -303,7 +304,7 @@ fun AccuracyCard(fix: Location?, modifier: Modifier = Modifier, tailInset: Dp = 
                         }
                         Spacer(Modifier.weight(1f))
                         Tip("What accuracy means") {
-                            IconButton(onClick = { explaining = true }, modifier = Modifier.size(36.dp)) {
+                            IconButton(onClick = tapped { explaining = true }, modifier = Modifier.size(36.dp)) {
                                 Box(
                                     Modifier.size(26.dp).border(1.5.dp, MaterialTheme.colorScheme.primary, CircleShape),
                                     contentAlignment = Alignment.Center,
@@ -390,7 +391,7 @@ fun AccuracyCard(fix: Location?, modifier: Modifier = Modifier, tailInset: Dp = 
                         "; anything less precise is skipped so it can't put stray dots on your map."
                 )
             },
-            confirmButton = { TextButton(onClick = { explaining = false }) { Text("OK") } },
+            confirmButton = { TextButton(onClick = tapped { explaining = false }) { Text("OK") } },
         )
     }
 }

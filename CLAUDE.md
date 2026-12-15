@@ -118,6 +118,12 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   24 dp expressive / 16 dp, inner 4 dp, 2 dp gaps), a new feature's tile is highlighted with a NEW badge until people
   have tried it, theme buttons Light · Dark · System.
 
+- **Haptics** (user, 2026-12-15: "Add the haptics engine to app-common and build all apps with the haptics. Different
+  type of actions must have different haptic feel to it."): app-common's `haptics` engine. Every new control gets
+  `tapped { }` / `tapped(Haptic.X) { }` / `switched { }`, outcomes `Haptics.play(Haptic.X)`; never wrap app-common's
+  `SettingRow`/About parts (they buzz already); no `LocalHapticFeedback` (it ignores the app's Vibration setting).
+  The Vibration switch is in Settings › Appearance (since 2.75.0).
+
 ## Same theme in every app (user's rule, 2026-12-09)
 
 - app-common's `AppTheme`: the dark and light colour schemes are identical across apps (heat-map alone passes its own

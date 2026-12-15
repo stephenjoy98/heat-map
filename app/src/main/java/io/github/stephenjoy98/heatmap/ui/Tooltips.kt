@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -37,6 +38,6 @@ fun Tip(text: String, modifier: Modifier = Modifier, content: @Composable () -> 
 @Composable
 fun BackButton(onBack: () -> Unit) {
     Tip("Back") {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back") }
+        IconButton(onClick = tapped(onClick = onBack)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back") }
     }
 }

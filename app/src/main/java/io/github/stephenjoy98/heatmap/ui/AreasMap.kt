@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -80,7 +81,7 @@ fun AreasMapDialog(title: String, explanation: String, from: Long, to: Long, row
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
-                    Tip("Close") { IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = "Close") } }
+                    Tip("Close") { IconButton(onClick = tapped(onClick = onDismiss)) { Icon(Icons.Rounded.Close, contentDescription = "Close") } }
                     Text(title, style = MaterialTheme.typography.titleLarge)
                 }
                 Box(

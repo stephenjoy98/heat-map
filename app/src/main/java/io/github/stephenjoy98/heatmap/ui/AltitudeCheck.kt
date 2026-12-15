@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.hardware.Sensor
@@ -256,7 +257,7 @@ private fun MatchGround(fix: Location?, ground: Double?) {
                 val next = if (raw != null && ground != null) ground - raw else null
                 androidx.compose.material3.Button(
                     enabled = next != null,
-                    onClick = {
+                    onClick = tapped {
                         next?.let {
                             io.github.stephenjoy98.heatmap.data.Prefs.setAltitudeOffset(it)
                             offset = it
@@ -271,7 +272,7 @@ private fun MatchGround(fix: Location?, ground: Double?) {
                 }
                 if (at > 0) {
                     Spacer(Modifier.width(8.dp))
-                    androidx.compose.material3.TextButton(onClick = {
+                    androidx.compose.material3.TextButton(onClick = tapped {
                         io.github.stephenjoy98.heatmap.data.Prefs.setAltitudeOffset(0.0)
                         offset = 0.0
                         at = 0L
