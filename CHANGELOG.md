@@ -17,7 +17,8 @@ The app shows the entries since your last version as "What's new" after an updat
 - **Material 3 expressive everywhere**: single choices (Theme and map theme, Routes · Dots · None, the timeline and review periods, the map editor and backup frequency) are connected button groups: separate
   buttons, the chosen one filled and fully round, corners that morph with a little bounce. Pages and other moving
   parts animate on Material 3 expressive springs, and colours fade without bouncing.
-- **Firmer vibration**: every kind of haptic is a step stronger.
+- **Stronger vibration**: every kind of haptic now plays at full strength; taps are a light click rather than a
+  faint tick.
 
 ## [Unreleased]
 
