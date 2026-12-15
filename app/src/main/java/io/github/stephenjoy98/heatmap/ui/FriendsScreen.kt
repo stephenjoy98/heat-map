@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
 import io.github.stephenjoy98.heatmap.R
 
@@ -60,9 +61,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -556,18 +554,16 @@ private fun BackupCard(snackbar: SnackbarHostState) {
                 Spacer(Modifier.height(8.dp))
                 Text("Frequency", style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(6.dp))
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    BACKUP_FREQUENCIES.forEachIndexed { i, (hours, label) ->
-                        SegmentedButton(
-                            selected = every == hours,
-                            onClick = tapped(Haptic.SELECT) {
-                                Prefs.setBackupEveryHours(hours)
-                                SyncWorker.schedule(context)
-                            },
-                            shape = SegmentedButtonDefaults.itemShape(i, BACKUP_FREQUENCIES.size),
-                        ) { Text(label, maxLines = 1) }
-                    }
-                }
+                ConnectedButtonGroup(
+                    labels = BACKUP_FREQUENCIES.map { it.second },
+                    selected = BACKUP_FREQUENCIES.indexOfFirst { it.first == every },
+                    onSelect = {
+                        Prefs.setBackupEveryHours(BACKUP_FREQUENCIES[it].first)
+                        SyncWorker.schedule(context)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    showCheck = false,
+                )
             }
         }
     }

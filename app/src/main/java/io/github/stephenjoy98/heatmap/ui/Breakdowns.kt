@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.theme.effectsSpring
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.animation.AnimatedVisibility
@@ -185,7 +186,7 @@ fun BreakdownHeader(title: String, style: androidx.compose.ui.text.TextStyle, mo
 @Composable
 fun BarsOrPie(slices: List<ChartSlice>, bars: @Composable () -> Unit) {
     val pie by Prefs.breakdownPie.collectAsStateWithLifecycle()
-    Crossfade(targetState = pie && slices.any { it.value > 0 }, label = "breakdown") { asPie ->
+    Crossfade(targetState = pie && slices.any { it.value > 0 }, animationSpec = effectsSpring(), label = "breakdown") { asPie ->
         if (asPie) PieChart(slices) else bars()
     }
 }

@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.window.DialogProperties
 import io.github.stephenjoy98.heatmap.data.Units
@@ -32,9 +33,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RangeSlider
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -334,18 +332,12 @@ fun EditPanel(
                 }
             }
 
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
-                SegmentedButton(
-                    selected = !state.showingDeleted,
-                    onClick = tapped(Haptic.SELECT) { state.showingDeleted = false },
-                    shape = SegmentedButtonDefaults.itemShape(0, 2),
-                ) { Text("On map") }
-                SegmentedButton(
-                    selected = state.showingDeleted,
-                    onClick = tapped(Haptic.SELECT) { state.showingDeleted = true },
-                    shape = SegmentedButtonDefaults.itemShape(1, 2),
-                ) { Text(if (state.deletedCount > 0) "Deleted (${state.deletedCount})" else "Deleted") }
-            }
+            ConnectedButtonGroup(
+                labels = listOf("On map", if (state.deletedCount > 0) "Deleted (${state.deletedCount})" else "Deleted"),
+                selected = if (state.showingDeleted) 1 else 0,
+                onSelect = { state.showingDeleted = it == 1 },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+            )
 
             when {
                 loading -> Hint("Loading dots…")

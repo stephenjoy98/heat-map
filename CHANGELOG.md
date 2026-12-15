@@ -10,6 +10,15 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.76.0] - 2026-12-15
+
+### Changed
+
+- **Material 3 expressive everywhere**: single choices (Theme and map theme, Routes · Dots · None, the timeline and review periods, the map editor and backup frequency) are connected button groups: separate
+  buttons, the chosen one filled and fully round, corners that morph with a little bounce. Pages and other moving
+  parts animate on Material 3 expressive springs, and colours fade without bouncing.
+- **Firmer vibration**: every kind of haptic is a step stronger.
+
 ## [Unreleased]
 
 ## [2.75.0] - 2026-12-15

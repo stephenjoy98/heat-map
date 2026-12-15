@@ -1,10 +1,10 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import androidx.compose.animation.core.spring
 import io.github.stephenjoy98.common.haptics.*
 import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -170,7 +170,7 @@ private fun PageFrame(
     val spring = spatialSpring<Float>()
     LaunchedEffect(leaving) {
         if (leaving) {
-            enter.animateTo(0f, tween(220))
+            enter.animateTo(0f, spring(stiffness = 1400f)) // leaving: quick, no bounce (M3 expressive fast spatial)
             onLeft()
         } else {
             enter.animateTo(1f, spring)
@@ -223,7 +223,7 @@ fun GrowFromSource(
         if (!closing) {
             closing = true
             scope.launch {
-                progress.animateTo(0f, tween(200))
+                progress.animateTo(0f, spring(stiffness = 1400f))
                 onDismiss()
             }
         }

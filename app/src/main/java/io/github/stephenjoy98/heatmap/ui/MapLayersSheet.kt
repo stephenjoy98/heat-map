@@ -1,9 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
 import io.github.stephenjoy98.heatmap.data.DisplayMode
 import io.github.stephenjoy98.heatmap.map.Route3dStatus
 import io.github.stephenjoy98.heatmap.data.HeatPalette
@@ -181,24 +179,14 @@ fun MapLayersSheet(onDismiss: () -> Unit) {
             // Routes draws the lines you travelled; Dots draws where the recorded dots are, thicker where there are more.
             val display by Prefs.displayMode.collectAsStateWithLifecycle()
             Spacer(Modifier.height(12.dp))
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                SegmentedButton(
-                    selected = display == DisplayMode.ROUTES,
-                    onClick = tapped(Haptic.SELECT) { Prefs.setDisplayMode(DisplayMode.ROUTES) },
-                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 3),
-                ) { Text("Routes") }
-                SegmentedButton(
-                    selected = display == DisplayMode.POINTS,
-                    onClick = tapped(Haptic.SELECT) { Prefs.setDisplayMode(DisplayMode.POINTS) },
-                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 3),
-                ) { Text("Dots") }
-                // None: no routes or dots of yours at all, just the map.
-                SegmentedButton(
-                    selected = display == DisplayMode.NONE,
-                    onClick = tapped(Haptic.SELECT) { Prefs.setDisplayMode(DisplayMode.NONE) },
-                    shape = SegmentedButtonDefaults.itemShape(index = 2, count = 3),
-                ) { Text("None") }
-            }
+            // None: no routes or dots of yours at all, just the map.
+            val displays = listOf(DisplayMode.ROUTES to "Routes", DisplayMode.POINTS to "Dots", DisplayMode.NONE to "None")
+            ConnectedButtonGroup(
+                labels = displays.map { it.second },
+                selected = displays.indexOfFirst { it.first == display },
+                onSelect = { Prefs.setDisplayMode(displays[it].first) },
+                modifier = Modifier.fillMaxWidth(),
+            )
             Spacer(Modifier.height(20.dp))
             // Map colours, folded away until you want it: muted to vivid, and whether roads join in.
             var coloursOpen by remember { mutableStateOf(false) }

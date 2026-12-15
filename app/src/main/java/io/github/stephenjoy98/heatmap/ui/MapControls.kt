@@ -1,10 +1,11 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.theme.effectsSpring
+import io.github.stephenjoy98.common.theme.fastSpatialSpring
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.alpha
 import io.github.stephenjoy98.heatmap.data.Prefs
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -150,9 +151,10 @@ fun Speedometer(speedMs: Float?, modifier: Modifier = Modifier) {
     val value = perHour?.roundToInt() ?: 0
     val moving = value >= 1
     val unit = if (Units.imperial) "mph" else "km/h"
-    val size by animateDpAsState(if (moving) 48.dp else 10.dp, tween(250), label = "speedometer")
-    val textAlpha by animateFloatAsState(if (moving) 1f else 0f, tween(if (moving) 250 else 120), label = "speed text")
-    val color by animateColorAsState(if (moving) controlColor() else MaterialTheme.colorScheme.onSurfaceVariant, tween(250), label = "speed colour")
+    // M3 expressive: the dial pops open on the fast spatial spring; text and colour fade on the effects spring.
+    val size by animateDpAsState(if (moving) 48.dp else 10.dp, fastSpatialSpring(), label = "speedometer")
+    val textAlpha by animateFloatAsState(if (moving) 1f else 0f, effectsSpring(), label = "speed text")
+    val color by animateColorAsState(if (moving) controlColor() else MaterialTheme.colorScheme.onSurfaceVariant, effectsSpring(), label = "speed colour")
     Tip(if (moving) "Your speed, from GPS" else "Your speed shows here once you're moving", modifier) {
         Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
             Surface(

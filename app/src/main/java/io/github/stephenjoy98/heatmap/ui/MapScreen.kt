@@ -8,8 +8,6 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.EaseIn
-import androidx.compose.animation.core.EaseOut
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -149,13 +147,9 @@ fun MapScreen(contentPadding: PaddingValues, snackbar: SnackbarHostState, resume
     // Full screen: only the compass, location, zoom, layers and full-screen buttons stay over the map.
     val full = MapChrome.fullscreen
     BackHandler(enabled = full && !LocalCovered.current) { MapChrome.fullscreen = false }
-    // The hidden controls fly out (easing out) and back in (easing in) by moving, never by changing the layout,
-    // so the map and the buttons that stay don't jump. 0 = all shown, 1 = full screen.
-    val hide by animateFloatAsState(
-        if (full) 1f else 0f,
-        tween(FULLSCREEN_MS, easing = if (full) EaseOut else EaseIn),
-        label = "fullscreen",
-    )
+    // The hidden controls fly out and back in by moving, never by changing the layout, so the map and the buttons
+    // that stay don't jump; on the same spring as the navigation bar ([FULLSCREEN_SPRING]). 0 = all shown, 1 = full screen.
+    val hide by animateFloatAsState(if (full) 1f else 0f, FULLSCREEN_SPRING, label = "fullscreen")
     var topRowPx by remember { mutableIntStateOf(0) }
     var panelPx by remember { mutableIntStateOf(0) }
     // The tab bar's height, remembered while it's hidden; the map runs under it so it never changes size.
@@ -598,7 +592,12 @@ object MapChrome {
 }
 
 /** How long controls take to fly out of or back onto the map when switching full screen. */
-const val FULLSCREEN_MS = 300
+/**
+ * Going full screen and back: Material 3 expressive's default spatial spring without its bounce, so the navigation
+ * bar and the controls arrive together and never overshoot their places.
+ */
+val FULLSCREEN_SPRING = androidx.compose.animation.core.spring<Float>(dampingRatio = 1f, stiffness = 380f)
+val FULLSCREEN_SPRING_OFFSET = androidx.compose.animation.core.spring<androidx.compose.ui.unit.IntOffset>(dampingRatio = 1f, stiffness = 380f)
 
 // How long follow me waits after you drag the map before bringing it back to you.
 private const val FOLLOW_PAUSE_MS = 5_000L

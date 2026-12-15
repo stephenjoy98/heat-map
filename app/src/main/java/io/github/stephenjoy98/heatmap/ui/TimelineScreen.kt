@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -36,9 +37,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -746,15 +744,13 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
             )
         } else {
             if (!mapEditing) {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                    TimelineScale.entries.forEachIndexed { i, s ->
-                        SegmentedButton(
-                            selected = s == scale,
-                            onClick = tapped(Haptic.SELECT) { scale = s },
-                            shape = SegmentedButtonDefaults.itemShape(index = i, count = TimelineScale.entries.size),
-                        ) { Text(s.label, maxLines = 1) }
-                    }
-                }
+                ConnectedButtonGroup(
+                    labels = TimelineScale.entries.map { it.label },
+                    selected = TimelineScale.entries.indexOf(scale),
+                    onSelect = { scale = TimelineScale.entries[it] },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    showCheck = false,
+                )
                 Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Tip("Previous ${scale.label.lowercase()}") {
                         IconButton(onClick = tapped { anchor = period.previous().anchor }) {
@@ -853,24 +849,20 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
                         shadowElevation = 3.dp,
                         modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
                     ) {
-                        SingleChoiceSegmentedButtonRow {
-                            SegmentedButton(
-                                selected = !editing,
-                                onClick = tapped(Haptic.SELECT) { if (editing) stopEditing() },
-                                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                            ) { Text("Routes") }
-                            SegmentedButton(
-                                selected = editing,
-                                onClick = tapped(Haptic.SELECT) {
-                                    if (!editing) {
-                                        edit.day = anchor
-                                        edit.showingDeleted = false
-                                        editing = true
-                                    }
-                                },
-                                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                            ) { Text("Dots") }
-                        }
+                        ConnectedButtonGroup(
+                            labels = listOf("Routes", "Dots"),
+                            selected = if (editing) 1 else 0,
+                            onSelect = {
+                                if (it == 0 && editing) stopEditing()
+                                if (it == 1 && !editing) {
+                                    edit.day = anchor
+                                    edit.showingDeleted = false
+                                    editing = true
+                                }
+                            },
+                            modifier = Modifier.width(240.dp).padding(4.dp),
+                            height = 40.dp,
+                        )
                     }
                 }
                 if (editing) {
