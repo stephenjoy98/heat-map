@@ -485,7 +485,7 @@ tap desc "Settings"
 tap_scrolling text "Appearance"
 winter_state() {
     adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-    adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep 'text="Winter' -B6 | grep -o 'checked="[a-z]*"' | tail -n1
+    adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep 'text="Winter' -B6 | grep 'checkable="true"' | grep -o ' checked="[a-z]*"' | tail -n1
 }
 WINTER_BEFORE=$(winter_state)
 tap_scrolling text "Winter"
