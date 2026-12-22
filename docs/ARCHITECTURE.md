@@ -105,3 +105,11 @@ their height. `MapCamera` carries camera commands and state between Compose and 
 - `./gradlew assembleDebug` locally; CI builds debug + release and runs an emulator smoke test
   (`tools/emulator-smoke.sh`: fake GPS points, taps through the tabs, pages, settings and the widget) whose
   screenshots and video go to the `ci-screenshots` branch.
+
+## Dock, What's new and winter (2.77.0)
+
+The first page and Settings share app-common's `AppDock` (home tab on the left, Settings on the right, as in every
+app), drawn by `MainActivity` over the page stack; pages leave `LocalDockInset` free at the bottom. What's new after
+an update is app-common's short `WhatsNewSheet`, reading the bundled CHANGELOG.md with app-common's `Changelog`.
+The winter theme is app-common's `winter` package: `ProvideSnow` in the theme, `Snowfall()` over the app and
+`winterTile()` in Settings → Look.

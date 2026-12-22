@@ -234,6 +234,9 @@ up to your Google account, and lets you compare explored areas with friends.
   areas**, **New to me** (where they've been and you haven't) and **New to them**, and a table of
   distance per mode, areas explored, shared and unexplored areas.
 - Friends see your **full routes and travel modes, never dates or times**. Sharing can be switched off.
+- **Dock**: a floating dock at the bottom, the same in all my apps: Map · Timeline · Settings.
+- **Winter**: from December to February snow falls over the pages and settles on the cards (Settings → Appearance
+  → Winter turns it off or on).
 
 ## Install
 

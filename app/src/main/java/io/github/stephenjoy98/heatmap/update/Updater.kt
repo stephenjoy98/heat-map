@@ -11,7 +11,7 @@ import androidx.core.app.NotificationCompat
 import io.github.stephenjoy98.heatmap.BuildConfig
 import io.github.stephenjoy98.heatmap.R
 import io.github.stephenjoy98.heatmap.data.Prefs
-import io.github.stephenjoy98.heatmap.data.SemVer
+import io.github.stephenjoy98.common.changelog.SemVer
 import io.github.stephenjoy98.heatmap.data.UpdateFrequency
 import io.github.stephenjoy98.heatmap.ui.MainActivity
 import kotlinx.coroutines.Dispatchers

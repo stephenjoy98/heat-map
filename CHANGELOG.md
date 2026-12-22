@@ -10,6 +10,19 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.77.0] - 2026-12-22
+
+### Added
+
+- A winter theme: snow falls slowly in front of the pages and settles in a drift of its own on top of every card,
+  chip and button. It's on by itself from December to February; Settings → Appearance → Winter turns it off or on.
+
+### Changed
+
+- A floating dock at the bottom in place of the bottom bar, the same in all my apps: Map · Timeline · Settings, with
+  Map always on the left and Settings always on the right (Settings is still in the profile menu too).
+- What's new after an update is short: each change in a few words, newest first; All the notes shows them in full.
+
 ## [2.76.0] - 2026-12-15
 
 ### Changed
