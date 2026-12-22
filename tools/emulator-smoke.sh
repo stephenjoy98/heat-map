@@ -302,7 +302,7 @@ tap_scrolling text "Routes"
 tap_scrolling text "3D location"
 back
 
-tap text "Timeline"
+tap desc "Timeline"
 shot 03-timeline 5
 # Dots on the Timeline map, then back to Routes.
 tap text "Dots"
@@ -429,7 +429,7 @@ shot 14b-profile-pie 3
 tap desc "Show as bars"
 back
 back
-tap text "Map"
+tap desc "Map"
 shot 15-map-after 4
 
 # Follow me: long-press the location button (its description starts "Go to my latest position" or "Turn map").
@@ -474,6 +474,38 @@ shot 17-fullscreen-exit 2
 # The widget itself can't be placed here; ask for a refresh so its drawing code runs.
 adb shell am broadcast -a android.appwidget.action.APPWIDGET_UPDATE -n "$PKG/.widget.FollowWidget" > /dev/null 2>&1
 sleep 3
+
+# 1.x (2026-12-22): the winter switch, then What's new after an update (short, then all the notes). Pretends the
+# last version seen was 1.0.0 and opens the app again.
+adb shell am force-stop "$PKG"; sleep 1
+adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+sleep 3
+shot 90-home-dock 2
+tap desc "Settings"
+tap_scrolling text "Appearance"
+winter_state() {
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep 'text="Winter' -B6 | grep 'checkable="true"' | grep -o ' checked="[a-z]*"' | tail -n1
+}
+WINTER_BEFORE=$(winter_state)
+tap_scrolling text "Winter"
+shot 91-winter-switched 2
+WINTER_AFTER=$(winter_state)
+if [ -n "$WINTER_BEFORE" ] && [ "$WINTER_BEFORE" != "$WINTER_AFTER" ]; then
+    note "Winter row tap flipped the switch ($WINTER_BEFORE -> $WINTER_AFTER)"
+else
+    note "MISSING Winter switch flip on row tap ($WINTER_BEFORE -> $WINTER_AFTER)"
+fi
+tap_scrolling text "Winter"
+shot 92-winter-back 2
+adb shell am force-stop "$PKG"; sleep 1
+adb shell "run-as $PKG sed -i 's|name=\"last_seen_version\">[^<]*<|name=\"last_seen_version\">1.0.0<|' shared_prefs/ticker.xml"
+adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+shot 93-whats-new-short 6
+tap text "All the notes"
+shot 94-whats-new-all 3
+tap text "Got it"
+shot 95-after-whats-new 2
 
 kill "$REC" 2> /dev/null
 wait "$REC" 2> /dev/null

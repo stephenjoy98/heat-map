@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,12 +57,12 @@ fun OnboardingScreen() {
             }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.End) {
                 if (page == 1) {
-                    TextButton(onClick = { page = 0 }) { Text("Back") }
+                    TextButton(onClick = tapped { page = 0 }) { Text("Back") }
                     Spacer(Modifier.width(8.dp))
                 }
                 Button(
                     enabled = page == 0 || choice != null,
-                    onClick = {
+                    onClick = tapped {
                         if (page == 0) {
                             page = 1
                         } else {

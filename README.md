@@ -16,6 +16,8 @@ up to your Google account, and lets you compare explored areas with friends.
   emphasised headings and springier motion. Otherwise a neutral dark theme (near-white accent, like Google's own
   dark apps) or an orange light one. Text is set a size up from Material's defaults, like Gmail. Icons are
   Google's Material icons throughout. The heat colours themselves never change.
+- **Vibration**: a different buzz for each kind of action (tap, choose, switch on or off, done, warning, failed,
+  finished), from app-common's haptics engine; Settings → Appearance → Vibration turns it off.
 - **Motion and navigation** follow Android's guidance: predictive back (the page shrinks and follows
   your swipe, revealing the one underneath), menus and popups that grow out of what you tapped, and
   large page titles that collapse into the top bar as you scroll. Back walks back through the pages
@@ -232,6 +234,9 @@ up to your Google account, and lets you compare explored areas with friends.
   areas**, **New to me** (where they've been and you haven't) and **New to them**, and a table of
   distance per mode, areas explored, shared and unexplored areas.
 - Friends see your **full routes and travel modes, never dates or times**. Sharing can be switched off.
+- **Dock**: a floating dock at the bottom, the same in all my apps: Map · Timeline · Settings.
+- **Winter**: from December to February snow falls over the pages and settles on the cards (Settings → Appearance
+  → Winter turns it off or on).
 
 ## Install
 

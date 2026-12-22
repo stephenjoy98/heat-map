@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.theme.effectsSpring
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -77,7 +79,7 @@ fun ModeBreakdownRows(kmByMode: Map<TravelMode, Double>) {
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .then(if (kids.isNotEmpty()) Modifier.clickable { expanded[mode.id] = !open } else Modifier),
+                        .then(if (kids.isNotEmpty()) Modifier.clickable(onClick = tapped { expanded[mode.id] = !open }) else Modifier),
                 ) {
                     ModeBar(mode.label, km, max, Color(mode.color))
                     if (kids.isNotEmpty()) {
@@ -149,7 +151,7 @@ fun ListDialog(title: String, explanation: String, rows: List<Pair<String, Strin
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+        confirmButton = { TextButton(onClick = tapped(onClick = onDismiss)) { Text("Done") } },
     )
 }
 
@@ -172,7 +174,7 @@ fun BreakdownHeader(title: String, style: androidx.compose.ui.text.TextStyle, mo
         Text(title, style = style, modifier = Modifier.weight(1f))
         val label = if (pie) "Show as bars" else "Show as a pie chart"
         Tip(label) {
-            IconButton(onClick = { Prefs.setBreakdownPie(!pie) }, modifier = Modifier.size(36.dp).semantics { contentDescription = label }) {
+            IconButton(onClick = tapped { Prefs.setBreakdownPie(!pie) }, modifier = Modifier.size(36.dp).semantics { contentDescription = label }) {
                 // The button shows what you'd switch to.
                 MaterialIcon(if (pie) R.drawable.ic_bar_chart else R.drawable.ic_pie_chart, size = 22)
             }
@@ -184,7 +186,7 @@ fun BreakdownHeader(title: String, style: androidx.compose.ui.text.TextStyle, mo
 @Composable
 fun BarsOrPie(slices: List<ChartSlice>, bars: @Composable () -> Unit) {
     val pie by Prefs.breakdownPie.collectAsStateWithLifecycle()
-    Crossfade(targetState = pie && slices.any { it.value > 0 }, label = "breakdown") { asPie ->
+    Crossfade(targetState = pie && slices.any { it.value > 0 }, animationSpec = effectsSpring(), label = "breakdown") { asPie ->
         if (asPie) PieChart(slices) else bars()
     }
 }

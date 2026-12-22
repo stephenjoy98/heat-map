@@ -49,6 +49,13 @@ into this app's `R`). heat-map passes its own **orange light scheme** to `AppThe
 `MapAccent`, `ChartColors`, `RecordRed` and `FriendBlue` in `ui/Theme.kt`: map elements and charts never follow the
 Material theme.
 
+Haptics come from app-common's `haptics` package: buttons use `onClick = tapped { … }` (TAP, or `tapped(Haptic.SELECT)`
+for chips, segmented buttons and radio rows, `tapped(Haptic.WARNING)` for what opens a destructive question,
+`tapped(Haptic.REJECT)` for its Delete), long-presses `tapped(Haptic.LONG_PRESS)`, switches `switched { … }`, and
+outcomes call `Haptics.play(Haptic.CONFIRM | REJECT | ON | OFF | DONE)` (backup, restore, export, friend added,
+follow me on/off, Recalculate everything done). Settings › Appearance has the Vibration switch (app-common's
+`Haptics.enabled`).
+
 ## Recording a dot
 
 1. `LocationTickerService` (foreground, fused location) asks for fixes at an interval: fixed (15 s … 1 day) or
@@ -98,3 +105,11 @@ their height. `MapCamera` carries camera commands and state between Compose and 
 - `./gradlew assembleDebug` locally; CI builds debug + release and runs an emulator smoke test
   (`tools/emulator-smoke.sh`: fake GPS points, taps through the tabs, pages, settings and the widget) whose
   screenshots and video go to the `ci-screenshots` branch.
+
+## Dock, What's new and winter (2.77.0)
+
+The first page and Settings share app-common's `AppDock` (home tab on the left, Settings on the right, as in every
+app), drawn by `MainActivity` over the page stack; pages leave `LocalDockInset` free at the bottom. What's new after
+an update is app-common's short `WhatsNewSheet`, reading the bundled CHANGELOG.md with app-common's `Changelog`.
+The winter theme is app-common's `winter` package: `ProvideSnow` in the theme, `Snowfall()` over the app and
+`winterTile()` in Settings → Look.

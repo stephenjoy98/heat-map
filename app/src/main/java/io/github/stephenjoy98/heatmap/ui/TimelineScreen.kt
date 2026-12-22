@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -35,9 +37,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -111,8 +110,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.Surface
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.DpOffset
 import io.github.stephenjoy98.heatmap.data.DeleteResult
 import io.github.stephenjoy98.heatmap.data.EditablePoint
@@ -248,7 +245,7 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
         box?.let { frame(camera, it) }
         scope.launch { highlight = withContext(Dispatchers.IO) { trips.map { store.tripDisplayPath(it.id) } } }
     }
-    val mapHaptics = LocalHapticFeedback.current
+    val mapHaptics = rememberHaptic()
     val select = { ids: List<Long>, on: Boolean ->
         val now = picked.orEmpty()
         picked = if (on) now + ids else now - ids.toSet()
@@ -675,28 +672,28 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
             actions = {
                 if (!mapEditing && scale == TimelineScale.DAY && picked == null) {
                     Tip("Add a trip on this day") {
-                        IconButton(onClick = { adding = period.fromMs..period.fromMs }) { Icon(Icons.Rounded.Add, contentDescription = "Add a trip") }
+                        IconButton(onClick = tapped { adding = period.fromMs..period.fromMs }) { Icon(Icons.Rounded.Add, contentDescription = "Add a trip") }
                     }
                 }
                 if (!mapEditing) {
                     Tip("Edit or delete dots for this day") {
-                        IconButton(onClick = {
+                        IconButton(onClick = tapped {
                             edit.day = anchor
                             edit.showingDeleted = false
                             editing = true
                         }) { Icon(Icons.Rounded.Edit, contentDescription = "Edit dots") }
                     }
                 }
-                ProfileButton(onClick = onProfile)
+                ProfileButton(onClick = tapped(onClick = onProfile))
             },
         )
         if (!mapEditing && picked == null) {
             val waiting = questions.size + roadQuestions.size + levelQuestions.size
             SecondaryTabRow(selectedTabIndex = if (TimelineTabs.questions) 1 else 0) {
-                Tab(selected = !TimelineTabs.questions, onClick = { TimelineTabs.questions = false }, text = { Text("Trips") })
+                Tab(selected = !TimelineTabs.questions, onClick = tapped(Haptic.SELECT) { TimelineTabs.questions = false }, text = { Text("Trips") })
                 Tab(
                     selected = TimelineTabs.questions,
-                    onClick = { TimelineTabs.questions = true },
+                    onClick = tapped(Haptic.SELECT) { TimelineTabs.questions = true },
                     text = {
                         // The count beside the word, not over it.
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -747,26 +744,24 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
             )
         } else {
             if (!mapEditing) {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                    TimelineScale.entries.forEachIndexed { i, s ->
-                        SegmentedButton(
-                            selected = s == scale,
-                            onClick = { scale = s },
-                            shape = SegmentedButtonDefaults.itemShape(index = i, count = TimelineScale.entries.size),
-                        ) { Text(s.label, maxLines = 1) }
-                    }
-                }
+                ConnectedButtonGroup(
+                    labels = TimelineScale.entries.map { it.label },
+                    selected = TimelineScale.entries.indexOf(scale),
+                    onSelect = { scale = TimelineScale.entries[it] },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    showCheck = false,
+                )
                 Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Tip("Previous ${scale.label.lowercase()}") {
-                        IconButton(onClick = { anchor = period.previous().anchor }) {
+                        IconButton(onClick = tapped { anchor = period.previous().anchor }) {
                             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, contentDescription = "Previous")
                         }
                     }
-                    TextButton(onClick = { picking = true }, modifier = Modifier.weight(1f)) {
+                    TextButton(onClick = tapped { picking = true }, modifier = Modifier.weight(1f)) {
                         Text(period.label, style = MaterialTheme.typography.titleMedium)
                     }
                     Tip("Next ${scale.label.lowercase()}") {
-                        IconButton(onClick = { anchor = period.next().anchor }, enabled = !period.isCurrent) {
+                        IconButton(onClick = tapped { anchor = period.next().anchor }, enabled = !period.isCurrent) {
                             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = "Next")
                         }
                     }
@@ -793,7 +788,7 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
                         scope.launch {
                             val pick = withContext(Dispatchers.IO) { findMapPick(store, period.fromMs, period.toMs, lat, lon, maxM) }
                             if (pick != null) {
-                                mapHaptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                mapHaptics(Haptic.LONG_PRESS)
                                 mapPick = pick
                                 highlight = withContext(Dispatchers.IO) {
                                     val trip = pick.trip
@@ -854,31 +849,27 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
                         shadowElevation = 3.dp,
                         modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
                     ) {
-                        SingleChoiceSegmentedButtonRow {
-                            SegmentedButton(
-                                selected = !editing,
-                                onClick = { if (editing) stopEditing() },
-                                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                            ) { Text("Routes") }
-                            SegmentedButton(
-                                selected = editing,
-                                onClick = {
-                                    if (!editing) {
-                                        edit.day = anchor
-                                        edit.showingDeleted = false
-                                        editing = true
-                                    }
-                                },
-                                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                            ) { Text("Dots") }
-                        }
+                        ConnectedButtonGroup(
+                            labels = listOf("Routes", "Dots"),
+                            selected = if (editing) 1 else 0,
+                            onSelect = {
+                                if (it == 0 && editing) stopEditing()
+                                if (it == 1 && !editing) {
+                                    edit.day = anchor
+                                    edit.showingDeleted = false
+                                    editing = true
+                                }
+                            },
+                            modifier = Modifier.width(240.dp).padding(4.dp),
+                            height = 40.dp,
+                        )
                     }
                 }
                 if (editing) {
                     DotsOverlay(camera, edit, Modifier.fillMaxSize())
                     MoveHandle(camera, edit)
                     // Map type and 3D buildings, right where you're editing.
-                    LayersButton(onClick = { layersOpen = true }, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp))
+                    LayersButton(onClick = tapped { layersOpen = true }, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp))
                     SwipeSnackbarHost(editSnackbar, Modifier.align(Alignment.TopCenter))
                 } else if (rangeEditing) {
                     DotsOverlay(camera, retime, Modifier.fillMaxSize())
@@ -887,7 +878,7 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
                         if (fixCurrent.isNotEmpty()) TripHighlight(camera, fixCurrent, Modifier.fillMaxSize())
                         RouteLinesOverlay(camera, roads, chosenRoad, vias, Modifier.fillMaxSize())
                     }
-                    LayersButton(onClick = { layersOpen = true }, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp))
+                    LayersButton(onClick = tapped { layersOpen = true }, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp))
                 } else if (data == null) {
                     CircularProgressIndicator(Modifier.align(Alignment.Center))
                 }
@@ -1022,7 +1013,7 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
                                 when (entry) {
                                     is DayEntry.Move -> MoveRow(
                                         entry = entry,
-                                        onClick = { showTrips(listOf(entry.trip), entry.box) },
+                                        onClick = tapped { showTrips(listOf(entry.trip), entry.box) },
                                         onMode = { changeMode(entry.trip, it) },
                                         onRetime = { retiming = entry.trip },
                                         onSplit = { splitting = entry.trip },
@@ -1032,7 +1023,7 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
                                     )
                                     is DayEntry.Stay -> StayRow(
                                         entry = entry,
-                                        onClick = {
+                                        onClick = tapped {
                                             highlight = emptyList()
                                             camera.animateTo(entry.lat, entry.lon, 16f)
                                         },
@@ -1044,7 +1035,7 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
                                         group = entry,
                                         expanded = expanded[entry.start] == true,
                                         onToggle = { expanded[entry.start] = expanded[entry.start] != true },
-                                        onClick = { showTrips(entry.moves.map { it.trip }, entry.box) },
+                                        onClick = tapped { showTrips(entry.moves.map { it.trip }, entry.box) },
                                         onModeAll = { m -> changeModes(entry.moves.map { it.trip }, m) },
                                         onJoin = { joinTrips(entry.moves.map { it.trip }) },
                                         onSectionClick = { mv -> showTrips(listOf(mv.trip), mv.box) },
@@ -1146,12 +1137,12 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
         DatePickerDialog(
             onDismissRequest = { picking = false },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(onClick = tapped {
                     state.selectedDateMillis?.let { anchor = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }
                     picking = false
                 }) { Text("Go") }
             },
-            dismissButton = { TextButton(onClick = { picking = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = tapped { picking = false }) { Text("Cancel") } },
         ) { DatePicker(state = state) }
     }
 }
@@ -1221,7 +1212,7 @@ private fun TimelineRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .then(if (picked == true) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .combinedClickable(onClick = tapped(onClick = onClick), onLongClick = onLongClick?.let { tapped(Haptic.LONG_PRESS, it) })
             .height(androidx.compose.foundation.layout.IntrinsicSize.Min)
             .padding(horizontal = 8.dp, vertical = 6.dp),
     ) {
@@ -1258,7 +1249,7 @@ private fun GroupRow(
     selection: Set<Long>?,
     onSelect: (List<Long>, Boolean) -> Unit,
 ) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHaptic()
     var menu by remember { mutableStateOf(false) }
     val ids = group.moves.map { it.trip.id }
     val allPicked = selection != null && selection.containsAll(ids)
@@ -1266,9 +1257,9 @@ private fun GroupRow(
         Box {
             TimelineRow(
                 color = Color(group.mode.color),
-                onClick = { if (selection != null) onSelect(ids, !allPicked) else onClick() },
+                onClick = tapped { if (selection != null) onSelect(ids, !allPicked) else onClick() },
                 onLongClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    haptics(Haptic.LONG_PRESS)
                     onToggle()
                 },
                 picked = if (selection != null) allPicked else null,
@@ -1276,11 +1267,11 @@ private fun GroupRow(
                     Row {
                         if (selection == null) {
                             Tip("Change all ${group.moves.size} parts") {
-                                IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, contentDescription = "Change all parts") }
+                                IconButton(onClick = tapped { menu = true }) { Icon(Icons.Rounded.MoreVert, contentDescription = "Change all parts") }
                             }
                         }
                         Tip(if (expanded) "Hide the parts" else "Show the parts") {
-                            IconButton(onClick = onToggle) {
+                            IconButton(onClick = tapped(onClick = onToggle)) {
                                 Icon(
                                     if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
                                     contentDescription = if (expanded) "Hide the parts" else "Show the parts",
@@ -1313,7 +1304,7 @@ private fun GroupRow(
                 DropdownMenuItem(
                     text = { Text("Join into one trip") },
                     leadingIcon = { MaterialIcon(R.drawable.ic_merge) },
-                    onClick = {
+                    onClick = tapped {
                         menu = false
                         onJoin()
                     },
@@ -1321,7 +1312,7 @@ private fun GroupRow(
                 DropdownMenuItem(
                     text = { Text("Join parts and fix route") },
                     leadingIcon = { Icon(Icons.Rounded.Place, contentDescription = null) },
-                    onClick = {
+                    onClick = tapped {
                         menu = false
                         onFix(null)
                     },
@@ -1329,7 +1320,7 @@ private fun GroupRow(
                 DropdownMenuItem(
                     text = { Text("Select parts…") },
                     leadingIcon = { Icon(Icons.Rounded.CheckCircle, contentDescription = null) },
-                    onClick = {
+                    onClick = tapped {
                         menu = false
                         if (!expanded) onToggle()
                         onSelect(emptyList(), true)
@@ -1342,7 +1333,7 @@ private fun GroupRow(
                 group.moves.forEach { mv ->
                     MoveRow(
                         entry = mv,
-                        onClick = { onSectionClick(mv) },
+                        onClick = tapped { onSectionClick(mv) },
                         onMode = { onSectionMode(mv, it) },
                         onRetime = { onSectionRetime(mv) },
                         onSplit = { onSectionSplit(mv) },
@@ -1373,14 +1364,14 @@ private fun MoveRow(
 ) {
     val t = entry.trip
     var menu by remember { mutableStateOf(false) }
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHaptic()
     val picked = selection?.contains(t.id)
     Box {
         TimelineRow(
             color = Color(t.mode.color),
-            onClick = { if (picked != null) onSelect(listOf(t.id), !picked) else onClick() },
+            onClick = tapped { if (picked != null) onSelect(listOf(t.id), !picked) else onClick() },
             onLongClick = {
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                haptics(Haptic.LONG_PRESS)
                 if (picked != null) {
                     onSelect(listOf(t.id), !picked)
                 } else {
@@ -1412,7 +1403,7 @@ private fun MoveRow(
             DropdownMenuItem(
                 text = { Text("Change times") },
                 leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
-                onClick = {
+                onClick = tapped {
                     menu = false
                     onRetime()
                 },
@@ -1420,7 +1411,7 @@ private fun MoveRow(
             DropdownMenuItem(
                 text = { Text("Split into two trips") },
                 leadingIcon = { MaterialIcon(R.drawable.ic_content_cut) },
-                onClick = {
+                onClick = tapped {
                     menu = false
                     onSplit()
                 },
@@ -1429,7 +1420,7 @@ private fun MoveRow(
             DropdownMenuItem(
                 text = { Text("Snap to a road (all or part)") },
                 leadingIcon = { Icon(Icons.Rounded.Place, contentDescription = null) },
-                onClick = {
+                onClick = tapped {
                     menu = false
                     onFix()
                 },
@@ -1437,7 +1428,7 @@ private fun MoveRow(
             DropdownMenuItem(
                 text = { Text("Select…") },
                 leadingIcon = { Icon(Icons.Rounded.CheckCircle, contentDescription = null) },
-                onClick = {
+                onClick = tapped {
                     menu = false
                     onSelect(listOf(t.id), true)
                 },
@@ -1552,7 +1543,7 @@ private fun MapPickDialog(
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = close) { Text("Cancel") }
+            TextButton(onClick = tapped(onClick = close)) { Text("Cancel") }
         }
     }
 }
@@ -1560,7 +1551,7 @@ private fun MapPickDialog(
 @Composable
 private fun PickAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector?, drawable: Int = R.drawable.ic_merge, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 12.dp, horizontal = 4.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = tapped(onClick = onClick)).padding(vertical = 12.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) Icon(icon, contentDescription = null) else MaterialIcon(drawable)
@@ -1602,7 +1593,7 @@ private fun RetimePanel(
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).verticalScroll(rememberScrollState())) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Tip("Cancel") { IconButton(onClick = onCancel) { Icon(Icons.Rounded.Close, contentDescription = "Cancel") } }
+                Tip("Cancel") { IconButton(onClick = tapped(onClick = onCancel)) { Icon(Icons.Rounded.Close, contentDescription = "Cancel") } }
                 if (trip != null) {
                     Box(Modifier.size(12.dp).background(Color(trip.mode.color), CircleShape))
                     Spacer(Modifier.width(8.dp))
@@ -1665,11 +1656,11 @@ private fun RetimePanel(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = onCancel) { Text("Cancel") }
+                    TextButton(onClick = tapped(onClick = onCancel)) { Text("Cancel") }
                     Spacer(Modifier.width(4.dp))
                     val changed = trip == null || first.time != trip.startTime || last.time != trip.endTime
                     Button(
-                        onClick = {
+                        onClick = tapped {
                             saving = true
                             onSave(first.time, last.time, mode)
                         },
@@ -1700,7 +1691,7 @@ private fun SplitPanel(trip: Trip, state: DotEditState, loading: Boolean, onCanc
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).verticalScroll(rememberScrollState())) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Tip("Cancel") { IconButton(onClick = onCancel) { Icon(Icons.Rounded.Close, contentDescription = "Cancel") } }
+                Tip("Cancel") { IconButton(onClick = tapped(onClick = onCancel)) { Icon(Icons.Rounded.Close, contentDescription = "Cancel") } }
                 Box(Modifier.size(12.dp).background(Color(trip.mode.color), CircleShape))
                 Spacer(Modifier.width(8.dp))
                 Text("Split this ${trip.mode.fullLabel} trip", style = MaterialTheme.typography.titleMedium)
@@ -1724,9 +1715,9 @@ private fun SplitPanel(trip: Trip, state: DotEditState, loading: Boolean, onCanc
                     modifier = Modifier.padding(horizontal = 8.dp),
                 )
                 Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { state.range = first..(split - 1).coerceAtLeast(first) }, enabled = split > first) { Text("− 1 dot") }
+                    TextButton(onClick = tapped { state.range = first..(split - 1).coerceAtLeast(first) }, enabled = split > first) { Text("− 1 dot") }
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick = { state.range = first..(split + 1).coerceAtMost(last - 1) }, enabled = split < last - 1) { Text("+ 1 dot") }
+                    TextButton(onClick = tapped { state.range = first..(split + 1).coerceAtMost(last - 1) }, enabled = split < last - 1) { Text("+ 1 dot") }
                 }
                 Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -1735,9 +1726,9 @@ private fun SplitPanel(trip: Trip, state: DotEditState, loading: Boolean, onCanc
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = onCancel) { Text("Cancel") }
+                    TextButton(onClick = tapped(onClick = onCancel)) { Text("Cancel") }
                     Spacer(Modifier.width(4.dp))
-                    Button(onClick = { onSave(startsAt) }) { Text("Split") }
+                    Button(onClick = tapped { onSave(startsAt) }) { Text("Split") }
                 }
             }
         }
@@ -1757,7 +1748,7 @@ private fun SelectionBar(trips: Int, stays: Int, onJoin: () -> Unit, onMode: (Tr
         shadowElevation = 4.dp,
     ) {
         Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Tip("Stop selecting") { IconButton(onClick = onCancel) { Icon(Icons.Rounded.Close, contentDescription = "Stop selecting") } }
+            Tip("Stop selecting") { IconButton(onClick = tapped(onClick = onCancel)) { Icon(Icons.Rounded.Close, contentDescription = "Stop selecting") } }
             Text(
                 when {
                     count == 0 -> "Tap trips or stays to select them"
@@ -1768,9 +1759,9 @@ private fun SelectionBar(trips: Int, stays: Int, onJoin: () -> Unit, onMode: (Tr
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onJoin, enabled = count >= 2) { Text("Join") }
+            TextButton(onClick = tapped(onClick = onJoin), enabled = count >= 2) { Text("Join") }
             Box {
-                Button(onClick = { menu = true }, enabled = count > 0) { Text("Change mode") }
+                Button(onClick = tapped { menu = true }, enabled = count > 0) { Text("Change mode") }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     ModeMenuItems(current = null) { m ->
                         menu = false
@@ -1881,7 +1872,7 @@ private fun RouteFixPanel(
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).verticalScroll(rememberScrollState())) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Tip("Cancel") { IconButton(onClick = onCancel) { Icon(Icons.Rounded.Close, contentDescription = "Cancel") } }
+                Tip("Cancel") { IconButton(onClick = tapped(onClick = onCancel)) { Icon(Icons.Rounded.Close, contentDescription = "Cancel") } }
                 Text("Join and fix the route", style = MaterialTheme.typography.titleMedium)
             }
             if (loading || pts.size < 2) {
@@ -1903,12 +1894,12 @@ private fun RouteFixPanel(
                 RangeSteppers(state, Modifier.padding(horizontal = 4.dp))
                 ModeDropdown(selected = mode, onPick = onMode, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
                 Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedButton(onClick = onFindRoads, enabled = !roadsLoading) {
+                    OutlinedButton(onClick = tapped(onClick = onFindRoads), enabled = !roadsLoading) {
                         Text(if (roadsLoading) "Finding roads…" else if (roads.isEmpty()) "Find roads" else "Find again")
                     }
                     if (vias > 0) {
                         Spacer(Modifier.width(8.dp))
-                        TextButton(onClick = onClearVias) { Text(if (vias == 1) "Clear point" else "Clear $vias points") }
+                        TextButton(onClick = tapped(onClick = onClearVias)) { Text(if (vias == 1) "Clear point" else "Clear $vias points") }
                     }
                 }
                 error?.let {
@@ -1919,7 +1910,7 @@ private fun RouteFixPanel(
                         roads.forEachIndexed { i, r ->
                             FilterChip(
                                 selected = i == chosen,
-                                onClick = { onChoose(if (i == chosen) -1 else i) },
+                                onClick = tapped(Haptic.SELECT) { onChoose(if (i == chosen) -1 else i) },
                                 label = {
                                     val name = when (r.streetName) {
                                         AUTO_MATCH -> "Snapped to your dots"
@@ -1940,19 +1931,19 @@ private fun RouteFixPanel(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                 )
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onCancel) { Text("Cancel") }
+                    TextButton(onClick = tapped(onClick = onCancel)) { Text("Cancel") }
                     Spacer(Modifier.width(4.dp))
                     // Nothing is saved before you've seen it: first the snapped line, then Save.
                     if (chosen >= 0) {
                         Button(
-                            onClick = {
+                            onClick = tapped {
                                 saving = true
                                 onSave(first.time, last.time)
                             },
                             enabled = !saving && !roadsLoading,
                         ) { Text("Save this route") }
                     } else {
-                        Button(onClick = onPreview, enabled = !roadsLoading) { Text(if (roadsLoading) "Snapping…" else "Show snapped route") }
+                        Button(onClick = tapped(onClick = onPreview), enabled = !roadsLoading) { Text(if (roadsLoading) "Snapping…" else "Show snapped route") }
                     }
                 }
             }
@@ -2001,7 +1992,7 @@ private fun SnapProgressDialog(steps: List<SnapStep>, running: Boolean, onDismis
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(if (running) "Hide" else "Close") } },
+        confirmButton = { TextButton(onClick = tapped(onClick = onDismiss)) { Text(if (running) "Hide" else "Close") } },
     )
 }
 
@@ -2031,13 +2022,13 @@ private fun StayRow(
     onSelect: (Boolean) -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHaptic()
     Box {
         TimelineRow(
             color = MaterialTheme.colorScheme.outline,
-            onClick = { if (picked != null) onSelect(!picked) else onClick() },
+            onClick = tapped { if (picked != null) onSelect(!picked) else onClick() },
             onLongClick = {
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                haptics(Haptic.LONG_PRESS)
                 if (picked != null) onSelect(!picked) else menu = true
             },
             picked = picked,
@@ -2064,7 +2055,7 @@ private fun StayRow(
             DropdownMenuItem(
                 text = { Text("Add a trip here") },
                 leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-                onClick = {
+                onClick = tapped {
                     menu = false
                     onAddTrip()
                 },
@@ -2072,7 +2063,7 @@ private fun StayRow(
             DropdownMenuItem(
                 text = { Text("Select…") },
                 leadingIcon = { Icon(Icons.Rounded.CheckCircle, contentDescription = null) },
-                onClick = {
+                onClick = tapped {
                     menu = false
                     onSelect(true)
                 },
@@ -2093,7 +2084,7 @@ private fun PeriodRow(stat: PeriodStat, scale: TimelineScale, max: Double, onCli
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
+            .clickable(onClick = tapped(onClick = onClick))
             .padding(horizontal = 8.dp, vertical = 10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

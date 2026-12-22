@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.stephenjoy98.heatmap.BuildConfig
 import io.github.stephenjoy98.heatmap.data.Prefs
-import io.github.stephenjoy98.heatmap.data.SemVer
+import io.github.stephenjoy98.common.changelog.SemVer
 import io.github.stephenjoy98.heatmap.update.Updater
 
 /**

@@ -10,14 +10,56 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
-## [Unreleased]
-
-## [2.74.1] - 2026-12-22
+## [2.77.2] - 2026-12-22
 
 ### Changed
+
 - **VC🌴 has new colours** from a fresh set of references. By day: cool grey land, light grey streets with cream
   highways, steel-teal water, sage-green parks, sand beaches and slate-blue buildings. By night: navy land, indigo
   water, slate-blue buildings, grey-blue streets, dark teal parks and olive-brown beaches.
+
+## [2.77.1] - 2026-12-22
+
+### Fixed
+
+- Settings → Appearance → Winter: tapping anywhere on the row now turns the snow on or off, not just the switch.
+
+## [2.77.0] - 2026-12-22
+
+### Added
+
+- A winter theme: snow falls slowly in front of the pages and settles in a drift of its own on top of every card,
+  chip and button. It's on by itself from December to February; Settings → Appearance → Winter turns it off or on.
+
+### Changed
+
+- A floating dock at the bottom in place of the bottom bar, the same in all my apps: Map · Timeline · Settings, with
+  Map always on the left and Settings always on the right (Settings is still in the profile menu too).
+- What's new after an update is short: each change in a few words, newest first; All the notes shows them in full.
+
+## [2.76.0] - 2026-12-15
+
+### Changed
+
+- **Material 3 expressive everywhere**: single choices (Theme and map theme, Routes · Dots · None, the timeline and review periods, the map editor and backup frequency) are connected button groups: separate
+  buttons, the chosen one filled and fully round, corners that morph with a little bounce. Pages and other moving
+  parts animate on Material 3 expressive springs, and colours fade without bouncing.
+- **Stronger vibration**: every kind of haptic now plays at full strength; taps are a light click rather than a
+  faint tick.
+
+## [Unreleased]
+
+## [2.75.0] - 2026-12-15
+
+### Added
+
+- Vibration: every button, switch, tab and list row now buzzes, and each kind of action has its own feel: a light
+  tick for a tap, a softer one for picking from a list, a click for switching on and a low tick for switching off,
+  a double click when something worked, a rising buzz before something you can't undo, a double thud when something
+  failed or was deleted, and a little rising flourish when a long job finishes. Following you starts with a click and
+  stops with a low tick; backups, restores, GPX exports and adding a friend click twice; Delete questions warn first;
+  Recalculate everything ends with the flourish. Settings → Appearance → Vibration turns it off (it also follows the
+  phone's own touch feedback setting).
 
 ## [2.74.0] - 2026-12-13
 

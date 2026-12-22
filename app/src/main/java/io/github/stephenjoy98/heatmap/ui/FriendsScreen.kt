@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
+import io.github.stephenjoy98.common.haptics.*
 import io.github.stephenjoy98.heatmap.R
 
 import androidx.compose.ui.window.DialogProperties
@@ -59,9 +61,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -206,8 +205,8 @@ private fun RestorePreviewDialog(preview: Backup.Preview, onDismiss: () -> Unit,
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onRestore) { Text("Restore") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = tapped(onClick = onRestore)) { Text("Restore") } },
+        dismissButton = { TextButton(onClick = tapped(onClick = onDismiss)) { Text("Cancel") } },
     )
 }
 
@@ -409,13 +408,13 @@ private fun SignInCard(snackbar: SnackbarHostState, message: String) {
             Spacer(Modifier.height(6.dp))
             Text(message, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(12.dp))
-            Button(enabled = !busy, onClick = {
-                val activity = context.findActivity() ?: return@Button
+            Button(enabled = !busy, onClick = tapped {
+                val activity = context.findActivity() ?: return@tapped
                 busy = true
                 scope.launch {
                     runCatching { Account.signIn(activity) }
-                        .onSuccess { SyncWorker.runNow(context) }
-                        .onFailure { snackbar.showSnackbar("Sign-in failed: ${it.message}") }
+                        .onSuccess { Haptics.play(Haptic.CONFIRM); SyncWorker.runNow(context) }
+                        .onFailure { Haptics.play(Haptic.REJECT); snackbar.showSnackbar("Sign-in failed: ${it.message}") }
                     busy = false
                 }
             }) { Text(if (busy) "Signing in…" else "Sign in with Google") }
@@ -433,7 +432,7 @@ private fun ProfileCard(snackbar: SnackbarHostState) {
 
     LaunchedEffect(user?.uid) {
         if (user != null && code == null) {
-            runCatching { Account.ensureProfile() }.onFailure { snackbar.showSnackbar("Couldn't load your ID: ${it.message}") }
+            runCatching { Account.ensureProfile() }.onFailure { Haptics.play(Haptic.REJECT); snackbar.showSnackbar("Couldn't load your ID: ${it.message}") }
         }
     }
 
@@ -456,16 +455,16 @@ private fun ProfileCard(snackbar: SnackbarHostState) {
             )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(enabled = code != null, onClick = { showQr = true }) { Text("QR code") }
-                OutlinedButton(enabled = code != null, onClick = { code?.let { shareInvite(context, it) } }) { Text("Share") }
-                TextButton(enabled = code != null, onClick = {
+                OutlinedButton(enabled = code != null, onClick = tapped { showQr = true }) { Text("QR code") }
+                OutlinedButton(enabled = code != null, onClick = tapped { code?.let { shareInvite(context, it) } }) { Text("Share") }
+                TextButton(enabled = code != null, onClick = tapped {
                     val clipboard = context.getSystemService(ClipboardManager::class.java)
                     clipboard.setPrimaryClip(ClipData.newPlainText("Location Ticker ID", code))
                     scope.launch { snackbar.showSnackbar("ID copied") }
                 }) { Text("Copy") }
             }
             Spacer(Modifier.height(4.dp))
-            TextButton(onClick = { scope.launch { Account.signOut(context) } }) { Text("Sign out") }
+            TextButton(onClick = tapped(Haptic.OFF) { scope.launch { Account.signOut(context) } }) { Text("Sign out") }
         }
     }
 
@@ -485,7 +484,7 @@ private fun ProfileCard(snackbar: SnackbarHostState) {
                     Text(Account.formatCode(code!!), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.titleLarge)
                 }
             },
-            confirmButton = { TextButton(onClick = { showQr = false }) { Text("Done") } },
+            confirmButton = { TextButton(onClick = tapped { showQr = false }) { Text("Done") } },
         )
     }
 }
@@ -521,22 +520,22 @@ private fun BackupCard(snackbar: SnackbarHostState) {
             )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Button(enabled = busy == null, onClick = {
+                Button(enabled = busy == null, onClick = tapped {
                     busy = "Backing up…"
                     scope.launch {
                         runCatching { Backup.backUp(context) }
-                            .onSuccess { snackbar.showSnackbar(if (it == 0) "Already up to date" else "Backed up $it day(s)") }
-                            .onFailure { snackbar.showSnackbar("Backup failed: ${it.message}") }
+                            .onSuccess { Haptics.play(Haptic.CONFIRM); snackbar.showSnackbar(if (it == 0) "Already up to date" else "Backed up $it day(s)") }
+                            .onFailure { Haptics.play(Haptic.REJECT); snackbar.showSnackbar("Backup failed: ${it.message}") }
                         busy = null
                     }
                 }) { Text("Back up now") }
-                OutlinedButton(enabled = busy == null, onClick = {
+                OutlinedButton(enabled = busy == null, onClick = tapped {
                     // Download the backup and show what it holds before changing anything.
                     busy = "Checking your backup…"
                     scope.launch {
                         runCatching { withContext(Dispatchers.IO) { Backup.preview(context) } }
-                            .onSuccess { if (it.isEmpty) snackbar.showSnackbar("There's nothing in your backup yet") else preview = it }
-                            .onFailure { snackbar.showSnackbar("Couldn't read your backup: ${it.message}") }
+                            .onSuccess { Haptics.play(Haptic.CONFIRM); if (it.isEmpty) snackbar.showSnackbar("There's nothing in your backup yet") else preview = it }
+                            .onFailure { Haptics.play(Haptic.REJECT); snackbar.showSnackbar("Couldn't read your backup: ${it.message}") }
                         busy = null
                     }
                 }) { Text("Restore…") }
@@ -555,18 +554,16 @@ private fun BackupCard(snackbar: SnackbarHostState) {
                 Spacer(Modifier.height(8.dp))
                 Text("Frequency", style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(6.dp))
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    BACKUP_FREQUENCIES.forEachIndexed { i, (hours, label) ->
-                        SegmentedButton(
-                            selected = every == hours,
-                            onClick = {
-                                Prefs.setBackupEveryHours(hours)
-                                SyncWorker.schedule(context)
-                            },
-                            shape = SegmentedButtonDefaults.itemShape(i, BACKUP_FREQUENCIES.size),
-                        ) { Text(label, maxLines = 1) }
-                    }
-                }
+                ConnectedButtonGroup(
+                    labels = BACKUP_FREQUENCIES.map { it.second },
+                    selected = BACKUP_FREQUENCIES.indexOfFirst { it.first == every },
+                    onSelect = {
+                        Prefs.setBackupEveryHours(BACKUP_FREQUENCIES[it].first)
+                        SyncWorker.schedule(context)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    showCheck = false,
+                )
             }
         }
     }
@@ -580,8 +577,8 @@ private fun BackupCard(snackbar: SnackbarHostState) {
                 busy = "Restoring…"
                 scope.launch {
                     runCatching { Backup.restore(context, p) }
-                        .onSuccess { snackbar.showSnackbar("Restored ${formatCount(it.toLong())} new points") }
-                        .onFailure { snackbar.showSnackbar("Restore failed: ${it.message}") }
+                        .onSuccess { Haptics.play(Haptic.CONFIRM); snackbar.showSnackbar("Restored ${formatCount(it.toLong())} new points") }
+                        .onFailure { Haptics.play(Haptic.REJECT); snackbar.showSnackbar("Restore failed: ${it.message}") }
                     busy = null
                 }
             },
@@ -596,7 +593,7 @@ private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChang
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = switched(onChange))
     }
 }
 
@@ -623,7 +620,7 @@ private fun FriendsList(snackbar: SnackbarHostState, onOpenFriend: (Friend) -> U
                     snackbar.showSnackbar("Added $it")
                     reload++
                 }
-                .onFailure { snackbar.showSnackbar(it.message ?: "Couldn't add friend") }
+                .onFailure { Haptics.play(Haptic.REJECT); snackbar.showSnackbar(it.message ?: "Couldn't add friend") }
         }
     }
 
@@ -632,7 +629,7 @@ private fun FriendsList(snackbar: SnackbarHostState, onOpenFriend: (Friend) -> U
             Text("Your friends", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = {
+                Button(onClick = tapped {
                     scope.launch {
                         runCatching {
                             val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
@@ -640,10 +637,10 @@ private fun FriendsList(snackbar: SnackbarHostState, onOpenFriend: (Friend) -> U
                         }.onSuccess { barcode ->
                             val code = barcode.rawValue?.let(Account::parseCode)
                             if (code == null) snackbar.showSnackbar("That QR code isn't a Location Ticker ID") else add(code)
-                        }.onFailure { snackbar.showSnackbar("Scan cancelled") }
+                        }.onFailure { Haptics.play(Haptic.REJECT); snackbar.showSnackbar("Scan cancelled") }
                     }
                 }) { Text("Scan QR") }
-                OutlinedButton(onClick = { showEnter = true }) { Text("Enter ID") }
+                OutlinedButton(onClick = tapped { showEnter = true }) { Text("Enter ID") }
             }
             Spacer(Modifier.height(8.dp))
             when (val list = friends) {
@@ -657,7 +654,7 @@ private fun FriendsList(snackbar: SnackbarHostState, onOpenFriend: (Friend) -> U
                 } else {
                     list.forEach { f ->
                         Row(
-                            Modifier.fillMaxWidth().clickable { onOpenFriend(f) }.padding(vertical = 10.dp),
+                            Modifier.fillMaxWidth().clickable(onClick = tapped { onOpenFriend(f) }).padding(vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(Modifier.size(36.dp).background(FriendBlue, CircleShape), contentAlignment = Alignment.Center) {
@@ -672,7 +669,7 @@ private fun FriendsList(snackbar: SnackbarHostState, onOpenFriend: (Friend) -> U
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            TextButton(onClick = { removing = f }) { Text("Remove") }
+                            TextButton(onClick = tapped(Haptic.WARNING) { removing = f }) { Text("Remove") }
                         }
                     }
                 }
@@ -697,12 +694,12 @@ private fun FriendsList(snackbar: SnackbarHostState, onOpenFriend: (Friend) -> U
                 )
             },
             confirmButton = {
-                TextButton(enabled = parsed != null, onClick = {
+                TextButton(enabled = parsed != null, onClick = tapped {
                     showEnter = false
                     parsed?.let(::add)
                 }) { Text("Add") }
             },
-            dismissButton = { TextButton(onClick = { showEnter = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = tapped { showEnter = false }) { Text("Cancel") } },
         )
     }
 
@@ -714,16 +711,16 @@ private fun FriendsList(snackbar: SnackbarHostState, onOpenFriend: (Friend) -> U
             title = { Text("Remove ${f.name}?") },
             text = { Text("You'll stop seeing each other's routes.") },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(onClick = tapped(Haptic.REJECT) {
                     removing = null
                     scope.launch {
                         runCatching { Friends.remove(context, f.uid) }
-                            .onFailure { snackbar.showSnackbar("Couldn't remove: ${it.message}") }
+                            .onFailure { Haptics.play(Haptic.REJECT); snackbar.showSnackbar("Couldn't remove: ${it.message}") }
                         reload++
                     }
                 }) { Text("Remove") }
             },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = tapped { removing = null }) { Text("Cancel") } },
         )
     }
 }
@@ -743,19 +740,19 @@ private fun InviteDialog(code: String, signedIn: Boolean, snackbar: SnackbarHost
             )
         },
         confirmButton = {
-            TextButton(onClick = {
+            TextButton(onClick = tapped {
                 if (signedIn) {
                     scope.launch {
                         runCatching { Friends.addByCode(code) }
-                            .onSuccess { snackbar.showSnackbar("Added $it") }
-                            .onFailure { snackbar.showSnackbar(it.message ?: "Couldn't add friend") }
+                            .onSuccess { Haptics.play(Haptic.CONFIRM); snackbar.showSnackbar("Added $it") }
+                            .onFailure { Haptics.play(Haptic.REJECT); snackbar.showSnackbar(it.message ?: "Couldn't add friend") }
                     }
                 }
                 onDone()
             }) { Text(if (signedIn) "Add" else "OK") }
         },
         dismissButton = {
-            if (signedIn) TextButton(onClick = onDone) { Text("Cancel") }
+            if (signedIn) TextButton(onClick = tapped(onClick = onDone)) { Text("Cancel") }
         },
     )
 }

@@ -118,6 +118,12 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   24 dp expressive / 16 dp, inner 4 dp, 2 dp gaps), a new feature's tile is highlighted with a NEW badge until people
   have tried it, theme buttons Light · Dark · System.
 
+- **Haptics** (user, 2026-12-15: "Add the haptics engine to app-common and build all apps with the haptics. Different
+  type of actions must have different haptic feel to it."): app-common's `haptics` engine. Every new control gets
+  `tapped { }` / `tapped(Haptic.X) { }` / `switched { }`, outcomes `Haptics.play(Haptic.X)`; never wrap app-common's
+  `SettingRow`/About parts (they buzz already); no `LocalHapticFeedback` (it ignores the app's Vibration setting).
+  The Vibration switch is in Settings › Appearance (since 2.75.0).
+
 ## Same theme in every app (user's rule, 2026-12-09)
 
 - app-common's `AppTheme`: the dark and light colour schemes are identical across apps (heat-map alone passes its own
@@ -162,7 +168,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning and releases (SemVer)
 
-- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.74.1**).
+- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.77.2**).
   versionCode = MAJOR*10000 + MINOR*100 + PATCH (minor/patch < 100). Build fails if CHANGELOG.md has no
   `## [x.y.z]` entry for it.
 - Rules agreed with the user: MAJOR = breaks existing data/backups/sharing; MINOR = new features (also
@@ -236,7 +242,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 - `map/`: `VectorMapSupport.kt` (`VectorMaps`: OpenFreeMap Positron style, dark recolour, terrain hillshade
   from AWS Terrarium DEM declared at tileSize 128 for sharpness, 3D buildings fill-extrusion, 3D route
   layers, `applyColours(style, dark, vivid)` (2.35.0: blends muted→vivid `Palette`s per theme; light is left
-  untouched at 0; Prefs `mapColourDark/Light` (since 2.74.0 per map type: keys `map_colour_dark_<TYPE>`/`map_colour_light_<TYPE>`, loaded by `setMapLayer`/init via `loadMapColours`; defaults: dark DEFAULT/TERRAIN `DEFAULT_DARK_MAP_COLOUR` 0.25 (user's request), light = the old shared "map_colour_light", COAST 0; Reset → `defaultMapColour`); roads only with Prefs `map_colour_roads`, else muted; 2.46.2 darker dark-map roads at the user's request: muted minor #1F1F1F / major #2B2B2B, vivid #30363E / #5C6570), VC🌴 theme (shown as "VC🌴" at the user's request — the palm emoji is a second user-asked exception to Material icons; was "Neon Coast" in early alphas) (2.74.0, branch `neon-coast`, user asked for a GTA 6-like map; built as an original theme, no Rockstar names/art — mood only: sea teal #549CB4, sunset pinks): `MapLayerType.COAST` → `MapLook.coast` → `VectorMaps.applyCoast(style, dark)` (`CoastPalette` coastLight/coastDark; palettes resampled in 2.74.1 from the user's second reference set (colours only, no icons/fonts/menus): light land #A0A7AF, roads #CFD2D6/#D5D5D2, highways #DFDAC6, water #4991A9, parks #719788, beach #C8C3AF, buildings #677F9C; dark land #1E223B, water #222455, buildings #3C547A, roads #60677D/#6C728A/#878D9C, parks #0E494B, beach #42403C (2.74.0 had brighter day colours and #171633 night water); no glow (an earlier glow version was dropped); applyCoast reruns after addBuildings to colour extrusions; applyColours skips `coast-glow` ids (unused now); `MapBrightness` passes Map colours to `applyCoast(style, dark, vivid, roads)` when coast: `CoastPalette.vivid` boosts saturation up to +35% (+8% brightness at night; +70% made the navy royal blue), roads only with "Colour roads too"; muted end = the reference colours); tile drawn by `drawCoastArt` in MapLayersSheet;  world-polygon tint for Prefs `mapBrightnessDark/Light`; the slider was removed in 2.40.0 at the
+  untouched at 0; Prefs `mapColourDark/Light` (since 2.74.0 per map type: keys `map_colour_dark_<TYPE>`/`map_colour_light_<TYPE>`, loaded by `setMapLayer`/init via `loadMapColours`; defaults: dark DEFAULT/TERRAIN `DEFAULT_DARK_MAP_COLOUR` 0.25 (user's request), light = the old shared "map_colour_light", COAST 0; Reset → `defaultMapColour`); roads only with Prefs `map_colour_roads`, else muted; 2.46.2 darker dark-map roads at the user's request: muted minor #1F1F1F / major #2B2B2B, vivid #30363E / #5C6570), VC🌴 theme (shown as "VC🌴" at the user's request — the palm emoji is a second user-asked exception to Material icons; was "Neon Coast" in early alphas) (2.74.0, branch `neon-coast`, user asked for a GTA 6-like map; built as an original theme, no Rockstar names/art — mood only: sea teal #549CB4, sunset pinks): `MapLayerType.COAST` → `MapLook.coast` → `VectorMaps.applyCoast(style, dark)` (`CoastPalette` coastLight/coastDark; palettes resampled in 2.77.2 from the user's second reference set (colours only, no icons/fonts/menus): light land #A0A7AF, roads #CFD2D6/#D5D5D2, highways #DFDAC6, water #4991A9, parks #719788, beach #C8C3AF, buildings #677F9C; dark land #1E223B, water #222455, buildings #3C547A, roads #60677D/#6C728A/#878D9C, parks #0E494B, beach #42403C (2.74.0 had brighter day colours and #171633 night water); no glow (an earlier glow version was dropped); applyCoast reruns after addBuildings to colour extrusions; applyColours skips `coast-glow` ids (unused now); `MapBrightness` passes Map colours to `applyCoast(style, dark, vivid, roads)` when coast: `CoastPalette.vivid` boosts saturation up to +35% (+8% brightness at night; +70% made the navy royal blue), roads only with "Colour roads too"; muted end = the reference colours); tile drawn by `drawCoastArt` in MapLayersSheet;  world-polygon tint for Prefs `mapBrightnessDark/Light`; the slider was removed in 2.40.0 at the
   user's request (sheet too cluttered) and AppMap now clears the tint; Map colours is a collapsible row in `MapLayersSheet`); `TileLayerRenderer`/`TileOverlayView`: heat tiles drawn over MapLibre with a 4-point matrix (2.70.1, user saw lag/reloads on zoom: missing tiles drawn from a cached coarser tile ≤4 levels up (cropped `drawPart`) or the 4 finer ones, else `TileBitmapSource.placeholderColor` (FogTiles = fog); LIFO ThreadPoolExecutor (3 threads, `LinkedBlockingDeque` offerFirst) that skips tiles no longer in `wanted`; cache = maxMemory/5 within 48–192 MB; AppMap refreshes tiles for new dots at most every `MIN_TILE_REFRESH_MS` 15 s),
   blue location dot that glides linearly between positions over the time between them (2.37.1; MapScreen feeds
   the newer of the last recorded dot and the live fix ≤50 m; `heading` arrow from the live fix's bearing when >1 m/s)),
@@ -368,3 +374,15 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   bigger choices use `SlideUpSheet` instead.
 - When something can't be done exactly (e.g. no system dialog for revoking permissions), do the closest
   sensible thing and say so plainly in the reply.
+
+## M3 Expressive (user, 2026-12-15: "All UI, UX and animations follow M3 Expressive", in every app)
+
+- Motion: app-common's `spatialSpring()` (moves, sizes), `fastSpatialSpring()` (small parts, corners) and
+  `effectsSpring()` (colour, fades); no `tween`. Single choices: app-common's `ConnectedButtonGroup`, never
+  segmented buttons. material3 1.4.0 has no public expressive components, so build missing ones in app-common on the
+  M3 Expressive specs. Waypoint did it first (1.11.0); haptic strengths were raised a step in app-common the same day.
+- **2.77.0 (owner, 2026-12-22, mockup approved in Waypoint `docs/design/dock-everywhere-mockup.png`)**: app-common's
+  `AppDock` (Map · Timeline · Settings; home always left, Settings always right, the rest is this app's), in MainActivity's bottomBar in
+  place of the Material NavigationBar (Settings pushes Page.SETTINGS; the profile menu keeps its Settings row). What's new is app-common's short `WhatsNewSheet` (`changelog/`, this app's
+  own `data/Changelog.kt` removed). Winter theme: `ProvideSnow` in the theme, `Snowfall()` over the app,
+  a Winter row in Settings → Appearance (this app's own SettingRow + `Snow`).

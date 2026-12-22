@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.window.DialogProperties
 import io.github.stephenjoy98.heatmap.data.Units
 import androidx.compose.foundation.Canvas
@@ -31,9 +33,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RangeSlider
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -318,33 +317,27 @@ fun EditPanel(
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).verticalScroll(rememberScrollState())) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Tip("Stop editing") { IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = "Stop editing") } }
+                Tip("Stop editing") { IconButton(onClick = tapped(onClick = onClose)) { Icon(Icons.Rounded.Close, contentDescription = "Stop editing") } }
                 Text("Edit dots", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Tip("Previous day") {
-                    IconButton(onClick = { onDay(state.day.minusDays(1)) }) {
+                    IconButton(onClick = tapped { onDay(state.day.minusDays(1)) }) {
                         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, contentDescription = "Previous day")
                     }
                 }
-                TextButton(onClick = { picking = true }) { Text(state.day.format(dayFormat)) }
+                TextButton(onClick = tapped { picking = true }) { Text(state.day.format(dayFormat)) }
                 Tip("Next day") {
-                    IconButton(onClick = { onDay(state.day.plusDays(1)) }, enabled = state.day < LocalDate.now()) {
+                    IconButton(onClick = tapped { onDay(state.day.plusDays(1)) }, enabled = state.day < LocalDate.now()) {
                         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = "Next day")
                     }
                 }
             }
 
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
-                SegmentedButton(
-                    selected = !state.showingDeleted,
-                    onClick = { state.showingDeleted = false },
-                    shape = SegmentedButtonDefaults.itemShape(0, 2),
-                ) { Text("On map") }
-                SegmentedButton(
-                    selected = state.showingDeleted,
-                    onClick = { state.showingDeleted = true },
-                    shape = SegmentedButtonDefaults.itemShape(1, 2),
-                ) { Text(if (state.deletedCount > 0) "Deleted (${state.deletedCount})" else "Deleted") }
-            }
+            ConnectedButtonGroup(
+                labels = listOf("On map", if (state.deletedCount > 0) "Deleted (${state.deletedCount})" else "Deleted"),
+                selected = if (state.showingDeleted) 1 else 0,
+                onSelect = { state.showingDeleted = it == 1 },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+            )
 
             when {
                 loading -> Hint("Loading dots…")
@@ -363,13 +356,13 @@ fun EditPanel(
                             }
                             Tip("Previous dot") {
                                 IconButton(
-                                    onClick = { state.selected = (state.selected!! - 1).also { onFocus(pts[it]) } },
+                                    onClick = tapped { state.selected = (state.selected!! - 1).also { onFocus(pts[it]) } },
                                     enabled = state.selected!! > 0,
                                 ) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, contentDescription = "Previous dot") }
                             }
                             Tip("Next dot") {
                                 IconButton(
-                                    onClick = { state.selected = (state.selected!! + 1).also { onFocus(pts[it]) } },
+                                    onClick = tapped { state.selected = (state.selected!! + 1).also { onFocus(pts[it]) } },
                                     enabled = state.selected!! < pts.size - 1,
                                 ) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = "Next dot") }
                             }
@@ -381,17 +374,17 @@ fun EditPanel(
                                 else "Tap along the way it went to add dots after this one, one per tap: handy for a ferry crossing."
                             )
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                Button(onClick = { state.placing = null }) { Text(if (placing == DotPlacing.MOVE) "Cancel" else "Done") }
+                                Button(onClick = tapped { state.placing = null }) { Text(if (placing == DotPlacing.MOVE) "Cancel" else "Done") }
                             }
                         } else if (!state.showingDeleted) {
                             Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilledTonalButton(onClick = { state.placing = DotPlacing.MOVE }, modifier = Modifier.weight(1f)) {
+                                FilledTonalButton(onClick = tapped { state.placing = DotPlacing.MOVE }, modifier = Modifier.weight(1f)) {
                                     MaterialIcon(R.drawable.ic_open_with, size = 18)
                                     Spacer(Modifier.width(6.dp))
                                     Text("Move")
                                 }
                                 FilledTonalButton(
-                                    onClick = { state.placing = DotPlacing.ADD },
+                                    onClick = tapped { state.placing = DotPlacing.ADD },
                                     enabled = state.selected!! < pts.size - 1,
                                     modifier = Modifier.weight(1f),
                                 ) {
@@ -406,14 +399,14 @@ fun EditPanel(
                             val at = state.selected!!
                             Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 FilledTonalButton(
-                                    onClick = {
+                                    onClick = tapped {
                                         state.range = at..maxOf(at, state.range.last)
                                         state.selected = null
                                     },
                                     modifier = Modifier.weight(1f),
                                 ) { Text("Start here") }
                                 FilledTonalButton(
-                                    onClick = {
+                                    onClick = tapped {
                                         state.range = minOf(state.range.first, at)..at
                                         state.selected = null
                                     },
@@ -422,7 +415,7 @@ fun EditPanel(
                             }
                         }
                         if (placing == null) Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.End) {
-                            TextButton(onClick = { state.selected = null }) { Text("Back to range") }
+                            TextButton(onClick = tapped { state.selected = null }) { Text("Back to range") }
                             Spacer(Modifier.width(8.dp))
                             if (state.showingDeleted) {
                                 RestoreButton("Restore dot") { onRestore(listOf(sel)) }
@@ -457,10 +450,10 @@ fun EditPanel(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            Switch(checked = state.attachEnds, onCheckedChange = { state.attachEnds = it })
+                            Switch(checked = state.attachEnds, onCheckedChange = switched { state.attachEnds = it })
                         }
                         FilledTonalButton(
-                            onClick = { if (state.snapped != null) state.snapped = null else onSnapMove() },
+                            onClick = tapped { if (state.snapped != null) state.snapped = null else onSnapMove() },
                             enabled = !state.snapping,
                             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                         ) {
@@ -475,10 +468,10 @@ fun EditPanel(
                             }
                         }
                         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.End) {
-                            TextButton(onClick = { state.stopMove() }) { Text("Cancel") }
+                            TextButton(onClick = tapped { state.stopMove() }) { Text("Cancel") }
                             Spacer(Modifier.width(8.dp))
                             Button(
-                                onClick = onSaveMove,
+                                onClick = tapped(onClick = onSaveMove),
                                 enabled = !state.snapping && (state.snapped != null || state.moveLat != 0.0 || state.moveLon != 0.0),
                             ) { Text("Save") }
                         }
@@ -511,14 +504,14 @@ fun EditPanel(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             if (!state.showingDeleted) {
-                                FilledTonalButton(onClick = { state.startMove() }) {
+                                FilledTonalButton(onClick = tapped { state.startMove() }) {
                                     MaterialIcon(R.drawable.ic_open_with, size = 18)
                                     Spacer(Modifier.width(6.dp))
                                     Text(if (count == 1) "Move" else "Move $count")
                                 }
                             }
                             Spacer(Modifier.weight(1f))
-                            TextButton(onClick = { onShow(state.target) }) { Text("Show") }
+                            TextButton(onClick = tapped { onShow(state.target) }) { Text("Show") }
                             if (state.showingDeleted) {
                                 RestoreButton(if (count == 1) "Restore dot" else "Restore $count") { onRestore(state.target) }
                             } else {
@@ -547,12 +540,12 @@ fun EditPanel(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(onClick = tapped(Haptic.REJECT) {
                     confirming = null
                     onDelete(doomed)
                 }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { confirming = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = tapped { confirming = null }) { Text("Cancel") } },
         )
     }
 
@@ -563,12 +556,12 @@ fun EditPanel(
         DatePickerDialog(
             onDismissRequest = { picking = false },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(onClick = tapped {
                     picker.selectedDateMillis?.let { onDay(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
                     picking = false
                 }) { Text("Go") }
             },
-            dismissButton = { TextButton(onClick = { picking = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = tapped { picking = false }) { Text("Cancel") } },
         ) { DatePicker(state = picker) }
     }
 }
@@ -585,7 +578,7 @@ private fun Hint(text: String) {
 
 @Composable
 private fun RestoreButton(label: String, onClick: () -> Unit) {
-    Button(onClick = onClick) {
+    Button(onClick = tapped(onClick = onClick)) {
         Icon(Icons.Rounded.Refresh, contentDescription = null)
         Spacer(Modifier.width(6.dp))
         Text(label)
@@ -595,7 +588,7 @@ private fun RestoreButton(label: String, onClick: () -> Unit) {
 @Composable
 private fun DeleteButton(label: String, onClick: () -> Unit) {
     Button(
-        onClick = onClick,
+        onClick = tapped(onClick = onClick),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.errorContainer,
             contentColor = MaterialTheme.colorScheme.onErrorContainer,

@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -141,7 +142,7 @@ fun ColorPickerDialog(
                     Column {
                         Text("Default", style = MaterialTheme.typography.labelLarge)
                         Row {
-                            Swatch(Color(default), onClick = { set(default) })
+                            Swatch(Color(default), onClick = tapped { set(default) })
                         }
                     }
                 }
@@ -165,7 +166,7 @@ fun ColorPickerDialog(
                                 Swatch(
                                     Color(c),
                                     selected = c == current,
-                                    onClick = { set(c) },
+                                    onClick = tapped { set(c) },
                                     modifier = Modifier.weight(1f).aspectRatio(1f),
                                 )
                             }
@@ -191,11 +192,11 @@ fun ColorPickerDialog(
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { onPick(current) }) { Text("Save") } },
+        confirmButton = { TextButton(onClick = tapped { onPick(current) }) { Text("Save") } },
         dismissButton = {
             Row {
-                TextButton(onClick = onReset) { Text("Reset to default") }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                TextButton(onClick = tapped(onClick = onReset)) { Text("Reset to default") }
+                TextButton(onClick = tapped(onClick = onDismiss)) { Text("Cancel") }
             }
         },
     )
@@ -218,7 +219,7 @@ private fun Swatch(
                 color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant,
                 shape = CircleShape,
             )
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            .then(if (onClick != null) Modifier.clickable(onClick = tapped(onClick = onClick)) else Modifier),
     )
 }
 

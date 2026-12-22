@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,7 +61,7 @@ fun ModeChips(
         TravelMode.ordered.forEach { m ->
             FilterChip(
                 selected = m == (selected ?: suggested),
-                onClick = { onPick(m) },
+                onClick = tapped(Haptic.SELECT) { onPick(m) },
                 label = { Text(m.label) },
                 leadingIcon = { ModeDot(m) },
                 // Sub-modes sit a little apart from their parent's group.
@@ -84,7 +85,7 @@ fun ColumnScope.ModeMenuItems(current: TravelMode?, onPick: (TravelMode) -> Unit
             },
             leadingIcon = { ModeDot(m, if (sub) 10.dp else 12.dp) },
             trailingIcon = { if (m == current) Icon(Icons.Rounded.Check, contentDescription = "Current") },
-            onClick = { onPick(m) },
+            onClick = tapped { onPick(m) },
             modifier = if (sub) Modifier.padding(start = 20.dp) else Modifier,
         )
     }
@@ -104,7 +105,7 @@ fun ModeDropdown(
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
         Surface(
-            onClick = { open = true },
+            onClick = tapped { open = true },
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),

@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.material3.CardDefaults
 import androidx.compose.foundation.clickable
 import io.github.stephenjoy98.heatmap.data.Units
@@ -32,9 +34,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.AssistChipDefaults
@@ -128,15 +127,13 @@ fun ReviewScreen(contentPadding: PaddingValues, resumeTick: Int, onBack: () -> U
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    ReviewPeriod.entries.forEachIndexed { i, p ->
-                        SegmentedButton(
-                            selected = p == period,
-                            onClick = { period = p },
-                            shape = SegmentedButtonDefaults.itemShape(index = i, count = ReviewPeriod.entries.size),
-                        ) { Text(p.label, maxLines = 1) }
-                    }
-                }
+                ConnectedButtonGroup(
+                    labels = ReviewPeriod.entries.map { it.label },
+                    selected = ReviewPeriod.entries.indexOf(period),
+                    onSelect = { period = ReviewPeriod.entries[it] },
+                    modifier = Modifier.fillMaxWidth(),
+                    showCheck = false,
+                )
             }
 
             val d = data
@@ -197,7 +194,7 @@ private fun StatGrid(d: ReviewData) {
 
 @Composable
 private fun StatTile(value: String, label: String, modifier: Modifier, onClick: (() -> Unit)? = null) {
-    ElevatedCard(modifier.then(if (onClick != null) Modifier.clip(CardDefaults.elevatedShape).clickable(onClick = onClick) else Modifier)) {
+    ElevatedCard(modifier.then(if (onClick != null) Modifier.clip(CardDefaults.elevatedShape).clickable(onClick = tapped(onClick = onClick)) else Modifier)) {
         Column(Modifier.padding(16.dp)) {
             Text(value, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -236,7 +233,7 @@ private fun StepsCard(d: ReviewData, resumeTick: Int, onChanged: () -> Unit) {
                     Text("Health Connect isn't available on this phone.", style = MaterialTheme.typography.bodySmall)
                 availability == HealthSteps.Availability.NEEDS_INSTALL -> {
                     Text("Install or update Health Connect to see your steps here.", style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = {
+                    TextButton(onClick = tapped {
                         runCatching {
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.apps.healthdata")))
                         }
@@ -244,7 +241,7 @@ private fun StepsCard(d: ReviewData, resumeTick: Int, onChanged: () -> Unit) {
                 }
                 !granted -> {
                     Text("Connect Health Connect to see your daily steps next to your travels.", style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = { launcher.launch(HealthSteps.permissions) }) { Text("Connect") }
+                    TextButton(onClick = tapped { launcher.launch(HealthSteps.permissions) }) { Text("Connect") }
                 }
                 d.steps == null || d.steps.total == 0L ->
                     Text("No steps recorded in this period.", style = MaterialTheme.typography.bodySmall)
@@ -353,7 +350,7 @@ private fun SatellitesCard(store: PointStore, d: ReviewData) {
                     }
                 }
                 } }
-                TextButton(onClick = { showing = true }) { Text("See all satellites") }
+                TextButton(onClick = tapped { showing = true }) { Text("See all satellites") }
             }
         }
     }
@@ -418,7 +415,7 @@ private fun InsightsCard(d: ReviewData) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Insights", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                AssistChip(onClick = { showChoice = true }, label = { Text(engineLabel(engine)) })
+                AssistChip(onClick = tapped { showChoice = true }, label = { Text(engineLabel(engine)) })
             }
             Text(
                 "Generated only when you ask, from this period's numbers.",
@@ -426,7 +423,7 @@ private fun InsightsCard(d: ReviewData) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(10.dp))
-            Button(onClick = { run(null) }, enabled = !loading) { Text("Get insights") }
+            Button(onClick = tapped { run(null) }, enabled = !loading) { Text("Get insights") }
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(
                 value = question,
@@ -436,7 +433,7 @@ private fun InsightsCard(d: ReviewData) {
                 singleLine = true,
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { run(question) }, enabled = !loading && question.isNotBlank()) { Text("Ask") }
+                TextButton(onClick = tapped { run(question) }, enabled = !loading && question.isNotBlank()) { Text("Ask") }
             }
             if (loading) {
                 CircularProgressIndicator(Modifier.size(24.dp))

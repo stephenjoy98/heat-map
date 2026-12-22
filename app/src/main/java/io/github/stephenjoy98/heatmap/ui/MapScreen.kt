@@ -1,16 +1,13 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.EaseIn
-import androidx.compose.animation.core.EaseOut
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -150,13 +147,9 @@ fun MapScreen(contentPadding: PaddingValues, snackbar: SnackbarHostState, resume
     // Full screen: only the compass, location, zoom, layers and full-screen buttons stay over the map.
     val full = MapChrome.fullscreen
     BackHandler(enabled = full && !LocalCovered.current) { MapChrome.fullscreen = false }
-    // The hidden controls fly out (easing out) and back in (easing in) by moving, never by changing the layout,
-    // so the map and the buttons that stay don't jump. 0 = all shown, 1 = full screen.
-    val hide by animateFloatAsState(
-        if (full) 1f else 0f,
-        tween(FULLSCREEN_MS, easing = if (full) EaseOut else EaseIn),
-        label = "fullscreen",
-    )
+    // The hidden controls fly out and back in by moving, never by changing the layout, so the map and the buttons
+    // that stay don't jump; on the same spring as the navigation bar ([FULLSCREEN_SPRING]). 0 = all shown, 1 = full screen.
+    val hide by animateFloatAsState(if (full) 1f else 0f, FULLSCREEN_SPRING, label = "fullscreen")
     var topRowPx by remember { mutableIntStateOf(0) }
     var panelPx by remember { mutableIntStateOf(0) }
     // The tab bar's height, remembered while it's hidden; the map runs under it so it never changes size.
@@ -185,7 +178,6 @@ fun MapScreen(contentPadding: PaddingValues, snackbar: SnackbarHostState, resume
     var following by remember { mutableStateOf(FollowMode.on.value) }
     var lastFollowAt by remember { mutableLongStateOf(0L) }
     var lastPanAt by remember { mutableLongStateOf(0L) }
-    val haptics = LocalHapticFeedback.current
     LaunchedEffect(camera.panTick) { if (following) lastPanAt = android.os.SystemClock.uptimeMillis() }
     // The blue dot: the newer of the last recorded dot and the live GPS fix (if it's reasonably precise), so it
     // keeps up while you travel; the map glides it between them.
@@ -315,7 +307,7 @@ fun MapScreen(contentPadding: PaddingValues, snackbar: SnackbarHostState, resume
         if (orbiting) {
             // "Orbiting · tap to stop", below the top row and the scale bar (which shows while the map turns).
             Surface(
-                onClick = { orbiting = false },
+                onClick = tapped { orbiting = false },
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
                 shadowElevation = 3.dp,
@@ -382,12 +374,12 @@ fun MapScreen(contentPadding: PaddingValues, snackbar: SnackbarHostState, resume
                 FilterButton(
                     open = filtersOpen,
                     active = !filter.containsAll(TravelMode.entries),
-                    onClick = { filtersOpen = !filtersOpen },
+                    onClick = tapped { filtersOpen = !filtersOpen },
                     modifier = Modifier.align(Alignment.CenterStart),
                 )
                 StatsBar(stats, explored, Modifier.align(Alignment.Center))
                 ProfileButton(
-                    onClick = onOpenProfile,
+                    onClick = tapped(onClick = onOpenProfile),
                     background = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
                     modifier = Modifier.align(Alignment.CenterEnd),
                 )
@@ -420,7 +412,7 @@ fun MapScreen(contentPadding: PaddingValues, snackbar: SnackbarHostState, resume
                 Row(Modifier.align(Alignment.TopStart), verticalAlignment = Alignment.Top) {
                     if (hasLocation) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Altimeter(altitude, onClick = { altitudeCheck = true })
+                            Altimeter(altitude, onClick = tapped { altitudeCheck = true })
                             Spacer(Modifier.height(12.dp))
                             Speedometer(speed)
                         }
@@ -436,7 +428,6 @@ fun MapScreen(contentPadding: PaddingValues, snackbar: SnackbarHostState, resume
                         if (orbiting) orbiting = false
                         else if (dotAt == null) scope.launch { snackbar.showSnackbar("No position yet") }
                         else {
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             orbiting = true
                         }
                     },
@@ -479,7 +470,7 @@ fun MapScreen(contentPadding: PaddingValues, snackbar: SnackbarHostState, resume
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Tip(if (full) "Show all the map's controls" else "Full screen: hide everything but the map's buttons") {
                         Surface(
-                            onClick = {
+                            onClick = tapped {
                                 accuracyOpen = false
                                 filtersOpen = false
                                 MapChrome.fullscreen = !full
@@ -516,7 +507,7 @@ fun MapScreen(contentPadding: PaddingValues, snackbar: SnackbarHostState, resume
                             .size(48.dp)
                             .clip(CircleShape)
                             .combinedClickable(
-                                onClick = {
+                                onClick = tapped {
                                     when {
                                         following -> dotAt?.let {
                                             lastPanAt = 0L
@@ -530,7 +521,7 @@ fun MapScreen(contentPadding: PaddingValues, snackbar: SnackbarHostState, resume
                                 onLongClick = {
                                     val at = dotAt
                                     if (following) {
-                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        Haptics.play(Haptic.OFF)
                                         following = false
                                         // Back to north up, as the map was before following.
                                         camera.northUp()
@@ -539,9 +530,10 @@ fun MapScreen(contentPadding: PaddingValues, snackbar: SnackbarHostState, resume
                                             snackbar.showSnackbar("Stopped following you")
                                         }
                                     } else if (at == null) {
+                                        Haptics.play(Haptic.REJECT)
                                         scope.launch { snackbar.showSnackbar("No position yet") }
                                     } else {
-                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        Haptics.play(Haptic.ON)
                                         lastFollowAt = 0L
                                         following = true
                                         scope.launch {
@@ -564,7 +556,7 @@ fun MapScreen(contentPadding: PaddingValues, snackbar: SnackbarHostState, resume
                         }
                     }
                     ZoomButtons(camera)
-                    LayersButton(onClick = { layersOpen = true })
+                    LayersButton(onClick = tapped { layersOpen = true })
                 }
             }
             // Down and off the bottom of the screen.
@@ -600,7 +592,12 @@ object MapChrome {
 }
 
 /** How long controls take to fly out of or back onto the map when switching full screen. */
-const val FULLSCREEN_MS = 300
+/**
+ * Going full screen and back: Material 3 expressive's default spatial spring without its bounce, so the navigation
+ * bar and the controls arrive together and never overshoot their places.
+ */
+val FULLSCREEN_SPRING = androidx.compose.animation.core.spring<Float>(dampingRatio = 1f, stiffness = 380f)
+val FULLSCREEN_SPRING_OFFSET = androidx.compose.animation.core.spring<androidx.compose.ui.unit.IntOffset>(dampingRatio = 1f, stiffness = 380f)
 
 // How long follow me waits after you drag the map before bringing it back to you.
 private const val FOLLOW_PAUSE_MS = 5_000L
@@ -620,7 +617,7 @@ private val FilterIcon: ImageVector by lazy {
 private fun FilterButton(open: Boolean, active: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Tip(if (open) "Hide the travel mode filters" else "Filter the map by how you travelled", modifier) {
         Surface(
-            onClick = onClick,
+            onClick = tapped(onClick = onClick),
             shape = CircleShape,
             color = if (open) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
             shadowElevation = 3.dp,
@@ -650,7 +647,7 @@ private fun ModeFilterRow(filter: Set<TravelMode>) {
         )
         FilterChip(
             selected = all,
-            onClick = { Prefs.setModeFilter(TravelMode.entries.toSet()) },
+            onClick = tapped(Haptic.SELECT) { Prefs.setModeFilter(TravelMode.entries.toSet()) },
             label = { Text("All") },
             colors = chipColors,
         )
@@ -659,7 +656,7 @@ private fun ModeFilterRow(filter: Set<TravelMode>) {
             val on = !all && m in filter
             FilterChip(
                 selected = on,
-                onClick = {
+                onClick = tapped(Haptic.SELECT) {
                     // From "All", tapping a mode shows just that mode; after that, taps add or remove modes.
                     val group = m.withChildren.toSet()
                     val next = when {
@@ -717,7 +714,7 @@ private fun ControlPanel(
     val atPlace by Prefs.atPlace.collectAsStateWithLifecycle()
     // Tapping the tile (anywhere but the button) picks the kind of trip and the recording interval.
     Surface(
-        onClick = onOpen,
+        onClick = tapped(onClick = onOpen),
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.97f),
@@ -730,7 +727,7 @@ private fun ControlPanel(
         ) {
             Tip(if (tracking) "Stop recording" else "Start recording your location") {
                 FilledIconButton(
-                    onClick = onToggle,
+                    onClick = tapped(onClick = onToggle),
                     modifier = Modifier.size(60.dp),
                     colors = IconButtonDefaults.filledIconButtonColors(
                         containerColor = if (tracking) RecordRed else MaterialTheme.colorScheme.primary,

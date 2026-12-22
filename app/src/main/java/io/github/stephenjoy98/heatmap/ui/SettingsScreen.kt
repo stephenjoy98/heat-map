@@ -1,9 +1,17 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
+import io.github.stephenjoy98.common.winter.Snow
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.unit.IntOffset
+import io.github.stephenjoy98.common.theme.effectsSpring
+import io.github.stephenjoy98.common.theme.LocalExpressive
+import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -80,9 +88,6 @@ import io.github.stephenjoy98.heatmap.data.DisplayMode
 import io.github.stephenjoy98.heatmap.data.MapTheme
 import io.github.stephenjoy98.heatmap.roads.RoadSnapWorker
 import io.github.stephenjoy98.heatmap.BuildConfig
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import io.github.stephenjoy98.heatmap.review.HealthSteps
 import io.github.stephenjoy98.heatmap.tracking.ActivityTracker
 import androidx.health.connect.client.PermissionController
@@ -120,7 +125,7 @@ private enum class SettingsPage(val title: String, val summary: String, @Drawabl
     MAP("Map & routes", "Routes or points, smoothing and road snapping", R.drawable.ic_map, "Map and trips"),
     MODES("Travel modes", "Add, rename, recolour and delete modes and sub-modes", R.drawable.ic_directions_bike, "Map and trips"),
     GENERAL("General", "Units, and how Settings are laid out", R.drawable.ic_tune, "App"),
-    APPEARANCE("Appearance", "Theme, wallpaper colours and Material expressive", R.drawable.ic_palette, "App"),
+    APPEARANCE("Appearance", "Theme, wallpaper colours, Material expressive and vibration", R.drawable.ic_palette, "App"),
     INSIGHTS("Insights", "Who writes your insights", R.drawable.ic_auto_awesome, "App"),
     PERMISSIONS("Permissions", "Location, activity, notifications, battery and Health Connect", R.drawable.ic_lock, "System"),
     DATA("Data", "Export to GPX, or delete your history", R.drawable.ic_storage, "System"),
@@ -206,6 +211,7 @@ fun SettingsScreen(
                     context.contentResolver.openOutputStream(uri)?.use { GpxExporter.export(store, it) }
                 }.isSuccess
             }
+            Haptics.play(if (ok) Haptic.CONFIRM else Haptic.REJECT)
             snackbar.showSnackbar(if (ok) "Exported GPX" else "Export failed")
         }
     }
@@ -220,7 +226,7 @@ fun SettingsScreen(
         topBar = {
             LargeTopAppBar(
                 title = {
-                    Crossfade(page?.takeIf { asPages }?.title ?: "Settings", label = "settings title") { Text(it) }
+                    Crossfade(page?.takeIf { asPages }?.title ?: "Settings", animationSpec = effectsSpring(), label = "settings title") { Text(it) }
                 },
                 navigationIcon = {
                     BackButton { if (asPages && page != null) page = null else onBack() }
@@ -234,15 +240,18 @@ fun SettingsScreen(
         // motion), and back reverses it, instead of the page swapping in a single frame.
         // Switching between a page per section and one list fades one layout into the other (Material's fade
         // through), instead of swapping the whole page in a single frame.
+        val expressiveMotion = LocalExpressive.current
         AnimatedContent(
             targetState = asPages to page.takeIf { asPages },
             transitionSpec = {
+                // Material 3 expressive motion: slides on the spatial spring, fades on the effects spring.
                 if (initialState.first != targetState.first) {
-                    fadeIn(tween(240, delayMillis = 90)) togetherWith fadeOut(tween(90))
+                    fadeIn(effectsSpring()) togetherWith fadeOut(spring(stiffness = 3800f))
                 } else {
                     val dir = if (targetState.second != null) 1 else -1
-                    (slideInHorizontally(tween(320)) { dir * it / 5 } + fadeIn(tween(320, delayMillis = 60))) togetherWith
-                        (slideOutHorizontally(tween(320)) { -dir * it / 5 } + fadeOut(tween(160)))
+                    val slide = if (expressiveMotion) spring<IntOffset>(dampingRatio = 0.8f, stiffness = 380f) else spring(stiffness = 600f)
+                    (slideInHorizontally(slide) { dir * it / 5 } + fadeIn(effectsSpring())) togetherWith
+                        (slideOutHorizontally(slide) { -dir * it / 5 } + fadeOut(spring(stiffness = 3800f)))
                 }
             },
             label = "settings page",
@@ -269,7 +278,7 @@ fun SettingsScreen(
                         pages.forEachIndexed { i, p ->
                             if (i > 0) ItemDivider()
                             Row(
-                                Modifier.fillMaxWidth().clickable { page = p }.padding(horizontal = 16.dp, vertical = 14.dp),
+                                Modifier.fillMaxWidth().clickable(onClick = tapped { page = p }).padding(horizontal = 16.dp, vertical = 14.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 MaterialIcon(p.icon, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -297,7 +306,7 @@ fun SettingsScreen(
                     title = "Automatic interval",
                     subtitle = "Chooses how often to record from your movement and activity",
                 ) {
-                    Switch(checked = autoInterval, onCheckedChange = {
+                    Switch(checked = autoInterval, onCheckedChange = switched {
                         Prefs.setAutoInterval(it)
                         applyToService()
                     })
@@ -331,7 +340,7 @@ fun SettingsScreen(
                     title = "High accuracy (GPS)",
                     subtitle = if (highAccuracy) "Precise points, more battery" else "Wi-Fi/cell positioning, less battery",
                 ) {
-                    Switch(checked = highAccuracy, onCheckedChange = {
+                    Switch(checked = highAccuracy, onCheckedChange = switched {
                         Prefs.setHighAccuracy(it)
                         applyToService()
                     })
@@ -360,7 +369,7 @@ fun SettingsScreen(
                     title = "Smooth routes",
                     subtitle = "Draw curves instead of straight hops between recorded points",
                 ) {
-                    Switch(checked = smoothRoutes, onCheckedChange = Prefs::setSmoothRoutes)
+                    Switch(checked = smoothRoutes, onCheckedChange = switched(Prefs::setSmoothRoutes))
                 }
                 ItemDivider()
                 SettingRow(
@@ -368,7 +377,7 @@ fun SettingsScreen(
                     subtitle = "Matches finished trips to OpenStreetMap roads and asks when unsure. " +
                         "Trip coordinates (never times) are sent to the free Valhalla service run by FOSSGIS.",
                 ) {
-                    Switch(checked = snapToRoads, onCheckedChange = {
+                    Switch(checked = snapToRoads, onCheckedChange = switched {
                         Prefs.setSnapToRoads(it)
                         if (it) RoadSnapWorker.runNow(context)
                     })
@@ -427,19 +436,49 @@ fun SettingsScreen(
                     Switch(
                         checked = dynamicColor && expressiveSupported,
                         enabled = expressiveSupported,
-                        onCheckedChange = Prefs::setDynamicColor,
+                        onCheckedChange = switched(Prefs::setDynamicColor),
                     )
                 }
                 ItemDivider()
+                // The winter theme (app-common): on by itself from December to February.
+                val snowContext = LocalContext.current
+                Snow.init(snowContext)
+                // The whole row flips the switch, not just the switch itself.
+                SettingRow(
+                    title = "Winter",
+                    subtitle = "Snow falls and settles on the cards, Dec to Feb",
+                    modifier = Modifier.toggleable(
+                        value = Snow.on,
+                        role = Role.Switch,
+                        onValueChange = switched { Snow.set(snowContext, it) },
+                    ),
+                ) {
+                    Switch(checked = Snow.on, onCheckedChange = null)
+                }
+                ItemDivider()
                 SettingRow(title = "Material expressive", subtitle = "Rounder shapes and springier motion") {
-                    Switch(checked = expressive, onCheckedChange = Prefs::setExpressive)
+                    Switch(checked = expressive, onCheckedChange = switched(Prefs::setExpressive))
+                }
+                ItemDivider()
+                // app-common's haptics setting, in this page's own row style (the NEW badge goes once it's switched).
+                Haptics.init(context)
+                SettingRow(
+                    title = "Vibration",
+                    subtitle = "A different buzz for each kind of action: tap, switch, done, warning, failed",
+                ) {
+                    if (!Haptics.tried) NewBadge(Modifier.padding(end = 8.dp))
+                    Switch(
+                        checked = Haptics.enabled,
+                        // switched buzzes first: the last buzz when turning off; turning on, buzz once it's on.
+                        onCheckedChange = switched { Haptics.setEnabled(context, it); if (it) Haptics.play(Haptic.ON) },
+                    )
                 }
             }
 
 
             if (shows(SettingsPage.INSIGHTS)) Section("Insights") {
                 SettingRow(title = "Who writes your insights", subtitle = engineLabel(aiEngine)) {
-                    OutlinedButton(onClick = { showAiChoice = true }) { Text("Change") }
+                    OutlinedButton(onClick = tapped { showAiChoice = true }) { Text("Change") }
                 }
             }
 
@@ -451,14 +490,14 @@ fun SettingsScreen(
                 ActionRow(
                     title = "Export GPX",
                     subtitle = "Save your whole history as a GPX file",
-                    onClick = { exportLauncher.launch("location-ticker-${LocalDate.now()}.gpx") },
+                    onClick = tapped { exportLauncher.launch("location-ticker-${LocalDate.now()}.gpx") },
                 )
                 ItemDivider()
                 ActionRow(
                     title = "Delete all points",
                     subtitle = "Remove your location history from this phone",
                     color = MaterialTheme.colorScheme.error,
-                    onClick = { confirmClear = true },
+                    onClick = tapped { confirmClear = true },
                 )
             }
 
@@ -487,7 +526,7 @@ fun SettingsScreen(
             title = { Text("Delete all points?") },
             text = { Text("Your whole location history will be removed. This can't be undone.") },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(onClick = tapped(Haptic.REJECT) {
                     confirmClear = false
                     scope.launch {
                         withContext(Dispatchers.IO) { store.deleteAll() }
@@ -495,7 +534,7 @@ fun SettingsScreen(
                     }
                 }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = tapped { confirmClear = false }) { Text("Cancel") } },
         )
     }
 }
@@ -544,6 +583,7 @@ private fun Recalculate3dRow(store: PointStore, snapToRoads: Boolean) {
         }
         Route3dStatus.recalculate(store)
         running = false
+        Haptics.play(Haptic.DONE)
     }
     val sinceText = since?.let {
         java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
@@ -580,7 +620,7 @@ private fun Recalculate3dRow(store: PointStore, snapToRoads: Boolean) {
         }
         Spacer(Modifier.height(10.dp))
         FilledTonalButton(
-            onClick = {
+            onClick = tapped {
                 running = true
                 store.clearAltitudeBaseline()
                 RoadSnapWorker.runNow(context)
@@ -598,7 +638,7 @@ private fun ActionRow(title: String, subtitle: String, onClick: () -> Unit, colo
     Column(
         Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(onClick = tapped(onClick = onClick))
             .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         Text(title, style = MaterialTheme.typography.bodyLarge, color = color)
@@ -654,7 +694,7 @@ private fun CustomInterval(intervalSec: Int, onChange: (Int) -> Unit) {
             IntervalUnit.entries.forEach { u ->
                 FilterChip(
                     selected = u == unit,
-                    onClick = { unitIndex = u.ordinal },
+                    onClick = tapped(Haptic.SELECT) { unitIndex = u.ordinal },
                     label = { Text(u.label) },
                 )
             }
@@ -667,7 +707,7 @@ private fun CustomInterval(intervalSec: Int, onChange: (Int) -> Unit) {
             color = if (text.isNotEmpty() && !valid) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        TextButton(enabled = valid, onClick = {
+        TextButton(enabled = valid, onClick = tapped {
             onChange(seconds!!.toInt())
             text = ""
         }) { Text("Set") }
@@ -677,20 +717,19 @@ private fun CustomInterval(intervalSec: Int, onChange: (Int) -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun <T> SegmentedChoice(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        options.forEachIndexed { i, (value, label) ->
-            SegmentedButton(
-                selected = value == selected,
-                onClick = { onSelect(value) },
-                shape = SegmentedButtonDefaults.itemShape(index = i, count = options.size),
-            ) { Text(label, maxLines = 1) }
-        }
-    }
+    // Material 3 expressive's connected button group (it buzzes by itself).
+    ConnectedButtonGroup(
+        labels = options.map { it.second },
+        selected = options.indexOfFirst { it.first == selected },
+        onSelect = { onSelect(options[it].first) },
+        modifier = Modifier.fillMaxWidth(),
+        showCheck = options.size <= 3,
+    )
 }
 
 @Composable
-private fun SettingRow(title: String, subtitle: String, action: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun SettingRow(title: String, subtitle: String, modifier: Modifier = Modifier, action: @Composable () -> Unit) {
+    Row(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

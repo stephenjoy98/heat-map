@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -213,7 +214,7 @@ private fun PermissionRow(title: String, subtitle: String, allowed: Boolean?, on
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(enabled = allowed != null, onClick = onClick)
+            .clickable(enabled = allowed != null, onClick = tapped(onClick = onClick))
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

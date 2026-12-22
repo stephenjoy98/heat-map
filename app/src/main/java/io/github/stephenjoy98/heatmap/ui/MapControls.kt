@@ -1,9 +1,11 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.theme.effectsSpring
+import io.github.stephenjoy98.common.theme.fastSpatialSpring
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.alpha
 import io.github.stephenjoy98.heatmap.data.Prefs
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -84,7 +86,7 @@ fun MapControls(camera: MapCamera, modifier: Modifier = Modifier, onLayers: (() 
 @Composable
 fun LayersButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Tip("Map type and 3D buildings", modifier) {
-        Surface(onClick = onClick, shape = CircleShape, color = controlColor(), shadowElevation = 3.dp, modifier = Modifier.size(48.dp)) {
+        Surface(onClick = tapped(onClick = onClick), shape = CircleShape, color = controlColor(), shadowElevation = 3.dp, modifier = Modifier.size(48.dp)) {
             Box(contentAlignment = Alignment.Center) { Icon(LayersIcon, contentDescription = "Map layers") }
         }
     }
@@ -128,7 +130,7 @@ fun CompassButton(
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape)
-                .combinedClickable(onClick = onTap, onLongClick = if (canOrbit && !orbiting) onOrbit else null)
+                .combinedClickable(onClick = tapped(onClick = onTap), onLongClick = (if (canOrbit && !orbiting) onOrbit else null)?.let { tapped(Haptic.LONG_PRESS, it) })
                 .semantics { contentDescription = "Compass: $action" + if (canOrbit && !orbiting) "; long-press to circle your location" else "" },
         ) {
             CompassNeedle(bearing = camera.bearing, modifier = Modifier.size(48.dp))
@@ -149,9 +151,10 @@ fun Speedometer(speedMs: Float?, modifier: Modifier = Modifier) {
     val value = perHour?.roundToInt() ?: 0
     val moving = value >= 1
     val unit = if (Units.imperial) "mph" else "km/h"
-    val size by animateDpAsState(if (moving) 48.dp else 10.dp, tween(250), label = "speedometer")
-    val textAlpha by animateFloatAsState(if (moving) 1f else 0f, tween(if (moving) 250 else 120), label = "speed text")
-    val color by animateColorAsState(if (moving) controlColor() else MaterialTheme.colorScheme.onSurfaceVariant, tween(250), label = "speed colour")
+    // M3 expressive: the dial pops open on the fast spatial spring; text and colour fade on the effects spring.
+    val size by animateDpAsState(if (moving) 48.dp else 10.dp, fastSpatialSpring(), label = "speedometer")
+    val textAlpha by animateFloatAsState(if (moving) 1f else 0f, effectsSpring(), label = "speed text")
+    val color by animateColorAsState(if (moving) controlColor() else MaterialTheme.colorScheme.onSurfaceVariant, effectsSpring(), label = "speed colour")
     Tip(if (moving) "Your speed, from GPS" else "Your speed shows here once you're moving", modifier) {
         Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
             Surface(
@@ -181,7 +184,7 @@ fun Altimeter(meters: Double?, modifier: Modifier = Modifier, onClick: () -> Uni
     val value = meters?.let { Units.lengthValue(it).toString() } ?: "–"
     Tip("Your height above sea level, from GPS; tap to check it", modifier) {
         Surface(
-            onClick = onClick,
+            onClick = tapped(onClick = onClick),
             shape = CircleShape,
             color = controlColor(),
             shadowElevation = 3.dp,
@@ -207,13 +210,13 @@ fun ZoomButtons(camera: MapCamera, modifier: Modifier = Modifier) {
     Surface(shape = RoundedCornerShape(24.dp), color = controlColor(), shadowElevation = 3.dp, modifier = modifier) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Tip("Zoom in") {
-                IconButton(onClick = { camera.zoomIn() }, modifier = Modifier.size(48.dp)) {
+                IconButton(onClick = tapped { camera.zoomIn() }, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Rounded.Add, contentDescription = "Zoom in")
                 }
             }
             HorizontalDivider(Modifier.width(28.dp), color = MaterialTheme.colorScheme.outlineVariant)
             Tip("Zoom out") {
-                IconButton(onClick = { camera.zoomOut() }, modifier = Modifier.size(48.dp).semantics { contentDescription = "Zoom out" }) {
+                IconButton(onClick = tapped { camera.zoomOut() }, modifier = Modifier.size(48.dp).semantics { contentDescription = "Zoom out" }) {
                     // A plain minus sign; the core icon set has no "remove" glyph.
                     Text("−", fontSize = 26.sp, color = MaterialTheme.colorScheme.onSurface)
                 }

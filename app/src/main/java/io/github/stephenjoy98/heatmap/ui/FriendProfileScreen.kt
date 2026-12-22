@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import io.github.stephenjoy98.heatmap.data.Prefs
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
@@ -142,7 +143,7 @@ fun FriendProfileScreen(friend: Friend, onBack: () -> Unit, onCompare: () -> Uni
                     )
                 }
 
-                Button(onClick = onCompare, modifier = Modifier.fillMaxWidth()) { Text("Compare with you") }
+                Button(onClick = tapped(onClick = onCompare), modifier = Modifier.fillMaxWidth()) { Text("Compare with you") }
 
                 if (friend.kmByMode.isNotEmpty()) {
                     ElevatedCard(Modifier.fillMaxWidth()) {

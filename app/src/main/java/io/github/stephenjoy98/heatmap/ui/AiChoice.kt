@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -116,15 +117,15 @@ fun AiEngineChooser(selected: AiEngine?, onSelect: (AiEngine) -> Unit, modifier:
                 selected = selected == info.engine,
                 enabled = enabled,
                 availability = availability,
-                onClick = { onSelect(info.engine) },
+                onClick = tapped { onSelect(info.engine) },
             ) {
                 if (info.engine == AiEngine.ON_DEVICE && nano == OnDeviceAi.Status.DOWNLOADABLE) {
                     Spacer(Modifier.height(8.dp))
-                    OutlinedButton(onClick = {
+                    OutlinedButton(onClick = tapped {
                         scope.launch {
                             runCatching {
                                 OnDeviceAi.download().collect { downloadText = it }
-                            }.onFailure { downloadText = "Download failed: ${it.message}" }
+                            }.onFailure { Haptics.play(Haptic.REJECT); downloadText = "Download failed: ${it.message}" }
                             statusTick++
                         }
                     }) { Text("Download Gemini Nano") }
@@ -155,7 +156,7 @@ private fun EngineCard(
         color = MaterialTheme.colorScheme.surface,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, onClick = tapped(onClick = onClick))
             .animateContentSize(),
     ) {
         Column(Modifier.padding(14.dp)) {
@@ -171,7 +172,7 @@ private fun EngineCard(
             }
             Spacer(Modifier.height(6.dp))
             Text(info.summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
-            TextButton(onClick = { expanded = !expanded }, modifier = Modifier.padding(top = 2.dp)) {
+            TextButton(onClick = tapped { expanded = !expanded }, modifier = Modifier.padding(top = 2.dp)) {
                 Text(if (expanded) "Less" else "More details")
             }
             if (expanded) {
@@ -214,12 +215,12 @@ fun AiChoiceDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            TextButton(onClick = tapped {
                 Prefs.setAiEngine(choice)
                 Prefs.setCloudModel(modelText)
                 onDismiss()
             }) { Text("Save") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = tapped(onClick = onDismiss)) { Text("Cancel") } },
     )
 }

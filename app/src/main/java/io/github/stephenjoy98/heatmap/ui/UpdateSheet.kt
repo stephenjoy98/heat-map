@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
@@ -154,11 +155,11 @@ fun UpdateSheet(onHome: Boolean) {
         }
         Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = close) { Text(if (updating) "Hide" else "Later") }
+            TextButton(onClick = tapped(onClick = close)) { Text(if (updating) "Hide" else "Later") }
             val busy = state is Updater.State.Downloading || state is Updater.State.Installing
             if (!busy) {
                 Spacer(Modifier.width(8.dp))
-                Button(onClick = {
+                Button(onClick = tapped {
                     updating = true
                     scope.launch {
                         val ready = state as? Updater.State.Ready

@@ -1,5 +1,10 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.changelog.WhatsNewSheet
+import io.github.stephenjoy98.heatmap.R
+import io.github.stephenjoy98.common.ui.AppDock
+import io.github.stephenjoy98.common.ui.DockTab
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -7,9 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.EaseIn
-import androidx.compose.animation.core.EaseOut
 import android.content.Intent
 import android.content.Context
 import android.app.PendingIntent
@@ -61,7 +63,7 @@ import io.github.stephenjoy98.heatmap.BuildConfig
 import io.github.stephenjoy98.heatmap.cloud.Account
 import io.github.stephenjoy98.heatmap.cloud.Friend
 import io.github.stephenjoy98.heatmap.cloud.SyncWorker
-import io.github.stephenjoy98.heatmap.data.Changelog
+import io.github.stephenjoy98.common.changelog.Changelog
 import io.github.stephenjoy98.heatmap.data.PointStore
 import io.github.stephenjoy98.heatmap.data.Prefs
 import io.github.stephenjoy98.heatmap.roads.RoadSnapWorker
@@ -95,7 +97,11 @@ class MainActivity : ComponentActivity() {
             }
             TickerTheme(dark) {
                 val onboarded by Prefs.onboarded.collectAsStateWithLifecycle()
-                if (onboarded) AppScaffold(invite, requestedTab, openFriends, requestedPage) else OnboardingScreen()
+                androidx.compose.foundation.layout.Box {
+                    if (onboarded) AppScaffold(invite, requestedTab, openFriends, requestedPage) else OnboardingScreen()
+                    // The winter theme's snow falls in front of everything (app-common; off outside December to February).
+                    io.github.stephenjoy98.common.winter.Snowfall()
+                }
             }
         }
     }
@@ -290,15 +296,12 @@ private fun AppScaffold(
     // Sheets for "What's new" and a new version slide up only on the map screen, never over another page.
     val onHome = stack.pages.isEmpty() && tab == MainActivity.TAB_MAP
     if (whatsNew.isNotEmpty() && onHome) {
-        WhatsNewDialog(
-            releases = whatsNew,
-            onDismiss = {
-                Prefs.setLastSeenVersion(BuildConfig.VERSION_NAME)
-                Attention.changelogSeen()
-                whatsNew = emptyList()
-            },
-            onFullChangelog = { stack.push(Page.CHANGELOG) },
-        )
+        // app-common's short What's new (2.77.0): each change in a few words, All the notes for the full text.
+        WhatsNewSheet(whatsNew) {
+            Prefs.setLastSeenVersion(BuildConfig.VERSION_NAME)
+            Attention.changelogSeen()
+            whatsNew = emptyList()
+        }
     }
 
     // A newer version, offered with its changelog once per app session (not on top of "What's new").
@@ -315,12 +318,12 @@ private fun AppScaffold(
                 Text(if (tracking) "Recording keeps going in the background." else "Recording is paused.")
             },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(onClick = tapped {
                     confirmExit = false
                     activity?.finish()
                 }) { Text("Exit") }
             },
-            dismissButton = { TextButton(onClick = { confirmExit = false }) { Text("Stay") } },
+            dismissButton = { TextButton(onClick = tapped { confirmExit = false }) { Text("Stay") } },
         )
     }
 
@@ -339,37 +342,38 @@ private fun AppScaffold(
                     contentWindowInsets = WindowInsets(0),
                     snackbarHost = { SwipeSnackbarHost(snackbar) },
                     bottomBar = {
-                        // Slides away while the map is full screen (easing out), and back (easing in).
+                        // Slides away while the map is full screen, and back, on the controls' spring.
                         val barShown = !(tab == MainActivity.TAB_MAP && MapChrome.fullscreen)
                         AnimatedVisibility(
                             visible = barShown,
-                            enter = slideInVertically(tween(FULLSCREEN_MS, easing = EaseIn)) { it },
-                            exit = slideOutVertically(tween(FULLSCREEN_MS, easing = EaseOut)) { it },
-                        ) { NavigationBar {
-                            NavigationBarItem(
-                                selected = tab == MainActivity.TAB_MAP,
-                                onClick = { tab = MainActivity.TAB_MAP },
-                                icon = { Icon(Icons.Rounded.Place, contentDescription = null) },
-                                label = { Text("Map") },
-                            )
-                            NavigationBarItem(
-                                selected = tab == MainActivity.TAB_TIMELINE,
-                                onClick = { tab = MainActivity.TAB_TIMELINE },
-                                icon = {
-                                    // Questions wait on the Timeline's Questions tab.
-                                    // Otherwise "New" while it has changes you haven't opened it to see.
-                                    BadgedBox(
-                                        badge = {
-                                            if (questions > 0) Badge { Text(if (questions > 99) "99+" else questions.toString()) }
-                                            else if (Attention.isNew(Attention.TIMELINE)) NewMarker()
-                                        },
-                                    ) {
-                                        Icon(Icons.Rounded.DateRange, contentDescription = null)
+                            enter = slideInVertically(FULLSCREEN_SPRING_OFFSET) { it },
+                            exit = slideOutVertically(FULLSCREEN_SPRING_OFFSET) { it },
+                        ) {
+                            // app-common's dock, the same in every app: Map on the left, Settings on the right,
+                            // Timeline between (it was a Material bottom bar until 2.77.0).
+                            AppDock(
+                                home = DockTab("Map", R.drawable.ic_place),
+                                middle = listOf(
+                                    DockTab("Timeline", R.drawable.ic_date_range) {
+                                        // Questions wait on the Timeline's Questions tab.
+                                        // Otherwise "New" while it has changes you haven't opened it to see.
+                                        if (questions > 0) Badge { Text(if (questions > 99) "99+" else questions.toString()) }
+                                        else if (Attention.isNew(Attention.TIMELINE)) NewMarker()
+                                    },
+                                ),
+                                settings = DockTab("Settings", R.drawable.ic_settings) {
+                                    if (Attention.updateWaiting()) Badge()
+                                },
+                                selected = if (tab == MainActivity.TAB_TIMELINE) 1 else 0,
+                                onSelect = { i ->
+                                    when (i) {
+                                        0 -> tab = MainActivity.TAB_MAP
+                                        1 -> tab = MainActivity.TAB_TIMELINE
+                                        else -> stack.push(Page.SETTINGS)
                                     }
                                 },
-                                label = { Text("Timeline") },
                             )
-                        } }
+                        }
                     },
                 ) { padding ->
                     // No crossfade: map views can't fade like the rest of the UI, so the tabs switch instantly.

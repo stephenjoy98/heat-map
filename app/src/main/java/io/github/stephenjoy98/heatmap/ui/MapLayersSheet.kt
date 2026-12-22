@@ -1,8 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
+import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
+import io.github.stephenjoy98.common.haptics.*
 import io.github.stephenjoy98.heatmap.data.DisplayMode
 import io.github.stephenjoy98.heatmap.map.Route3dStatus
 import io.github.stephenjoy98.heatmap.data.HeatPalette
@@ -102,7 +101,7 @@ fun MapLayersSheet(onDismiss: () -> Unit) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding().padding(bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Map type", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = "Close") }
+                IconButton(onClick = tapped(onClick = onDismiss)) { Icon(Icons.Rounded.Close, contentDescription = "Close") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 LayerTile("Default", layer == MapLayerType.DEFAULT, { Prefs.setMapLayer(MapLayerType.DEFAULT) }, preview = {
@@ -154,7 +153,7 @@ fun MapLayersSheet(onDismiss: () -> Unit) {
                 Spacer(Modifier.height(8.dp))
                 androidx.compose.material3.OutlinedButton(
                     enabled = !Route3dStatus.busy,
-                    onClick = { Route3dStatus.recalculate(io.github.stephenjoy98.heatmap.data.PointStore.get(context)) },
+                    onClick = tapped { Route3dStatus.recalculate(io.github.stephenjoy98.heatmap.data.PointStore.get(context)) },
                 ) { Text(if (Route3dStatus.busy) "Recalculating…" else "Recalculate now") }
             }
             Spacer(Modifier.height(20.dp))
@@ -180,30 +179,20 @@ fun MapLayersSheet(onDismiss: () -> Unit) {
             // Routes draws the lines you travelled; Dots draws where the recorded dots are, thicker where there are more.
             val display by Prefs.displayMode.collectAsStateWithLifecycle()
             Spacer(Modifier.height(12.dp))
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                SegmentedButton(
-                    selected = display == DisplayMode.ROUTES,
-                    onClick = { Prefs.setDisplayMode(DisplayMode.ROUTES) },
-                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 3),
-                ) { Text("Routes") }
-                SegmentedButton(
-                    selected = display == DisplayMode.POINTS,
-                    onClick = { Prefs.setDisplayMode(DisplayMode.POINTS) },
-                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 3),
-                ) { Text("Dots") }
-                // None: no routes or dots of yours at all, just the map.
-                SegmentedButton(
-                    selected = display == DisplayMode.NONE,
-                    onClick = { Prefs.setDisplayMode(DisplayMode.NONE) },
-                    shape = SegmentedButtonDefaults.itemShape(index = 2, count = 3),
-                ) { Text("None") }
-            }
+            // None: no routes or dots of yours at all, just the map.
+            val displays = listOf(DisplayMode.ROUTES to "Routes", DisplayMode.POINTS to "Dots", DisplayMode.NONE to "None")
+            ConnectedButtonGroup(
+                labels = displays.map { it.second },
+                selected = displays.indexOfFirst { it.first == display },
+                onSelect = { Prefs.setDisplayMode(displays[it].first) },
+                modifier = Modifier.fillMaxWidth(),
+            )
             Spacer(Modifier.height(20.dp))
             // Map colours, folded away until you want it: muted to vivid, and whether roads join in.
             var coloursOpen by remember { mutableStateOf(false) }
             val colour by (if (dark) Prefs.mapColourDark else Prefs.mapColourLight).collectAsStateWithLifecycle()
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { coloursOpen = !coloursOpen }.padding(vertical = 10.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = tapped { coloursOpen = !coloursOpen }).padding(vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
@@ -234,7 +223,7 @@ fun MapLayersSheet(onDismiss: () -> Unit) {
                         )
                         // Reset goes back to this map type's own starting point (a quarter vivid for the standard dark map).
                         val start = Prefs.defaultMapColour(dark)
-                        if (colour != start) TextButton(onClick = { Prefs.setMapColour(dark, start) }) { Text("Reset") }
+                        if (colour != start) TextButton(onClick = tapped { Prefs.setMapColour(dark, start) }) { Text("Reset") }
                     }
                     Slider(value = colour, onValueChange = { Prefs.setMapColour(dark, it) }, valueRange = 0f..1f)
                     Row {
@@ -243,11 +232,11 @@ fun MapLayersSheet(onDismiss: () -> Unit) {
                     }
                     val roads by Prefs.mapColourRoads.collectAsStateWithLifecycle()
                     Row(
-                        Modifier.fillMaxWidth().padding(top = 8.dp).clickable { Prefs.setMapColourRoads(!roads) },
+                        Modifier.fillMaxWidth().padding(top = 8.dp).clickable(onClick = tapped { Prefs.setMapColourRoads(!roads) }),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text("Colour roads too", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                        Switch(checked = roads, onCheckedChange = Prefs::setMapColourRoads)
+                        Switch(checked = roads, onCheckedChange = switched(Prefs::setMapColourRoads))
                     }
                 }
             }
@@ -282,7 +271,7 @@ private fun LayerTile(
         },
     ) {
         Surface(
-            onClick = onClick,
+            onClick = tapped(onClick = onClick),
             shape = RoundedCornerShape(16.dp),
             color = colors.ground,
             border = if (selected) BorderStroke(2.dp, scheme.primary) else BorderStroke(1.dp, scheme.outlineVariant),
@@ -298,7 +287,7 @@ private fun LayerTile(
             style = MaterialTheme.typography.labelMedium,
             color = if (selected) scheme.primary else scheme.onSurface,
             textAlign = TextAlign.Center,
-            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(vertical = 2.dp),
+            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = tapped(onClick = onClick)).padding(vertical = 2.dp),
         )
     }
 }
