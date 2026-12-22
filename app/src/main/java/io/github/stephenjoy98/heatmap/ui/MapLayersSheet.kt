@@ -317,11 +317,11 @@ private fun DrawScope.drawDefaultArt(c: ArtColors) {
 private fun DrawScope.drawCoastArt(dark: Boolean) {
     val w = size.width
     val h = size.height
-    val land = if (dark) Color(0xFF232951) else Color(0xFFD5DBE5)
-    val sea = if (dark) Color(0xFF171633) else Color(0xFF5BB4D0)
-    val street = if (dark) Color(0xFF7F8BA8) else Color.White
-    val pink = if (dark) Color(0xFFA9AEC6) else Color.White
-    val highway = if (dark) Color(0xFFC4C0CF) else Color(0xFFF1EAC4)
+    val land = if (dark) Color(0xFF1E223B) else Color(0xFFA0A7AF)
+    val sea = if (dark) Color(0xFF222455) else Color(0xFF4991A9)
+    val street = if (dark) Color(0xFF60677D) else Color(0xFFCFD2D6)
+    val pink = if (dark) Color(0xFF6C728A) else Color(0xFFD5D5D2)
+    val highway = if (dark) Color(0xFF878D9C) else Color(0xFFDFDAC6)
     drawRect(land, size = size)
     val coast = Path().apply {
         moveTo(w * 0.68f, 0f); lineTo(w, 0f); lineTo(w, h); lineTo(w * 0.58f, h)
@@ -331,7 +331,7 @@ private fun DrawScope.drawCoastArt(dark: Boolean) {
     for (i in 1..3) drawLine(street, Offset(w * 0.15f * i, 0f), Offset(w * 0.15f * i, h), strokeWidth = w * 0.03f)
     drawLine(street, Offset(0f, h * 0.3f), Offset(w * 0.64f, h * 0.3f), strokeWidth = w * 0.03f)
     drawLine(pink, Offset(0f, h * 0.55f), Offset(w * 0.66f, h * 0.55f), strokeWidth = w * 0.06f)
-    drawRect(if (dark) Color(0xFF3D4878) else Color(0xFF7F96C8), topLeft = Offset(w * 0.05f, h * 0.65f), size = androidx.compose.ui.geometry.Size(w * 0.18f, h * 0.2f))
+    drawRect(if (dark) Color(0xFF3C547A) else Color(0xFF677F9C), topLeft = Offset(w * 0.05f, h * 0.65f), size = androidx.compose.ui.geometry.Size(w * 0.18f, h * 0.2f))
     drawLine(highway, Offset(w * 0.3f, 0f), Offset(w * 0.4f, h), strokeWidth = w * 0.07f)
 }
 

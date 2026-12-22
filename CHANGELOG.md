@@ -12,6 +12,13 @@ The app shows the entries since your last version as "What's new" after an updat
 
 ## [Unreleased]
 
+## [2.74.1] - 2026-12-22
+
+### Changed
+- **VC🌴 has new colours** from a fresh set of references. By day: cool grey land, light grey streets with cream
+  highways, steel-teal water, sage-green parks, sand beaches and slate-blue buildings. By night: navy land, indigo
+  water, slate-blue buildings, grey-blue streets, dark teal parks and olive-brown beaches.
+
 ## [2.74.0] - 2026-12-13
 
 ### Added
