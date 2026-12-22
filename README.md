@@ -164,7 +164,7 @@ up to your Google account, and lets you compare explored areas with friends.
 - **Long-press a trip** to change how you travelled (walking, cycling, driving, car share, transit) or
   **Change times**: a start–end slider over the day's dots, like Edit dots, picks the trip's first and last
   dot. The trips or stays before and after it grow or shrink to match.
-- **Right now**: tap the recording tile on the map to say what kind of trip you're on (new dots are filed
+- **Right now**: tap the recording chip above the dock to say what kind of trip you're on (new dots are filed
   under it until you stop recording) and switch between automatic and a set interval.
 - **Sub-modes**: CarPool, RideShare › Bike and Car, PublicTransit › SkyTrain, Bus and SeaBus come
   suggested; add your own with "Part of". Train and boat modes aren't snapped to roads.

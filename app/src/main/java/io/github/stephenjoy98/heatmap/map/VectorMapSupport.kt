@@ -189,7 +189,7 @@ object VectorMaps {
         return Color.HSVToColor(hsv)
     }
 
-    // Day (2.77.2, the user's second set of reference screenshots, colours only): cool grey land, light grey streets
+    // Day (2.78.0, the user's second set of reference screenshots, colours only): cool grey land, light grey streets
     // with cream highways, steel-teal water, sage-green parks, sand beaches and slate-blue buildings.
     private val coastLight = CoastPalette(
         background = c("#A0A7AF"), landuse = c("#A6ABB0"), park = c("#719788"), beach = c("#C8C3AF"), water = c("#4991A9"),
@@ -197,7 +197,7 @@ object VectorMaps {
         casing = c("#8A98AA"), rail = c("#8A98AA"), border = c("#7E8A9A"), label = c("#2E3A4E"), waterLabel = c("#1E4E60"),
         halo = c("#D5D5D2"),
     )
-    // Night (2.77.2, same source): navy land, indigo water, slate-blue buildings, grey-blue streets, dark teal parks
+    // Night (2.78.0, same source): navy land, indigo water, slate-blue buildings, grey-blue streets, dark teal parks
     // and olive-brown beaches.
     private val coastDark = CoastPalette(
         background = c("#1E223B"), landuse = c("#202540"), park = c("#0E494B"), beach = c("#42403C"), water = c("#222455"),

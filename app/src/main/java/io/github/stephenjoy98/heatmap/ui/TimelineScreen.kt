@@ -748,7 +748,7 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
                     labels = TimelineScale.entries.map { it.label },
                     selected = TimelineScale.entries.indexOf(scale),
                     onSelect = { scale = TimelineScale.entries[it] },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 12.dp), // a gap under the tabs (2.78.0)
                     showCheck = false,
                 )
                 Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
