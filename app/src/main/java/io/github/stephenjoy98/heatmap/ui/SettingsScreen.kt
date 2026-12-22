@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.winter.Snow
 import androidx.compose.animation.core.spring
 import androidx.compose.ui.unit.IntOffset
 import io.github.stephenjoy98.common.theme.effectsSpring
@@ -435,6 +436,13 @@ fun SettingsScreen(
                         enabled = expressiveSupported,
                         onCheckedChange = switched(Prefs::setDynamicColor),
                     )
+                }
+                ItemDivider()
+                // The winter theme (app-common): on by itself from December to February.
+                val snowContext = LocalContext.current
+                Snow.init(snowContext)
+                SettingRow(title = "Winter", subtitle = "Snow falls and settles on the cards, Dec to Feb") {
+                    Switch(checked = Snow.on, onCheckedChange = switched { Snow.set(snowContext, it) })
                 }
                 ItemDivider()
                 SettingRow(title = "Material expressive", subtitle = "Rounder shapes and springier motion") {

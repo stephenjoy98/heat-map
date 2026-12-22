@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.winter.ProvideSnow
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -74,5 +75,5 @@ val expressiveSupported: Boolean get() = dynamicColorSupported
 fun TickerTheme(dark: Boolean = isDarkTheme(), content: @Composable () -> Unit) {
     val wanted by Prefs.dynamicColor.collectAsStateWithLifecycle()
     val expressive by Prefs.expressive.collectAsStateWithLifecycle()
-    AppTheme(dark = dark, dynamicColor = wanted, expressive = expressive, lightScheme = orangeLight, content = content)
+    AppTheme(dark = dark, dynamicColor = wanted, expressive = expressive, lightScheme = orangeLight) { ProvideSnow(content) }
 }
