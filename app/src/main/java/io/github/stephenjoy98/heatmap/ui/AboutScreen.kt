@@ -80,7 +80,7 @@ private val FEATURES = listOf(
     R.drawable.ic_map to "A heatmap of everywhere you've been, on OpenStreetMap, with terrain, the VC🌴 theme, 3D buildings, adjustable colours and Fire or Ice routes, or a fog of war lifted where you've been",
     R.drawable.ic_timer to "Automatic recording, from every second on the move to every minute when still",
     R.drawable.ic_home to "Saved places like home and work, where recording slows down to save battery",
-    R.drawable.ic_track_changes to "Say what trip you're on from the recording tile, or let the app work it out",
+    R.drawable.ic_track_changes to "Say what trip you're on from the recording chip, or let the app work it out",
     R.drawable.ic_directions_bike to "Travel modes and sub-modes you can add, rename, recolour and delete",
     R.drawable.ic_calendar_month to "A Timeline by day, week, month or year, with back-to-back trips grouped",
     R.drawable.ic_edit to "Edit trips: change their mode or times, select several trips and stays to join or change together, add trips, delete, restore, move or add dots, move a whole stretch at once and snap it to a road",

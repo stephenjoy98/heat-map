@@ -71,6 +71,7 @@ import io.github.stephenjoy98.heatmap.tracking.TripDetector
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import io.github.stephenjoy98.heatmap.update.UpdateWorker
 import io.github.stephenjoy98.heatmap.update.Updater
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -201,6 +202,7 @@ private fun AppScaffold(
     val context = LocalContext.current
     val store = remember { PointStore.get(context) }
     val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     var tab by rememberSaveable { mutableIntStateOf(MainActivity.TAB_MAP) }
     val stack = rememberPageStack()
     val tabState = rememberSaveableStateHolder()
@@ -371,6 +373,12 @@ private fun AppScaffold(
                                         1 -> tab = MainActivity.TAB_TIMELINE
                                         else -> stack.push(Page.SETTINGS)
                                     }
+                                },
+                                // Start and stop recording from any tab, beside the pill (2.78.0).
+                                actions = {
+                                    RecordDockButton(onDenied = {
+                                        scope.launch { snackbar.showSnackbar("Location permission is needed to record your position") }
+                                    })
                                 },
                             )
                         }

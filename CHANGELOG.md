@@ -10,6 +10,19 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.78.0] - 2026-12-22
+
+### Changed
+
+- **The record button lives in the dock** now, a round button to the right of Map · Timeline · Settings, so you can
+  start or stop recording from any tab. Red with a stop square while recording, a play arrow when paused.
+- The big recording card on the map is now a slim chip in the middle, just above the dock ("● Auto · every 20 s ·
+  Home"); tap it for the trip type and interval, as before. The map's side buttons sit lower, beside it.
+- Timeline: a little room between the Trips · Questions tabs and the Day · Week · Month · Year buttons.
+- **VC🌴 has new colours** from a fresh set of references. By day: cool grey land, light grey streets with cream
+  highways, steel-teal water, sage-green parks, sand beaches and slate-blue buildings. By night: navy land, indigo
+  water, slate-blue buildings, grey-blue streets, dark teal parks and olive-brown beaches.
+
 ## [2.77.1] - 2026-12-22
 
 ### Fixed

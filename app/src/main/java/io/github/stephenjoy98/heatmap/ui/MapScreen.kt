@@ -14,13 +14,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import android.Manifest
-import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -49,17 +43,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -108,7 +98,6 @@ import io.github.stephenjoy98.heatmap.map.HeatTiles
 import io.github.stephenjoy98.heatmap.map.FogTiles
 import io.github.stephenjoy98.heatmap.map.heatTilePx
 import io.github.stephenjoy98.heatmap.map.OwnTracks
-import io.github.stephenjoy98.heatmap.tracking.ActivityTracker
 import io.github.stephenjoy98.heatmap.tracking.LocationTickerService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -151,7 +140,6 @@ fun MapScreen(contentPadding: PaddingValues, snackbar: SnackbarHostState, resume
     // that stay don't jump; on the same spring as the navigation bar ([FULLSCREEN_SPRING]). 0 = all shown, 1 = full screen.
     val hide by animateFloatAsState(if (full) 1f else 0f, FULLSCREEN_SPRING, label = "fullscreen")
     var topRowPx by remember { mutableIntStateOf(0) }
-    var panelPx by remember { mutableIntStateOf(0) }
     // The tab bar's height, remembered while it's hidden; the map runs under it so it never changes size.
     var navPad by remember { mutableStateOf(80.dp) }
     val barPad = contentPadding.calculateBottomPadding()
@@ -275,16 +263,6 @@ fun MapScreen(contentPadding: PaddingValues, snackbar: SnackbarHostState, resume
         if (!centered && latest != null) {
             camera.moveTo(latest.lat, latest.lon, 15f)
             centered = true
-        }
-    }
-
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) {
-        if (LocationTickerService.hasLocationPermission(context)) {
-            LocationTickerService.start(context)
-        } else {
-            scope.launch { snackbar.showSnackbar("Location permission is needed to record your position") }
         }
     }
 
@@ -438,11 +416,14 @@ fun MapScreen(contentPadding: PaddingValues, snackbar: SnackbarHostState, resume
         if (layersOpen) MapLayersSheet(onDismiss = { layersOpen = false })
 
         Column(modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = navPad).padding(12.dp)) {
-            // The buttons that stay glide down into the space the recording panel and the tabs leave.
+            // The recording chip sits in the middle of the bottom row, between the accuracy and layers buttons
+            // (2.78.0), so those buttons sit right above the dock; the record button itself is in the dock.
+            Box(Modifier.fillMaxWidth()) {
+            // The buttons that stay glide down into the space the tabs leave.
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .graphicsLayer { translationY = hide * (panelPx + with(density) { navPad.toPx() }) },
+                    .graphicsLayer { translationY = hide * with(density) { navPad.toPx() } },
                 verticalAlignment = Alignment.Bottom,
             ) {
                 // Bottom left: GPS accuracy. Its card grows up out of the button and shrinks back into it.
@@ -559,25 +540,13 @@ fun MapScreen(contentPadding: PaddingValues, snackbar: SnackbarHostState, resume
                     LayersButton(onClick = tapped { layersOpen = true })
                 }
             }
-            // Down and off the bottom of the screen.
-            Column(
-                Modifier
-                    .onSizeChanged { panelPx = it.height }
-                    .graphicsLayer { translationY = hide * (size.height + with(density) { (navPad + 24.dp).toPx() }) },
-            ) {
-            Spacer(Modifier.size(8.dp))
-            ControlPanel(
-                tracking = tracking,
-                intervalSec = intervalSec,
-                onToggle = {
-                    if (tracking) {
-                        LocationTickerService.stop(context)
-                    } else {
-                        val missing = missingStartPermissions(context)
-                        if (missing.isEmpty()) LocationTickerService.start(context) else permissionLauncher.launch(missing)
-                    }
-                },
+            // Down and off the bottom of the screen with the tabs. Clear of the 48 dp side buttons.
+            RecordChip(
                 onOpen = { recordingSheet = true },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 60.dp)
+                    .graphicsLayer { translationY = hide * (size.height + with(density) { (navPad + 24.dp).toPx() }) },
             )
             }
         }
@@ -700,109 +669,6 @@ private fun StatItem(value: String, label: String) {
         Text(value, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-}
-
-@Composable
-private fun ControlPanel(
-    tracking: Boolean,
-    intervalSec: Int,
-    onToggle: () -> Unit,
-    onOpen: () -> Unit,
-) {
-    val currentId by Prefs.currentMode.collectAsStateWithLifecycle()
-    val current = currentId?.let { TravelMode.fromId(it) }
-    val atPlace by Prefs.atPlace.collectAsStateWithLifecycle()
-    // Tapping the tile (anywhere but the button) picks the kind of trip and the recording interval.
-    Surface(
-        onClick = tapped(onClick = onOpen),
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.97f),
-        tonalElevation = 3.dp,
-        shadowElevation = 4.dp,
-    ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Tip(if (tracking) "Stop recording" else "Start recording your location") {
-                FilledIconButton(
-                    onClick = tapped(onClick = onToggle),
-                    modifier = Modifier.size(60.dp),
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = if (tracking) RecordRed else MaterialTheme.colorScheme.primary,
-                    ),
-                ) {
-                    if (tracking) {
-                        // Stop symbol.
-                        Box(Modifier.size(20.dp).background(Color.White, RoundedCornerShape(3.dp)))
-                    } else {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = "Start recording", modifier = Modifier.size(34.dp), tint = Color.White)
-                    }
-                }
-            }
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (tracking) {
-                        Box(Modifier.size(8.dp).background(RecordRed, CircleShape))
-                        Spacer(Modifier.width(6.dp))
-                    }
-                    Text(
-                        if (tracking) "Recording" else "Paused",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (current != null) {
-                        Text(" · ", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        ModeDot(current, 8.dp)
-                        Spacer(Modifier.width(4.dp))
-                        Text(current.fullLabel, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                val auto by Prefs.autoInterval.collectAsStateWithLifecycle()
-                val live by Prefs.liveIntervalSec.collectAsStateWithLifecycle()
-                Text(
-                    if (auto) "Auto · ${if (tracking) "every ${formatInterval(live)}" else "adapts to you"}" else "Every ${formatInterval(if (tracking) live else intervalSec)}",
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                // At a saved place recording slows down; say why.
-                if (tracking) atPlace?.let { p ->
-                    Text(
-                        "At ${p.name} · slower while you're settled",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            Tip("Trip type and interval") {
-                Icon(
-                    Icons.Rounded.KeyboardArrowUp,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(end = 4.dp),
-                )
-            }
-        }
-    }
-}
-
-private fun missingStartPermissions(context: Context): Array<String> {
-    val needed = mutableListOf<String>()
-    if (!LocationTickerService.hasLocationPermission(context)) {
-        needed += Manifest.permission.ACCESS_FINE_LOCATION
-        needed += Manifest.permission.ACCESS_COARSE_LOCATION
-    }
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-        context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-    ) {
-        needed += Manifest.permission.POST_NOTIFICATIONS
-    }
-    // Optional but improves travel-mode detection a lot.
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !ActivityTracker.hasPermission(context)) {
-        needed += Manifest.permission.ACTIVITY_RECOGNITION
-    }
-    return needed.toTypedArray()
 }
 
 /** The orbit around your location (long-press the compass in 3D): one full turn takes this long. */

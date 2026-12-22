@@ -43,7 +43,7 @@ up to your Google account, and lets you compare explored areas with friends.
 - **Check your height**: tap the altimeter to compare GPS with the ground height and the barometer.
 - **Time at your places** on the Profile, and an icon of your choice for each saved place.
 - **Idle** travel mode for time spent sitting somewhere: never matched to roads, no CO₂.
-- **Map layers** (layers button on the right, like Google Maps): **Default**, **Terrain** or **VC🌴** map type (VC🌴: an original beach-city colour theme, pale grey-blue with white streets, cream highways, sea-blue water and periwinkle buildings by day, navy and indigo with periwinkle buildings and lavender-grey roads by night)
+- **Map layers** (layers button on the right, like Google Maps): **Default**, **Terrain** or **VC🌴** map type (VC🌴: an original beach-city colour theme, cool grey land with light streets, cream highways, steel-teal water, sage parks and slate-blue buildings by day, navy and indigo with slate-blue buildings and grey-blue roads by night)
   (hill shading from the keyless [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)), and **3D buildings** under Map details, shown on
   the flat map and when tilted. Tilting the map (compass or two fingers) shows your routes in **3D**: every dot records its elevation, and
   routes are drawn as an orange ribbon at their recorded height (above a fixed low point of everything
@@ -164,7 +164,7 @@ up to your Google account, and lets you compare explored areas with friends.
 - **Long-press a trip** to change how you travelled (walking, cycling, driving, car share, transit) or
   **Change times**: a start–end slider over the day's dots, like Edit dots, picks the trip's first and last
   dot. The trips or stays before and after it grow or shrink to match.
-- **Right now**: tap the recording tile on the map to say what kind of trip you're on (new dots are filed
+- **Right now**: tap the recording chip above the dock to say what kind of trip you're on (new dots are filed
   under it until you stop recording) and switch between automatic and a set interval.
 - **Sub-modes**: CarPool, RideShare › Bike and Car, PublicTransit › SkyTrain, Bus and SeaBus come
   suggested; add your own with "Part of". Train and boat modes aren't snapped to roads.

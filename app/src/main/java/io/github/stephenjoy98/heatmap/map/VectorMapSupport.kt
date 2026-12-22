@@ -189,21 +189,21 @@ object VectorMaps {
         return Color.HSVToColor(hsv)
     }
 
-    // Day: the colour palette the user picked from reference screenshots (colours only): pale grey-blue land, white
-    // streets with cream-yellow highways, sea-blue water, mint parks and buildings in the darker "enterable" blue.
+    // Day (2.78.0, the user's second set of reference screenshots, colours only): cool grey land, light grey streets
+    // with cream highways, steel-teal water, sage-green parks, sand beaches and slate-blue buildings.
     private val coastLight = CoastPalette(
-        background = c("#D5DBE5"), landuse = c("#DCE1EB"), park = c("#9FD9BB"), beach = c("#EEDDA8"), water = c("#5BB4D0"),
-        building = c("#7F96C8"), minorRoad = c("#FEFEFB"), majorRoad = c("#FEFEFB"), highway = c("#F1EAC4"),
-        casing = c("#C3C9D6"), rail = c("#9AA3B8"), border = c("#B0B8C8"), label = c("#3B4558"), waterLabel = c("#1E5C74"),
-        halo = c("#FFFFFF"),
+        background = c("#A0A7AF"), landuse = c("#A6ABB0"), park = c("#719788"), beach = c("#C8C3AF"), water = c("#4991A9"),
+        building = c("#677F9C"), minorRoad = c("#CFD2D6"), majorRoad = c("#D5D5D2"), highway = c("#DFDAC6"),
+        casing = c("#8A98AA"), rail = c("#8A98AA"), border = c("#7E8A9A"), label = c("#2E3A4E"), waterLabel = c("#1E4E60"),
+        halo = c("#D5D5D2"),
     )
-    // Night: the colour palette the user picked from reference screenshots (colours only): deep indigo water with
-    // violet shallows, navy land, buildings in the darker "enterable" blue, pale lavender-grey streets and teal-green parks.
+    // Night (2.78.0, same source): navy land, indigo water, slate-blue buildings, grey-blue streets, dark teal parks
+    // and olive-brown beaches.
     private val coastDark = CoastPalette(
-        background = c("#232951"), landuse = c("#1F2549"), park = c("#1E7F68"), beach = c("#4F3E6D"), water = c("#171633"),
-        building = c("#3D4878"), minorRoad = c("#7F8BA8"), majorRoad = c("#A9AEC6"), highway = c("#C4C0CF"),
-        casing = c("#2D335A"), rail = c("#6B7D9E"), border = c("#7B5F88"), label = c("#E6E4EE"), waterLabel = c("#B9B6D6"),
-        halo = c("#171633"),
+        background = c("#1E223B"), landuse = c("#202540"), park = c("#0E494B"), beach = c("#42403C"), water = c("#222455"),
+        building = c("#3C547A"), minorRoad = c("#60677D"), majorRoad = c("#6C728A"), highway = c("#878D9C"),
+        casing = c("#39435E"), rail = c("#7F8595"), border = c("#7B5F88"), label = c("#E6E4EE"), waterLabel = c("#B9B6D6"),
+        halo = c("#1E223B"),
     )
 
     private const val COAST_GLOW = "coast-glow-"
