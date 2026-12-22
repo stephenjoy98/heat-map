@@ -10,6 +10,12 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.77.1] - 2026-12-22
+
+### Fixed
+
+- Settings → Appearance → Winter: tapping anywhere on the row now turns the snow on or off, not just the switch.
+
 ## [2.77.0] - 2026-12-22
 
 ### Added
