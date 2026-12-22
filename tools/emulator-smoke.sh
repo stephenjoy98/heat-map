@@ -483,8 +483,19 @@ sleep 3
 shot 90-home-dock 2
 tap desc "Settings"
 tap_scrolling text "Appearance"
+winter_state() {
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep 'text="Winter' -B6 | grep 'checkable="true"' | grep -o ' checked="[a-z]*"' | tail -n1
+}
+WINTER_BEFORE=$(winter_state)
 tap_scrolling text "Winter"
 shot 91-winter-switched 2
+WINTER_AFTER=$(winter_state)
+if [ -n "$WINTER_BEFORE" ] && [ "$WINTER_BEFORE" != "$WINTER_AFTER" ]; then
+    note "Winter row tap flipped the switch ($WINTER_BEFORE -> $WINTER_AFTER)"
+else
+    note "MISSING Winter switch flip on row tap ($WINTER_BEFORE -> $WINTER_AFTER)"
+fi
 tap_scrolling text "Winter"
 shot 92-winter-back 2
 adb shell am force-stop "$PKG"; sleep 1

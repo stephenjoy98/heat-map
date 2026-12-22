@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import io.github.stephenjoy98.common.winter.Snow
 import androidx.compose.animation.core.spring
 import androidx.compose.ui.unit.IntOffset
@@ -441,8 +443,17 @@ fun SettingsScreen(
                 // The winter theme (app-common): on by itself from December to February.
                 val snowContext = LocalContext.current
                 Snow.init(snowContext)
-                SettingRow(title = "Winter", subtitle = "Snow falls and settles on the cards, Dec to Feb") {
-                    Switch(checked = Snow.on, onCheckedChange = switched { Snow.set(snowContext, it) })
+                // The whole row flips the switch, not just the switch itself.
+                SettingRow(
+                    title = "Winter",
+                    subtitle = "Snow falls and settles on the cards, Dec to Feb",
+                    modifier = Modifier.toggleable(
+                        value = Snow.on,
+                        role = Role.Switch,
+                        onValueChange = switched { Snow.set(snowContext, it) },
+                    ),
+                ) {
+                    Switch(checked = Snow.on, onCheckedChange = null)
                 }
                 ItemDivider()
                 SettingRow(title = "Material expressive", subtitle = "Rounder shapes and springier motion") {
@@ -717,8 +728,8 @@ internal fun <T> SegmentedChoice(options: List<Pair<T, String>>, selected: T, on
 }
 
 @Composable
-private fun SettingRow(title: String, subtitle: String, action: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun SettingRow(title: String, subtitle: String, modifier: Modifier = Modifier, action: @Composable () -> Unit) {
+    Row(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
