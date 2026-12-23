@@ -46,6 +46,7 @@ object Attention {
         TIMELINE to "2.78.0",
         INSIGHTS to "2.54.0",
         PROFILE to "2.62.0",
+        BACKUP to "2.81.0",
     )
 
     // Goes up when something is marked seen, so markers drawn from it update.

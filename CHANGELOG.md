@@ -10,6 +10,21 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.81.0] - 2026-12-23
+
+### Changed
+
+- **The account page is the same in all my apps**: your picture, name and email at the top, then Profile, Friends and
+  Insights, Backup, and Sign out on its own. Signed out, it has Sign in with Google at the bottom.
+- **So is the Backup page**: one card for backing up and one for storage, with your account in a line above them.
+- The last backup says when in the same way everywhere: the time today, the day this week, the date before that.
+- Your ID is no longer on the account page. It's in Friends, where you need it.
+
+### Removed
+
+- The Vibration switch in Look and feel. Buttons and switches always give their buzz now, unless touch feedback is off in your
+  phone's own settings.
+
 ## [2.80.0] - 2026-12-23
 
 ### Changed

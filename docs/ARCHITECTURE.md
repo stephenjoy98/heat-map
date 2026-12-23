@@ -56,8 +56,7 @@ Haptics come from app-common's `haptics` package: buttons use `onClick = tapped 
 for chips, segmented buttons and radio rows, `tapped(Haptic.WARNING)` for what opens a destructive question,
 `tapped(Haptic.REJECT)` for its Delete), long-presses `tapped(Haptic.LONG_PRESS)`, switches `switched { … }`, and
 outcomes call `Haptics.play(Haptic.CONFIRM | REJECT | ON | OFF | DONE)` (backup, restore, export, friend added,
-follow me on/off, Recalculate everything done). Settings › Look and feel has the Vibration switch (app-common's
-`Haptics.enabled`).
+follow me on/off, Recalculate everything done). There's no switch: it follows the phone's touch feedback setting.
 
 ## Recording a dot
 

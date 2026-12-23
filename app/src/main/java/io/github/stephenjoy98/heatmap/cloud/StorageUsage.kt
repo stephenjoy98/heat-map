@@ -1,11 +1,11 @@
 package io.github.stephenjoy98.heatmap.cloud
 
 import android.content.Context
-import android.os.StatFs
 import com.google.firebase.auth.FirebaseAuth
+import io.github.stephenjoy98.common.settings.PhoneStorage
+import io.github.stephenjoy98.common.settings.StoragePart
 import io.github.stephenjoy98.heatmap.data.PointStore
 import io.github.stephenjoy98.heatmap.data.Prefs
-import java.io.File
 import kotlin.math.ceil
 
 /**
@@ -17,16 +17,7 @@ import kotlin.math.ceil
  * and a little overhead. The free Spark plan includes 1 GiB of Firestore storage for the whole Firebase project.
  */
 object StorageUsage {
-    const val FREE_CLOUD_BYTES = 1L shl 30
-
-    class Phone(val databaseBytes: Long, val cacheBytes: Long, val otherBytes: Long, val freeBytes: Long, val totalBytes: Long) {
-        val appBytes: Long get() = databaseBytes + cacheBytes + otherBytes
-    }
-
-    class Cloud(val backupBytes: Long, val routeBytes: Long) {
-        val totalBytes: Long get() = backupBytes + routeBytes
-        val leftBytes: Long get() = (FREE_CLOUD_BYTES - totalBytes).coerceAtLeast(0)
-    }
+    class Cloud(val backupBytes: Long, val routeBytes: Long)
 
     // Must match Backup: dots per backup document, and the arrays each document holds per dot.
     private const val POINTS_PER_DOC = 4_000 // Same as Backup.
@@ -36,20 +27,10 @@ object StorageUsage {
     // An encoded polyline takes about 6 characters per point.
     private const val POLYLINE_CHARS_PER_POINT = 6
 
-    /** Call off the main thread. */
-    fun phone(context: Context): Phone {
-        val dbFiles = listOf("points.db", "points.db-wal", "points.db-shm", "points.db-journal").map { context.getDatabasePath(it) }
-        val database = dbFiles.sumOf { if (it.exists()) it.length() else 0L }
-        val cache = sizeOf(context.cacheDir) + (context.externalCacheDir?.let(::sizeOf) ?: 0L)
-        val all = sizeOf(File(context.applicationInfo.dataDir))
-        val stat = StatFs(context.filesDir.absolutePath)
-        return Phone(
-            databaseBytes = database,
-            cacheBytes = cache,
-            otherBytes = (all - database - sizeOf(context.cacheDir)).coerceAtLeast(0),
-            freeBytes = stat.availableBytes,
-            totalBytes = stat.totalBytes,
-        )
+    /** The history and the caches are named; app-common measures the rest. Call off the main thread. */
+    fun phone(context: Context): PhoneStorage {
+        val database = listOf("points.db", "points.db-wal", "points.db-shm", "points.db-journal").sumOf { context.getDatabasePath(it).length() }
+        return PhoneStorage.measure(context, listOf(StoragePart("Your history", database)), cache = "Map and picture cache")
     }
 
     /** An estimate of what the backup and shared routes take in Firestore. Call off the main thread. */
@@ -78,23 +59,5 @@ object StorageUsage {
             0L
         }
         return Cloud(backup, routes)
-    }
-
-    private fun sizeOf(f: File): Long = when {
-        !f.exists() -> 0L
-        f.isFile -> f.length()
-        else -> f.listFiles()?.sumOf(::sizeOf) ?: 0L
-    }
-
-    /** "12.4 MB", "980 KB", "41.2 GB". */
-    fun format(bytes: Long): String {
-        val units = listOf("B", "KB", "MB", "GB", "TB")
-        var v = bytes.toDouble()
-        var u = 0
-        while (v >= 1000 && u < units.lastIndex) {
-            v /= 1024
-            u++
-        }
-        return if (u == 0 || v >= 100) "${v.toInt()} ${units[u]}" else String.format(java.util.Locale.US, "%.1f %s", v, units[u])
     }
 }

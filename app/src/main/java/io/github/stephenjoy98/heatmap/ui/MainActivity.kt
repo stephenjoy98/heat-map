@@ -434,9 +434,7 @@ private fun AppScaffold(
                             onBack = back,
                         )
                     }
-                    Page.BACKUP -> Scaffold(snackbarHost = { SwipeSnackbarHost(snackbar) }, contentWindowInsets = WindowInsets(0)) { padding ->
-                        BackupScreen(contentPadding = padding, snackbar = snackbar, onBack = back)
-                    }
+                    Page.BACKUP -> BackupScreen(back)
                     Page.LOOK -> LookScreen(back)
                     Page.RECORDING -> RecordingScreen(stack::push, back)
                     Page.PLACES -> PlacesScreen(back)
