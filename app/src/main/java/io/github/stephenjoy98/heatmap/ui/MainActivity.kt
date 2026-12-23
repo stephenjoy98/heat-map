@@ -186,6 +186,7 @@ class MainActivity : ComponentActivity() {
         const val TAB_MAP = 0
         const val TAB_TIMELINE = 1
         const val TAB_REVIEW = 2
+        const val TAB_SETTINGS = 3
     }
 }
 
@@ -241,8 +242,10 @@ private fun AppScaffold(
     LaunchedEffect(wantedPage) {
         when (wantedPage) {
             MainActivity.PAGE_UPDATES -> {
-                SettingsNav.openUpdates = true
-                stack.push(Page.SETTINGS)
+                // Back from it goes to Settings, where it lives.
+                tab = MainActivity.TAB_SETTINGS
+                stack.clear()
+                stack.push(Page.UPDATES)
             }
             MainActivity.PAGE_QUESTIONS -> {
                 TimelineTabs.questions = true
@@ -364,14 +367,15 @@ private fun AppScaffold(
                                     },
                                 ),
                                 settings = DockTab("Settings", R.drawable.ic_settings) {
-                                    if (Attention.updateWaiting()) Badge()
+                                    if (Attention.updateWaiting() || Attention.changelogUnread()) Badge()
+                                    else if (Attention.anyNew(Attention.SETTINGS)) NewMarker()
                                 },
-                                selected = if (tab == MainActivity.TAB_TIMELINE) 1 else 0,
+                                selected = when (tab) { MainActivity.TAB_TIMELINE -> 1; MainActivity.TAB_SETTINGS -> 2; else -> 0 },
                                 onSelect = { i ->
                                     when (i) {
                                         0 -> tab = MainActivity.TAB_MAP
                                         1 -> tab = MainActivity.TAB_TIMELINE
-                                        else -> stack.push(Page.SETTINGS)
+                                        else -> tab = MainActivity.TAB_SETTINGS
                                     }
                                 },
                                 // Start and stop recording from any tab, beside the pill (2.78.0).
@@ -390,6 +394,7 @@ private fun AppScaffold(
                     tabState.SaveableStateProvider(tab) {
                         when (tab) {
                             MainActivity.TAB_TIMELINE -> TimelineScreen(padding, resumeTick, onProfile = openMenu)
+                            MainActivity.TAB_SETTINGS -> SettingsScreen(padding, snackbar, stack::push)
                             else -> MapScreen(padding, snackbar, resumeTick, onOpenProfile = openMenu)
                         }
                     }
@@ -405,8 +410,6 @@ private fun AppScaffold(
                         onFriends = { stack.push(Page.FRIENDS) },
                         onBackup = { stack.push(Page.BACKUP) },
                         onReview = { stack.push(Page.REVIEW) },
-                        onSettings = { stack.push(Page.SETTINGS) },
-                        onAbout = { stack.push(Page.ABOUT) },
                         onQuestions = {
                             TimelineTabs.questions = true
                             tab = MainActivity.TAB_TIMELINE
@@ -434,7 +437,15 @@ private fun AppScaffold(
                     Page.BACKUP -> Scaffold(snackbarHost = { SwipeSnackbarHost(snackbar) }, contentWindowInsets = WindowInsets(0)) { padding ->
                         BackupScreen(contentPadding = padding, snackbar = snackbar, onBack = back)
                     }
-                    Page.SETTINGS -> SettingsScreen(store = store, resumeTick = resumeTick, onBack = back, onChangelog = { stack.push(Page.CHANGELOG) })
+                    Page.LOOK -> LookScreen(back)
+                    Page.RECORDING -> RecordingScreen(stack::push, back)
+                    Page.PLACES -> PlacesScreen(back)
+                    Page.BATTERY -> BatteryScreen(back)
+                    Page.MAP_SETTINGS -> MapSettingsScreen(store, stack::push, back)
+                    Page.MODES -> ModesScreen(back)
+                    Page.INSIGHT_SETTINGS -> InsightSettingsScreen(back)
+                    Page.PERMISSIONS -> PermissionsScreen(store, resumeTick, back)
+                    Page.UPDATES -> UpdatesScreen(resumeTick, onChangelog = { stack.push(Page.CHANGELOG) }, onBack = back)
                     Page.ABOUT -> AboutScreen(onBack = back, onChangelog = { stack.push(Page.CHANGELOG) }, onFeatures = { stack.push(Page.FEATURES) })
                     Page.FEATURES -> FeaturesScreen(onBack = back)
                     Page.CHANGELOG -> ChangelogScreen(onBack = back)

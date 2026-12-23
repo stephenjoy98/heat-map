@@ -102,7 +102,7 @@ fun PlacesSection() {
         if (Prefs.tracking.value) LocationTickerService.start(context)
     }
 
-    Section("Places") {
+    Section(null) {
         Text(
             "At home, work or another place you spend time, recording slows down while you're settled there " +
                 "and speeds back up when you start moving and leave.",

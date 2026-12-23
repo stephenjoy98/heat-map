@@ -122,14 +122,14 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   type of actions must have different haptic feel to it."): app-common's `haptics` engine. Every new control gets
   `tapped { }` / `tapped(Haptic.X) { }` / `switched { }`, outcomes `Haptics.play(Haptic.X)`; never wrap app-common's
   `SettingRow`/About parts (they buzz already); no `LocalHapticFeedback` (it ignores the app's Vibration setting).
-  The Vibration switch is in Settings › Appearance (since 2.75.0).
+  The Vibration switch is in Settings › Look and feel.
 
 ## Same theme in every app (user's rule, 2026-12-09)
 
 - app-common's `AppTheme`: the dark and light colour schemes are identical across apps (heat-map alone passes its own
   orange `lightScheme`, as it had before) (neutral near-black, near-white accent; light =
   white cards on grey), with `baseTypography` (a size up, no letter spacing), expressive shapes/type/springs.
-- Settings › Appearance has the same three controls everywhere: Theme (Light/Dark/System), **Colours from
+- Settings › Look and feel has the same three controls everywhere: Theme (Light/Dark/System), **Colours from
   wallpaper** (Monet, Android 12+, on by default) and **Material expressive** (shapes, type, motion; on by default).
   Heat-map split its single switch into these two in 2.72.0 (`Prefs.expressive`, seeded from dynamic_color).
 
@@ -168,7 +168,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning and releases (SemVer)
 
-- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.79.0**).
+- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.80.0**).
   versionCode = MAJOR*10000 + MINOR*100 + PATCH (minor/patch < 100). Build fails if CHANGELOG.md has no
   `## [x.y.z]` entry for it.
 - Rules agreed with the user: MAJOR = breaks existing data/backups/sharing; MINOR = new features (also
@@ -307,9 +307,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 - Profile (2.53.0): `data/Carbon` (kg CO₂/km by mode kind + name words: car 0.17, pool /2, taxi/ride 0.15, bus 0.10, rail 0.035, sky/metro/light 0.03, ferry 0.02; DESNZ 2024) used by `ProfileStats.co2Kg/savedKg`; carbon card tap → breakdown `ListDialog`. Areas tap → `AreasMapDialog` (ui/AreasMap.kt: full-screen Dialog, map 75% height, `PointStore.cellKeys` squares filled red #E53935 at 55%, city list below).
 - `ui/Breakdowns.kt` (2.54.0): `BreakdownHeader` (title + bars/pie toggle, Prefs `breakdown_pie`, shared and backed up), `BarsOrPie(slices) { bars }`, `PieChart` (ring of `ChartSlice`s + legend with %), `modeSlices`/`ModeBreakdown`; used by Profile and Insights mode cards, friend's mode card, Satellites. `ModeBreakdownRows` (top-level modes with children summed, tap to expand; used on Insights
   and Profile), `ListDialog`, `AREA_EXPLANATION`. `PointStore.kmByArea` / `cellsByArea` + `ReviewRepository.byCity`
-  give km and areas per city. Settings: `SettingsPage` enum with a `group` (Recording / Map and trips / App /
-  System), page-per-section by default (Prefs "settings_pages"), the "One list" choice and Units live on the
-  General page; sections switch with an AnimatedContent shared-axis slide. `PageHost` keeps the page under the top one
+  give km and areas per city. Settings: see 2.80.0 below. `PageHost` keeps the page under the top one
   composed so popping never flashes the tabs.
 - Follow me (2.58.0): app-wide `tracking/FollowMode` (`on` = runtime `Prefs.followBoost`; `set(context, on, startRecording)` restarts the service and redraws the widget). On = service records every `FOLLOW_SEC` 1 s with GPS, app open or not, until turned off; off → `FollowMode.autoRecording()` (Prefs.setAutoInterval(true) if not auto; user's request 2.58.1); arriving at a saved place from outside (`fixOutsidePlaces`, so not the first fix after starting there) also ends follow me and switches to auto; stopping recording ends it; MapScreen's `following` mirrors it both ways. Widget (2.58.0; 2.55.0's mini heatmap and 2.56.0's trip distance dropped at the user's request, design picked from mockups): `widget/FollowWidget` (classic AppWidgetProvider + RemoteViews, no Glance; `widget_follow.xml`, `xml/widget_follow_info.xml`, 2×1, min 110×40 dp). Left (11/17 sp): `status()` ("Following you" / "Recording · Auto" / "Recording at <place>" / "Recording" over "every <liveIntervalSec>", or "Paused"), tap → `openIntent(PAGE_MAP)`. `watchStatus` (TickerApp) combines the prefs and forces a redraw when the text changes. Right: 68 dp toggle bitmap (glow in palette colour when on) → broadcast `TOGGLE_FOLLOW` to `onReceive` → `FollowMode.set(!on, startRecording = true)` + Toast (widget taps may start a foreground service from the background). Smoke test toggles it with `adb root` + am broadcast.
 - `update/` (2.30.0): `Updater` (GitHub releases/latest → `Release`; newer = higher SemVer, or same version with a
@@ -386,4 +384,9 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   `AppDock` (Map · Timeline · Settings; home always left, Settings always right, the rest is this app's), in MainActivity's bottomBar in
   place of the Material NavigationBar (Settings pushes Page.SETTINGS; the profile menu keeps its Settings row). What's new is app-common's short `WhatsNewSheet` (`changelog/`, this app's
   own `data/Changelog.kt` removed). Winter theme: `ProvideSnow` in the theme, `Snowfall()` over the app,
-  a Winter row in Settings → Appearance (this app's own SettingRow + `Snow`).
+  `winterTile()` in Settings → Look and feel (app-common's `lookTiles`).
+- **2.80.0, the settings tree (user, 2026-12-23: "Build the settings tree as you suggested, have the same sequence, settings
+  names and icons")**: app-common's `SettingsTree`, mockups there in `docs/design/settings-tree-1.png` and `-2.png`. The
+  "One list" choice, `SettingsPage`, `SettingsNav` and `Page.SETTINGS` are gone; Settings is a dock tab
+  (`TAB_SETTINGS`), its sections are `Page`s, and the Account page lost its Settings and About rows. New settings go
+  inside a section's page, never on the first one. NEW_IN keys follow the tree ("settings/recording/places").

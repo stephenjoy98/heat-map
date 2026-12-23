@@ -173,7 +173,7 @@ fun ProfileButton(onClick: () -> Unit, modifier: Modifier = Modifier, background
 
 /**
  * The account page, opened from the account button: who's signed in, any questions waiting, then Profile,
- * Friends, Backup, Insights, Settings, About and signing in or out. It's a page like the others, so going back
+ * Friends, Backup, Insights and signing in or out. It's a page like the others, so going back
  * from one of them returns here.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -184,8 +184,6 @@ fun AccountScreen(
     onFriends: () -> Unit,
     onBackup: () -> Unit,
     onReview: () -> Unit,
-    onSettings: () -> Unit,
-    onAbout: () -> Unit,
     onQuestions: () -> Unit = {},
     reviewCount: Int = 0,
 ) {
@@ -318,17 +316,6 @@ fun AccountScreen(
                     MenuRow(Icons.Rounded.Star, "Insights", "Your stats, steps and write-ups about your travels", new = Attention.anyNew(Attention.INSIGHTS)) {
                         Attention.seen(Attention.INSIGHTS)
                         onReview()
-                    }
-                    MenuRow(
-                        Icons.Rounded.Settings, "Settings", "Recording, places, appearance, map and more",
-                        dot = Attention.updateWaiting(), new = Attention.anyNew(Attention.SETTINGS), onClick = tapped(onClick = onSettings),
-                    )
-                    MenuRow(
-                        Icons.Rounded.Info, "About", "Who made it, open source and licences",
-                        dot = Attention.changelogUnread(), new = Attention.anyNew(Attention.ABOUT),
-                    ) {
-                        Attention.seen(Attention.ABOUT)
-                        onAbout()
                     }
                     if (user != null) {
                         HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 4.dp))

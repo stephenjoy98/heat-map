@@ -11,7 +11,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * How a stretch of the history was travelled: one of the built-in modes, or one added in Settings → Travel
+ * How a stretch of the history was travelled: one of the built-in modes, or one added in Settings → Map and trips → Travel
  * modes. A mode can belong to another as a sub-mode (PublicTransit › Bus). Ids are stored in the database;
  * never reuse one. Modes are equal when their ids are.
  *

@@ -43,7 +43,12 @@ import kotlinx.coroutines.launch
 import io.github.stephenjoy98.common.theme.spatialSpring
 
 /** Full-screen pages opened over the tabs. Back walks back through them like breadcrumbs. */
-enum class Page { ACCOUNT, PROFILE, FRIENDS, BACKUP, SETTINGS, ABOUT, CHANGELOG, REVIEW, COMPARE, FRIEND, FEATURES }
+enum class Page {
+    ACCOUNT, PROFILE, FRIENDS, BACKUP, ABOUT, CHANGELOG, REVIEW, COMPARE, FRIEND, FEATURES,
+
+    /** The pages inside Settings, which itself is a tab. */
+    LOOK, RECORDING, PLACES, BATTERY, MAP_SETTINGS, MODES, INSIGHT_SETTINGS, PERMISSIONS, UPDATES,
+}
 
 /** True while a page covers the tabs, so the screens underneath can pause live work such as GPS. */
 val LocalCovered = compositionLocalOf { false }

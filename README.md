@@ -17,12 +17,12 @@ up to your Google account, and lets you compare explored areas with friends.
   dark apps) or an orange light one. Text is set a size up from Material's defaults, like Gmail. Icons are
   Google's Material icons throughout. The heat colours themselves never change.
 - **Vibration**: a different buzz for each kind of action (tap, choose, switch on or off, done, warning, failed,
-  finished), from app-common's haptics engine; Settings → Appearance → Vibration turns it off.
+  finished), from app-common's haptics engine; Settings → Look and feel → Vibration turns it off.
 - **Motion and navigation** follow Android's guidance: predictive back (the page shrinks and follows
   your swipe, revealing the one underneath), menus and popups that grow out of what you tapped, and
   large page titles that collapse into the top bar as you scroll. Back walks back through the pages
   you opened, then returns to the map, and asks before leaving the app from the map.
-- Two tabs, **Map** and **Timeline**. Profile, Friends, Backup, Insights, Settings and About open from
+- Three tabs, **Map**, **Timeline** and **Settings**. Profile, Friends, Backup and Insights open from
   the account button, which shows a badge when trips or roads are waiting for your answer.
 
 ### Map
@@ -51,7 +51,7 @@ up to your Google account, and lets you compare explored areas with friends.
   Tilting with two fingers switches the 3D view on, and tilting back flat switches it off; buildings stay as set. **3D routes** in the layers sheet
   turns the raised routes off (they're then drawn flat). Only trips matched to a road are raised; passes along
   the same lane bundle into one route at their average line and height, and each carriageway keeps its own. The
-  flat heatmap fades under them. **Settings › Map & routes › Recalculate 3D routes** matches any unmatched trips and
+  flat heatmap fades under them. **Settings › Map and trips › Recalculate 3D routes** matches any unmatched trips and
   works every 3D route out again from all your dots. The heatmap's colours spread over about 140 passes, and time
   spent at a place adds heat by the hours, so home and work glow brightest. **Map
   colours** (folded under its own row in the same sheet: muted to vivid, with blue water, green parks and an
@@ -168,19 +168,21 @@ up to your Google account, and lets you compare explored areas with friends.
   under it until you stop recording) and switch between automatic and a set interval.
 - **Sub-modes**: CarPool, RideShare › Bike and Car, PublicTransit › SkyTrain, Bus and SeaBus come
   suggested; add your own with "Part of". Train and boat modes aren't snapped to roads.
-- **Places** in Settings: home, work, school and others, each a circle with its own slower interval while
+- **Places** in Settings › Recording: home, work, school and others, each a circle with its own slower interval while
   you're settled there (1–30 min, Wi-Fi/cell positioning). Moving speeds it to ~20 s until you're out of the
   circle, then the usual pace; Android geofencing also reports leaving. Suggested from where you spend the
   most time; stays at them are named on the Timeline.
-- **Settings** as a page per section, or one long list (choose at the top).
-- **Battery profiles** in Settings › Battery: **User** (your own Recording settings, kept while another
+- **Settings** as a short list of sections, each with its own page, in the same order in all my apps: the account, Look and
+  feel, Recording (with Places and Battery), Map and trips (with travel modes and units), Insights, Permissions and
+  data, Updates, About.
+- **Battery profiles** in Settings › Recording › Battery: **User** (your own Recording settings, kept while another
   profile is on), **Performance** (every 1 s in a vehicle or on a bike, 2 s walking, 10 s still; precise GPS),
   **Default** (3 s vehicle, 5 s cycling, 8 s walking, 1 min still, 5 min after a while; precise GPS) and
   **Battery saver** (10 s / 15 s / 30 s, 5 min still, 15 min after a while; Wi-Fi and mobile networks).
   Changing a Recording setting by hand switches back to User.
-- **Battery** in Settings: battery used per hour at each recording interval (last 7 or 30 days, screen off
+- **Battery** in Settings › Recording: battery used per hour at each recording interval (last 7 or 30 days, screen off
   or all), measured on battery power while recording.
-- **Travel modes** in Settings: pick each mode's colour with a colour picker or a hex code (reset one or all
+- **Travel modes** in Settings › Map and trips: pick each mode's colour with a colour picker or a hex code (reset one or all
   to the defaults), **add your own modes** (a name, a colour, and whether it travels on foot, by bike, by car
   or by public transport, which decides how its trips are matched to roads), and **delete** modes you don't
   use. Walking, Cycling, Driving and Other always stay; deleted Car share and Transit can be added back.
@@ -191,7 +193,7 @@ up to your Google account, and lets you compare explored areas with friends.
 
 ### Profile
 - The account button in the top-right corner of every tab shows your Google profile picture and opens
-  the **Account** page: **Profile**, **Friends**, **Backup**, **Insights**, **Settings**, **About**, and sign in or out.
+  the **Account** page: **Profile**, **Friends**, **Backup**, **Insights**, and sign in or out.
   Going back from any of them returns to the Account page.
 - **Profile** is a "travel passport": name, joining date and friend ID; your **home base** (the city
   where you spend the most days); **dots captured** with kilometres, trips and areas; **time captured**
@@ -235,8 +237,8 @@ up to your Google account, and lets you compare explored areas with friends.
   distance per mode, areas explored, shared and unexplored areas.
 - Friends see your **full routes and travel modes, never dates or times**. Sharing can be switched off.
 - **Dock**: a floating dock at the bottom, the same in all my apps: Map · Timeline · Settings.
-- **Winter**: from December to February snow falls over the pages and settles on the cards (Settings → Appearance
-  → Winter turns it off or on).
+- **Winter**: from December to February snow falls over the pages and settles on the cards (Settings → Look and
+  feel → Winter turns it off or on).
 
 ## Install
 

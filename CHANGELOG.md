@@ -10,6 +10,20 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.80.0] - 2026-12-23
+
+### Changed
+
+- **Settings is one short page**, in the same order in all my apps: your account, Look and feel, Recording, Map and trips,
+  Insights, Permissions and data, Updates, About. Each opens its own page.
+- Places and Battery are inside Recording; travel modes and units are inside Map and trips.
+- Settings is a tab of the dock now, so the dock stays when you open it.
+- Settings and About are no longer on the Account page: they're in the dock.
+
+### Removed
+
+- The choice to show all settings as one long list.
+
 ## [2.79.0] - 2026-12-23
 
 ### Changed

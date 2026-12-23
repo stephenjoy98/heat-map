@@ -67,7 +67,7 @@ fun TravelModesSection() {
     var adding by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<TravelMode?>(null) }
 
-    Section("Travel modes") {
+    Section(null) {
         (TravelMode.ordered + TravelMode.UNKNOWN).forEachIndexed { i, mode ->
             val sub = mode.parentId != null
             if (i > 0) ItemDivider()
