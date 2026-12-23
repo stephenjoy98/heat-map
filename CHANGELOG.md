@@ -10,6 +10,13 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.79.0] - 2026-12-23
+
+### Changed
+
+- **A new app icon**: glowing routes meeting at your blue location dot.
+- The apps list on the About page shows the new icon, and lists Pulse.
+
 ## [2.78.0] - 2026-12-22
 
 ### Changed
