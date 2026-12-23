@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The owner's picture (2.81.2): three routes in the heatmap's colours crossing at a white dot over a dark street map.
+     The whole 108 dp layer is the picture (drawable-nodpi/ic_launcher_art.webp, 432 px); launchers show its middle
+     72 dp, the "whole picture" crop the owner picked from a mockup. Nothing is drawn on top. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/icon_background" />
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <background android:drawable="@drawable/ic_launcher_art" />
+    <foreground android:drawable="@android:color/transparent" />
 </adaptive-icon>
