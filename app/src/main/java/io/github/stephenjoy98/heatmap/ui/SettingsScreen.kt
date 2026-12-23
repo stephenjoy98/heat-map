@@ -203,7 +203,7 @@ fun RecordingScreen(open: (Page) -> Unit, onBack: () -> Unit) {
                                 "every 15 seconds when still, and every minute after staying put for a while. " +
                                 "Fast recording uses more battery while you're on the move. " +
                                 "It switches as soon as activity recognition notices you moving, so allow " +
-                                "physical activity access below for the best results.",
+                                "physical activity access under Permissions and data for the best results.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

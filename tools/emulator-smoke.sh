@@ -412,7 +412,7 @@ shot 10-settings-updates 4
 back
 
 # About: folded features, the apps list and the credit at the bottom.
-tap_scrolling text "About"
+tap_scrolling text "About Location Ticker"
 shot 10c-about 4
 # "See all N features" slides up a sheet with every feature; back closes it.
 xy=$(centre_match prefix "See all")
