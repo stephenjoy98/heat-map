@@ -56,7 +56,6 @@ internal fun UpdatesSection(resumeTick: Int, onChangelog: () -> Unit = {}) {
     val uri = LocalUriHandler.current
     val scope = rememberCoroutineScope()
     val state by Updater.state.collectAsStateWithLifecycle()
-    val checked by Updater.lastChecked.collectAsStateWithLifecycle()
     val auto by Prefs.autoUpdate.collectAsStateWithLifecycle()
     val wifiOnly by Prefs.updateWifiOnly.collectAsStateWithLifecycle()
     val frequency by Prefs.updateFrequency.collectAsStateWithLifecycle()
@@ -71,19 +70,9 @@ internal fun UpdatesSection(resumeTick: Int, onChangelog: () -> Unit = {}) {
         is Updater.State.Failed -> s.release
         else -> null
     }
-    val status = when (val s = state) {
-        Updater.State.Idle -> "Not checked yet"
-        Updater.State.Checking -> "Checking…"
-        Updater.State.UpToDate -> "Up to date" +
-            (if (checked > 0) " · checked ${DateUtils.getRelativeTimeSpanString(checked, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)}" else "")
-        is Updater.State.Available -> "Version ${s.release.label} is available"
-        is Updater.State.Downloading -> "Downloading ${s.release.label}… ${(s.fraction * 100).toInt()}%"
-        is Updater.State.Ready -> "Version ${s.release.label} is downloaded and ready to install"
-        is Updater.State.Installing -> "Installing ${s.release.label}… the app will close and update"
-        is Updater.State.Failed -> s.message
-    }
+    val status = updateStatus()
 
-    Section("Updates") {
+    Section(null) {
         Column(Modifier.padding(16.dp)) {
             Text(
                 "Location Ticker ${BuildConfig.VERSION_NAME}" +
@@ -256,3 +245,21 @@ internal fun UpdatesSection(resumeTick: Int, onChangelog: () -> Unit = {}) {
 /** A release's changelog for the screen: headings without their "###", the build marker left out. */
 internal fun notesText(r: Updater.Release): String =
     r.notes.lines().filterNot { it.startsWith("<!--") }.joinToString("\n") { it.removePrefix("### ").removePrefix("## ") }.trim()
+
+/** The updater in a few words, for Settings and its Updates page. */
+@Composable
+internal fun updateStatus(): String {
+    val state by Updater.state.collectAsStateWithLifecycle()
+    val checked by Updater.lastChecked.collectAsStateWithLifecycle()
+    return when (val s = state) {
+        Updater.State.Idle -> "Not checked yet"
+        Updater.State.Checking -> "Checking…"
+        Updater.State.UpToDate -> "Up to date" +
+            (if (checked > 0) " · checked ${DateUtils.getRelativeTimeSpanString(checked, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)}" else "")
+        is Updater.State.Available -> "Version ${s.release.label} is available"
+        is Updater.State.Downloading -> "Downloading ${s.release.label}… ${(s.fraction * 100).toInt()}%"
+        is Updater.State.Ready -> "Version ${s.release.label} is downloaded and ready to install"
+        is Updater.State.Installing -> "Installing ${s.release.label}… the app will close and update"
+        is Updater.State.Failed -> s.message
+    }
+}

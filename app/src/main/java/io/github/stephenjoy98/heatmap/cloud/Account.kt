@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.cloud
 
+import io.github.stephenjoy98.common.settings.forgetAccountPicture
 import android.app.Activity
 import android.content.Context
 import androidx.credentials.ClearCredentialStateRequest
@@ -57,6 +58,7 @@ object Account {
 
     suspend fun signOut(context: Context) {
         FirebaseAuth.getInstance().signOut()
+        forgetAccountPicture(context)
         runCatching { CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest()) }
     }
 

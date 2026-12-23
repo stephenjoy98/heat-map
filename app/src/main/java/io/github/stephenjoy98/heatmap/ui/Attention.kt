@@ -24,7 +24,7 @@ import io.github.stephenjoy98.heatmap.update.Updater
 
 /**
  * What's waiting to be looked at. Red dots stand for what a notification was about (a new version on
- * Settings › Updates, the changelog after an update) and lead from the account button to the place it's
+ * Settings › Updates, the changelog after an update) and lead from the dock's Settings to the place it's
  * waiting. "New" markers show on sections that gained or changed something since you last opened them.
  */
 object Attention {
@@ -33,10 +33,9 @@ object Attention {
     const val BACKUP = "backup"
     const val INSIGHTS = "insights"
     const val SETTINGS = "settings"
-    const val ABOUT = "about"
     const val TIMELINE = "timeline"
 
-    /** A Settings section's key, from its page name: "settings/updates" and so on. */
+    /** The key of a page inside Settings, below the section it opens from: "settings/recording/places". */
     fun settings(page: String) = "$SETTINGS/${page.lowercase()}"
 
     /**
@@ -45,16 +44,8 @@ object Attention {
      */
     private val NEW_IN = mapOf(
         TIMELINE to "2.78.0",
-        ABOUT to "2.72.2",
-        settings("appearance") to "2.72.0",
         INSIGHTS to "2.54.0",
         PROFILE to "2.62.0",
-        settings("battery") to "2.32.0",
-        settings("updates") to "2.33.0",
-        settings("general") to "2.31.0",
-        settings("modes") to "2.61.0",
-        settings("places") to "2.66.0",
-        settings("map") to "2.69.0",
     )
 
     // Goes up when something is marked seen, so markers drawn from it update.
@@ -79,9 +70,6 @@ object Attention {
             tick++
         }
     }
-
-    /** Clears the markers of every section inside [prefix] (for Settings shown as one list). */
-    fun seenAll(prefix: String) = NEW_IN.keys.filter { it == prefix || it.startsWith("$prefix/") }.forEach(::seen)
 
     /** Whether the changelog of this version is still unread since the update. */
     fun changelogUnread(): Boolean {
@@ -129,9 +117,7 @@ object Attention {
     /** Whether anything reached from the account button wants a look: a red dot on it. */
     @Composable
     fun accountWaiting(): Boolean {
-        val update = updateWaiting()
-        return update || changelogUnread() ||
-            listOf(PROFILE, FRIENDS, BACKUP, INSIGHTS, SETTINGS, ABOUT).any { anyNew(it) }
+        return listOf(PROFILE, FRIENDS, BACKUP, INSIGHTS).any { anyNew(it) }
     }
 }
 

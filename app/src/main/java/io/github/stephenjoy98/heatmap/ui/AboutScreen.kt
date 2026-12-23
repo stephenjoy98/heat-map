@@ -111,7 +111,7 @@ private val FEATURES = listOf(
     R.drawable.ic_terrain to "3D routes for road-matched trips, one per lane at the average line and height; recalculate them all in Settings",
     R.drawable.ic_public to "Your profile: places explored, distance explored and time captured",
     R.drawable.ic_location_city to "Distance in each city, and the new areas you've explored and where",
-    R.drawable.ic_settings to "Settings as a page per section, or all in one list",
+    R.drawable.ic_settings to "Settings as a short list of sections, each with its own page",
     R.drawable.ic_auto_awesome to "Insights from on-device AI, with steps from Health Connect",
     R.drawable.ic_battery_charging_full to "Battery profiles (Performance, Default, Battery saver or your own) and battery use per interval",
     R.drawable.ic_explore to "Which satellites (GPS, Galileo, GLONASS, BeiDou…) fixed your location, and how often",

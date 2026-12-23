@@ -41,8 +41,6 @@ object Prefs {
     val liveIntervalSec: StateFlow<Int> = _liveIntervalSec
 
     /** Settings shown as a page per section (true) or as one long list. */
-    private val _settingsAsPages = MutableStateFlow(true)
-    val settingsAsPages: StateFlow<Boolean> = _settingsAsPages
 
     /** Home, work and other places where recording slows down while you're there. */
     private val _savedPlaces = MutableStateFlow<List<SavedPlace>>(emptyList())
@@ -329,7 +327,6 @@ object Prefs {
         _powerProfile.value = runCatching { PowerProfile.valueOf(sp.getString("power_profile", null)!!) }.getOrDefault(PowerProfile.USER)
         _liveIntervalSec.value = _intervalSec.value
         _savedPlaces.value = SavedPlace.decode(sp.getString("saved_places", null))
-        _settingsAsPages.value = sp.getBoolean("settings_pages", true)
         _mapLayer.value = MapLayerType.entries.byName(sp.getString("map_layer", null)) ?: MapLayerType.DEFAULT
         loadMapColours(_mapLayer.value)
         _buildings3d.value = sp.getBoolean("buildings_3d", false)
@@ -587,11 +584,6 @@ object Prefs {
         becameUserProfile()
     }
 
-    fun setSettingsAsPages(on: Boolean) {
-        _settingsAsPages.value = on
-        sp.edit().putBoolean("settings_pages", on).apply()
-    }
-
     fun friendsCache(): String? = sp.getString("friends_cache", null)
 
     fun setFriendsCache(json: String) {
@@ -638,7 +630,7 @@ object Prefs {
     private val BACKED_UP_KEYS = listOf(
         "interval_sec", "auto_interval", "high_accuracy", "display_mode", "map_theme", "units", "dynamic_color", "expressive",
         "smooth_routes", "snap_roads", "map_layer", "buildings_3d", "map_tilted", "mode_filter", "ai_engine", "cloud_model",
-        "share_routes", "auto_backup", "backup_every_hours", "settings_pages", "saved_places", "custom_modes",
+        "share_routes", "auto_backup", "backup_every_hours", "saved_places", "custom_modes",
         "deleted_modes", "next_mode_id", "mode_labels", "mode_colors", "modes_seeded_v1", "idle_mode_v1", "auto_update", "update_wifi_only", "update_frequency",
         "power_profile", "user_profile", "map_brightness_dark", "map_brightness_light", "map_colour_dark", "map_colour_light",
         "map_colour_dark_DEFAULT", "map_colour_light_DEFAULT", "map_colour_dark_TERRAIN", "map_colour_light_TERRAIN",

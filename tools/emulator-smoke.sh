@@ -366,32 +366,49 @@ fi
 
 tap desc "Account"
 shot 05-account 3
-tap text "Settings"
-shot 06-settings 3
-tap text "General"
-shot 07-settings-general 3
 back
-# Map & routes: the Recalculate 3D routes card (scrolled into view, not run).
-tap text "Map & routes"
+
+# Settings: the short list, then every page inside it.
+tap desc "Settings"
+shot 06-settings 3
+tap text "Look and feel"
+shot 09b-settings-look 2
+back
+tap text "Recording"
+shot 07-settings-recording 3
+tap_scrolling text "Places"
+shot 07c-settings-places 3
+back
+tap_scrolling text "Battery"
+shot 08-settings-battery 3
+tap text "Battery saver"
+shot 09-battery-saver 2
+tap text "User"
+back
+back
+tap text "Map and trips"
 sleep 1
+shot 07d-settings-map-top 1
+# The Recalculate 3D routes card (scrolled into view, not run).
 read -r rx ry <<< "$(centre_of 'Recalculate everything')"
 if [ -z "${rx:-}" ]; then adb shell input swipe 540 1700 540 700 300; sleep 1; fi
 read -r rx ry <<< "$(centre_of 'Recalculate everything')"
 [ -n "${rx:-}" ] || note "MISSING Recalculate everything"
 shot 07b-settings-map 3
 back
-tap text "Battery"
-shot 08-settings-battery 3
-tap text "Battery saver"
-shot 09-battery-saver 2
-tap text "User"
+tap text "Map and trips"
+tap text "Travel modes"
+shot 07e-settings-modes 3
 back
-tap_scrolling text "Appearance"
-shot 09b-settings-appearance 2
+back
+tap text "Insights"
+shot 07f-settings-insights 2
+back
+tap_scrolling text "Permissions and data"
+shot 07g-settings-permissions 3
 back
 tap_scrolling text "Updates"
 shot 10-settings-updates 4
-back
 back
 
 # About: folded features, the apps list and the credit at the bottom.
@@ -409,6 +426,10 @@ for i in 1 2 3 4 5 6; do adb shell input swipe 540 1800 540 300 300; done
 shot 10e-about-bottom 4
 back
 
+tap desc "Map"
+sleep 2
+tap desc "Account"
+sleep 1
 tap text "Insights"
 shot 11-insights 6
 adb shell input swipe 540 1800 540 500 400
@@ -482,7 +503,7 @@ adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
 sleep 3
 shot 90-home-dock 2
 tap desc "Settings"
-tap_scrolling text "Appearance"
+tap_scrolling text "Look and feel"
 winter_state() {
     adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep 'text="Winter' -B6 | grep 'checkable="true"' | grep -o ' checked="[a-z]*"' | tail -n1

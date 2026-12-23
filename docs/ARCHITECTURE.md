@@ -30,16 +30,19 @@ app-common/              Git submodule (https://github.com/stephenjoy98/app-comm
 
 ## Tabs and pages
 
-`ui/MainActivity.kt` draws two tabs, **Map** (`MapScreen`) and **Timeline** (`TimelineScreen`). Everything else is a
-page on top: `enum class Page` in `ui/Navigation.kt` (Account, Profile, Friends, Backup, Settings, About, Changelog,
-Review = Insights, Compare, Friend, Features), shown by `PageHost` with predictive back and popups that grow from
+`ui/MainActivity.kt` draws three tabs, **Map** (`MapScreen`), **Timeline** (`TimelineScreen`) and
+**Settings** (`SettingsScreen`). Everything else is a
+page on top: `enum class Page` in `ui/Navigation.kt` (Account, Profile, Friends, Backup, About, Changelog,
+Review = Insights, Compare, Friend, Features, and the pages inside Settings), shown by `PageHost` with predictive back and popups that grow from
 the button that opened them. Back pops a page, then returns to the Map tab, then asks before leaving. To add a page:
 add an enum value, draw it in `PageHost`'s `when`, and open it from a button. Notifications open the app through
 `MainActivity.openIntent(context, page)`, which gives each target its own action and request code (PendingIntents
 that differ only in extras are the same one).
 
-Settings is split into pages (`SettingsPage` with a group: Recording / Map and trips / App / System), or one list.
-Every section is a `Section` → app-common's `TiledCard`, with `ItemDivider()` = `TileGap()`.
+Settings is app-common's `SettingsTree` (2.80.0): one short list, whose order is the same in every app. Each section is a
+`Page` of its own, drawn in `ui/SettingsScreen.kt` with `SettingsFrame`: `LookScreen`, `RecordingScreen` (then
+`PlacesScreen`, `BatteryScreen`), `MapSettingsScreen` (then `ModesScreen`), `InsightSettingsScreen`, `PermissionsScreen`,
+`UpdatesScreen`. Rows are app-common's `SettingRow`; the longer parts are a `Section` is a `Section` → app-common's `TiledCard`, with `ItemDivider()` = `TileGap()`.
 
 ## Shared code (app-common) and heat-map's own colours
 
@@ -53,7 +56,7 @@ Haptics come from app-common's `haptics` package: buttons use `onClick = tapped 
 for chips, segmented buttons and radio rows, `tapped(Haptic.WARNING)` for what opens a destructive question,
 `tapped(Haptic.REJECT)` for its Delete), long-presses `tapped(Haptic.LONG_PRESS)`, switches `switched { … }`, and
 outcomes call `Haptics.play(Haptic.CONFIRM | REJECT | ON | OFF | DONE)` (backup, restore, export, friend added,
-follow me on/off, Recalculate everything done). Settings › Appearance has the Vibration switch (app-common's
+follow me on/off, Recalculate everything done). Settings › Look and feel has the Vibration switch (app-common's
 `Haptics.enabled`).
 
 ## Recording a dot
@@ -80,7 +83,7 @@ their height. `MapCamera` carries camera commands and state between Compose and 
 1. Code it (mockup approved first for UI).
 2. Add a line to `FEATURES` in `ui/AboutScreen.kt`, a CHANGELOG entry with a version bump, README, and bump
    `Attention.NEW_IN` for the section that changed (its "New" marker).
-3. A new setting goes in its settings page's section; user-facing pref keys also go in `Prefs.BACKED_UP_KEYS`.
+3. A new setting goes on the page of its section, never on the first page; user-facing pref keys also go in `Prefs.BACKED_UP_KEYS`.
 4. Add smoke-test taps in `tools/emulator-smoke.sh`.
 
 ## Storage
@@ -109,7 +112,7 @@ their height. `MapCamera` carries camera commands and state between Compose and 
 ## Dock, What's new and winter (2.77.0)
 
 The first page and Settings share app-common's `AppDock` (home tab on the left, Settings on the right, as in every
-app), drawn by `MainActivity` over the page stack; pages leave `LocalDockInset` free at the bottom. What's new after
+app), drawn by `MainActivity` as the tabs' bottom bar. What's new after
 an update is app-common's short `WhatsNewSheet`, reading the bundled CHANGELOG.md with app-common's `Changelog`.
 The winter theme is app-common's `winter` package: `ProvideSnow` in the theme, `Snowfall()` over the app and
-`winterTile()` in Settings → Look.
+`winterTile()` in Settings → Look and feel.

@@ -24,7 +24,7 @@ import io.github.stephenjoy98.heatmap.data.Prefs
 import io.github.stephenjoy98.heatmap.tracking.LocationTickerService
 
 /**
- * Settings › Battery › Profiles: User (your own Recording settings), Performance, Default and Battery saver,
+ * Settings › Recording › Battery › Profiles: User (your own Recording settings), Performance, Default and Battery saver,
  * each with what it records and how precisely, so you can pick one. Changing a Recording setting by hand
  * switches back to User.
  */
