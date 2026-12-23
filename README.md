@@ -17,7 +17,7 @@ up to your Google account, and lets you compare explored areas with friends.
   dark apps) or an orange light one. Text is set a size up from Material's defaults, like Gmail. Icons are
   Google's Material icons throughout. The heat colours themselves never change.
 - **Vibration**: a different buzz for each kind of action (tap, choose, switch on or off, done, warning, failed,
-  finished), from app-common's haptics engine; Settings → Look and feel → Vibration turns it off.
+  finished), from app-common's haptics engine; it follows your phone's touch feedback setting.
 - **Motion and navigation** follow Android's guidance: predictive back (the page shrinks and follows
   your swipe, revealing the one underneath), menus and popups that grow out of what you tapped, and
   large page titles that collapse into the top bar as you scroll. Back walks back through the pages
@@ -193,7 +193,7 @@ up to your Google account, and lets you compare explored areas with friends.
 
 ### Profile
 - The account button in the top-right corner of every tab shows your Google profile picture and opens
-  the **Account** page: **Profile**, **Friends**, **Backup**, **Insights**, and sign in or out.
+  the **Account** page: **Profile**, **Friends**, **Insights**, **Backup**, and sign in or out.
   Going back from any of them returns to the Account page.
 - **Profile** is a "travel passport": name, joining date and friend ID; your **home base** (the city
   where you spend the most days); **dots captured** with kilometres, trips and areas; **time captured**

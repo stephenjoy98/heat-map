@@ -121,8 +121,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 - **Haptics** (user, 2026-12-15: "Add the haptics engine to app-common and build all apps with the haptics. Different
   type of actions must have different haptic feel to it."): app-common's `haptics` engine. Every new control gets
   `tapped { }` / `tapped(Haptic.X) { }` / `switched { }`, outcomes `Haptics.play(Haptic.X)`; never wrap app-common's
-  `SettingRow`/About parts (they buzz already); no `LocalHapticFeedback` (it ignores the app's Vibration setting).
-  The Vibration switch is in Settings › Look and feel.
+  `SettingRow`/About parts (they buzz already); no `LocalHapticFeedback` (it has none of the engine's patterns).
 
 ## Same theme in every app (user's rule, 2026-12-09)
 
@@ -168,7 +167,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning and releases (SemVer)
 
-- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.80.0**).
+- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.81.0**).
   versionCode = MAJOR*10000 + MINOR*100 + PATCH (minor/patch < 100). Build fails if CHANGELOG.md has no
   `## [x.y.z]` entry for it.
 - Rules agreed with the user: MAJOR = breaks existing data/backups/sharing; MINOR = new features (also
@@ -390,3 +389,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   "One list" choice, `SettingsPage`, `SettingsNav` and `Page.SETTINGS` are gone; Settings is a dock tab
   (`TAB_SETTINGS`), its sections are `Page`s, and the Account page lost its Settings and About rows. New settings go
   inside a section's page, never on the first one. NEW_IN keys follow the tree ("settings/recording/places").
+- **2.81.0 (user, 2026-12-23)**: no Vibration switch in Look and feel any more ("Remove the vibration buttons"); the buzzing stays and
+  follows the phone's touch feedback. The account's page and Backup are app-common's `AccountPage` and `BackupPage`
+  (`settings/BackupParts.kt`), mockup there in `docs/design/account-and-backup.png`: change their look there, for every app.
+  `ui/BackupScreen.kt` has the page and the restore preview; `cloud/StorageUsage` measures.
