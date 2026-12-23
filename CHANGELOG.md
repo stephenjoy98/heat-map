@@ -10,6 +10,12 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.81.1] - 2026-12-23
+
+### Changed
+
+- The app icon is back to the previous one: warm routes crossing on dark grey (in the apps list on About too).
+
 ## [2.81.0] - 2026-12-23
 
 ### Changed
