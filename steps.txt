@@ -1,0 +1,206 @@
+
+===== map =====
+Location Ticker 2.81.3 on 14 (API 34)
+Performing Streamed Install
+Success
+Starting: Intent { cmp=io.github.stephenjoy98.heatmap/.ui.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.github.stephenjoy98.heatmap/.ui.MainActivity
+TotalTime: 5437
+WaitTime: 5442
+Complete
+dismissed a system 'not responding' dialog
+screenshot 01-map
+tapped desc "Start recording" at 924 2221
+screenshot 02-recording
+tapped desc "Map layers" at 985 2010
+screenshot 02a-layers
+tapped text "Map colours" at 184 2183
+dragged Map colours to Vivid
+screenshot 02b-layers-vivid
+tapped text "Ice" at 396 1506
+screenshot 02d-layers-ice
+screenshot 02c-map-vivid
+tapped desc "Map layers" at 985 2010
+tapped the VC theme tile
+screenshot 02g-map-coast
+tapped desc "Map layers" at 985 2010
+tapped text "Default" at 154 671
+tapped desc "Map layers" at 985 2010
+tapped text "Fog" at 638 1882
+screenshot 02e-map-fog
+tapped desc "Map layers" at 985 2010
+tapped text "Fire" at 154 1801
+tapped the altimeter at 95 407
+screenshot 02g-altitude-check
+long-pressed the compass in 3D (orbit)
+screenshot 02h-orbit
+tapped text "Orbiting · tap to stop" at 540 585
+stopped the orbit and laid the map flat again
+tapped desc "Map layers" at 985 2010
+tapped text "None" at 866 2008
+screenshot 02f-map-none
+tapped desc "Map layers" at 985 2010
+tapped text "Routes" at 214 2008
+tapped text "3D location" at 816 1057
+saved run.mp4
+widget button on the home screen: follow me on
+screenshot 18-widget-follow-notification
+opened the app while follow me is on
+screenshot 19-widget-follow-map
+widget button again: follow me off
+screenshot 20-widget-follow-off
+No crashes
+
+===== more =====
+Location Ticker 2.81.3 on 14 (API 34)
+Performing Streamed Install
+Success
+Starting: Intent { cmp=io.github.stephenjoy98.heatmap/.ui.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.github.stephenjoy98.heatmap/.ui.MainActivity
+TotalTime: 4701
+WaitTime: 4704
+Complete
+screenshot 01-map
+tapped desc "Start recording" at 924 2221
+screenshot 02-recording
+tapped desc "Map" at 209 2221
+tapped desc "Account" at 985 231
+tapped text "Insights" at 257 1537
+screenshot 11-insights
+screenshot 12-insights-lower
+screenshot 13-insights-bottom
+tapped text "Profile" at 242 1064
+screenshot 14-profile
+tapped text "AREAS ›" at 802 1660
+screenshot 14a-areas-map
+tapped desc "Show as a pie chart" at 929 1583
+screenshot 14b-profile-pie
+tapped desc "Show as bars" at 929 1583
+tapped desc "Map" at 209 2221
+screenshot 15-map-after
+long-pressed the location button (follow me)
+screenshot 15a-follow
+dragged the map while following (it should keep following)
+screenshot 15b-follow-drag
+long-pressed it again to stop following
+tapped desc "Full screen" at 985 1407
+screenshot 16-fullscreen
+tapped desc "Exit full screen" at 985 1702
+screenshot 17-fullscreen-exit
+screenshot 90-home-dock
+tapped desc "Settings" at 671 2221
+tapped text "Look and feel" at 310 886
+tapped text "Winter" at 242 1125
+screenshot 91-winter-switched
+MISSING Winter switch flip on row tap ( -> )
+tapped text "Winter" at 242 1125
+screenshot 92-winter-back
+screenshot 93-whats-new-short
+tapped text "All the notes" at 294 2211
+screenshot 94-whats-new-all
+tapped text "Got it" at 786 2211
+screenshot 95-after-whats-new
+saved run.mp4
+widget button on the home screen: follow me on
+screenshot 18-widget-follow-notification
+opened the app while follow me is on
+screenshot 19-widget-follow-map
+widget button again: follow me off
+screenshot 20-widget-follow-off
+No crashes
+
+===== settings =====
+Location Ticker 2.81.3 on 14 (API 34)
+Performing Streamed Install
+Success
+Starting: Intent { cmp=io.github.stephenjoy98.heatmap/.ui.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.github.stephenjoy98.heatmap/.ui.MainActivity
+TotalTime: 5082
+WaitTime: 5188
+Complete
+screenshot 01-map
+tapped desc "Settings" at 671 2221
+screenshot 06-settings
+tapped text "Look and feel" at 310 821
+screenshot 09b-settings-look
+tapped text "Recording" at 278 1059
+screenshot 07-settings-recording
+tapped text "Places" at 245 1497
+screenshot 07c-settings-places
+tapped text "Battery" at 248 1764
+screenshot 08-settings-battery
+tapped text "Battery saver" at 306 1896
+screenshot 09-battery-saver
+tapped text "User" at 224 855
+tapped text "Map and trips" at 314 1326
+screenshot 07d-settings-map-top
+screenshot 07b-settings-map
+tapped text "Map and trips" at 314 1326
+tapped text "Travel modes" at 310 532
+screenshot 07e-settings-modes
+tapped text "Insights" at 257 1532
+screenshot 07f-settings-insights
+tapped text "Permissions and data" at 392 1770
+screenshot 07g-settings-permissions
+tapped text "Updates" at 260 2008
+screenshot 10-settings-updates
+tapped text "About Location Ticker" at 393 2306
+screenshot 10c-about
+tapped See all at 508 1780
+screenshot 10d-about-features
+screenshot 10d2-about-features-scrolled
+screenshot 10e-about-bottom
+saved run.mp4
+widget button on the home screen: follow me on
+screenshot 18-widget-follow-notification
+opened the app while follow me is on
+screenshot 19-widget-follow-map
+widget button again: follow me off
+screenshot 20-widget-follow-off
+No crashes
+
+===== timeline =====
+Location Ticker 2.81.3 on 14 (API 34)
+Performing Streamed Install
+Success
+Starting: Intent { cmp=io.github.stephenjoy98.heatmap/.ui.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.github.stephenjoy98.heatmap/.ui.MainActivity
+TotalTime: 7525
+WaitTime: 7543
+Complete
+screenshot 01-map
+tapped desc "Start recording" at 924 2221
+screenshot 02-recording
+tapped desc "Timeline" at 440 2221
+screenshot 03-timeline
+tapped text "Dots" at 521 727
+screenshot 03a-timeline-dots
+screenshot 03b-move-dots
+dragged the move handle
+screenshot 03c-moved-dots
+tapped text "Snap to a road" at 572 1853
+screenshot 03d-moved-snapped
+tapped text "Cancel" at 692 1990
+tapped text "Routes" at 214 317
+tapped text "Questions" at 810 294
+screenshot 04-questions
+tapped text "Trips" at 270 294
+MISSING a "Stayed here" row to long-press
+tapped desc "Account" at 1006 147
+screenshot 05-account
+saved run.mp4
+widget button on the home screen: follow me on
+screenshot 18-widget-follow-notification
+opened the app while follow me is on
+screenshot 19-widget-follow-map
+widget button again: follow me off
+screenshot 20-widget-follow-off
+No crashes
