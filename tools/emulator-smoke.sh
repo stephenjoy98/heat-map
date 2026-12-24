@@ -3,12 +3,16 @@
 # walk along a street, taps through the main screens and saves a screenshot of each, a screen recording, the
 # UI tree where a tap missed, and the logs. Exits non-zero only if the app crashed.
 #
-#   tools/emulator-smoke.sh <debug.apk> <version> [output dir]
+#   tools/emulator-smoke.sh <debug.apk> <version> [output dir] [suite]
+#
+# suite = map, timeline, settings, more or all (default). CI runs the suites at the same time, each on its own
+# emulator (app-common docs/CI.md); screenshot names don't overlap, so they can share one folder.
 set -uo pipefail
 
 APK=$1
 VERSION=$2
 OUT=${3:-emulator-output}
+SUITE=${4:-all}
 PKG=io.github.stephenjoy98.heatmap
 mkdir -p "$OUT"
 NOTES="$OUT/steps.txt"
@@ -16,8 +20,10 @@ NOTES="$OUT/steps.txt"
 
 note() { echo "$*" | tee -a "$NOTES"; }
 
+# Waits (default 2 s, or $2) for the screen to settle, then saves a screenshot. Taps already wait for what
+# they tap, so this pause only covers the animation into the new screen.
 shot() {
-    sleep "${2:-3}"
+    sleep "${2:-2}"
     adb exec-out screencap -p > "$OUT/$1.png" && note "screenshot $1"
 }
 
@@ -46,9 +52,14 @@ for m in re.finditer(r'text=\"(Wait|Close app|OK)\"[^>]*bounds=\"\[(\d+),(\d+)\]
 # is exactly $2. Saves the UI tree and notes it if there's no such element.
 tap() {
     local mode=$1 label=$2
-    dismiss_system_dialogs
+    # One UI dump per tap: the same tree tells whether a system dialog is in the way.
     adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+    if grep -q "isn't responding\|keeps stopping" "$OUT/.ui.xml" 2> /dev/null; then
+        dismiss_system_dialogs
+        adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+        adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+    fi
     local xy
     xy=$(python3 -I - "$OUT/.ui.xml" "$mode" "$label" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
@@ -77,7 +88,7 @@ PY
     fi
 }
 
-back() { adb shell input keyevent KEYCODE_BACK; sleep "${1:-2}"; }
+back() { adb shell input keyevent KEYCODE_BACK; sleep "${1:-1}"; }
 
 # Prints "x y" for the centre of the first element whose text is exactly $1 (nothing if there's none).
 centre_of() {
@@ -168,68 +179,71 @@ sleep 5
 dismiss_system_dialogs
 shot 01-map 10
 
-# Record a short walk north along King George Boulevard, a fix every 2 seconds.
-tap desc "Start recording"
-for i in $(seq 0 24); do
-    lat=$(python3 -c "print(f'{49.1891 + $i * 0.00012:.6f}')")
-    adb emu geo fix -122.8490 "$lat" > /dev/null
-    sleep 2
-done
-shot 02-recording 2
+# Suite map: record a walk, the layers sheet (map colours, Ice, VC theme, Fog), None, the altimeter, orbit.
+suite_map() {
 
-# Map colours: open the layers sheet, unfold Map colours and drag the colour slider (just above its Muted / Vivid labels) to Vivid.
-tap desc "Map layers"
-shot 02a-layers 2
-# Map colours is folded away: open it first.
-tap text "Map colours"
-sleep 1
-# The 3D route heights row pushes the slider below the fold: scroll until its labels show.
-for _ in 1 2 3 4; do
-    read -r mx my <<< "$(centre_of Muted)"
-    [ -n "${mx:-}" ] && [ "$my" -lt 2000 ] && break
-    adb shell input swipe 540 1500 540 600 500
+    # Record a short walk north along King George Boulevard, a fix every 2 seconds.
+    tap desc "Start recording"
+    for i in $(seq 0 24); do
+        lat=$(python3 -c "print(f'{49.1891 + $i * 0.00012:.6f}')")
+        adb emu geo fix -122.8490 "$lat" > /dev/null
+        sleep 2
+    done
+    shot 02-recording 2
+
+    # Map colours: open the layers sheet, unfold Map colours and drag the colour slider (just above its Muted / Vivid labels) to Vivid.
+    tap desc "Map layers"
+    shot 02a-layers 2
+    # Map colours is folded away: open it first.
+    tap text "Map colours"
     sleep 1
-done
-read -r mx my <<< "$(centre_of Muted)"
-read -r vx vy <<< "$(centre_of Vivid)"
-if [ -n "${mx:-}" ] && [ -n "${vx:-}" ]; then
-    adb shell input swipe "$mx" $((my - 70)) "$vx" $((vy - 70)) 600
-    note "dragged Map colours to Vivid"
-else
-    note "MISSING the Map colours slider"
-fi
-shot 02b-layers-vivid 2
-# Heatmap colours: Ice, then the map with it.
-tap_scrolling text "Ice"
-shot 02d-layers-ice 2
-back
-shot 02c-map-vivid 4
-# VC🌴 map theme, then back to Default.
-tap desc "Map layers"
-# Matched by its start, in case the dump writes the palm emoji differently.
-read -r cx cy <<< "$(centre_match prefix 'VC')"
-if [ -n "${cx:-}" ]; then adb shell input tap "$cx" "$cy"; note "tapped the VC theme tile"; else note "MISSING the VC theme tile"; fi
-sleep 1
-back
-shot 02g-map-coast 5
-tap desc "Map layers"
-tap text "Default"
-back
-# Fog of war: the map hidden except where the dots are, with the explored share in the top bar; then back to Fire.
-tap desc "Map layers"
-tap_scrolling text "Fog"
-back
-shot 02e-map-fog 4
-read -r ex ey <<< "$(centre_of explored)"
-[ -n "${ex:-}" ] || note "MISSING the explored share"
-tap desc "Map layers"
-tap_scrolling text "Fire"
-back
-# None hides every route and dot; 3D location raises the marker (only seen tilted), turned on for the 3D shots.
-# The altimeter opens "Check your height" (GPS, ground from terrain, barometer).
-adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
-alt_xy=$(python3 -I - "$OUT/.ui.xml" <<'PY'
+    # The 3D route heights row pushes the slider below the fold: scroll until its labels show.
+    for _ in 1 2 3 4; do
+        read -r mx my <<< "$(centre_of Muted)"
+        [ -n "${mx:-}" ] && [ "$my" -lt 2000 ] && break
+        adb shell input swipe 540 1500 540 600 500
+        sleep 1
+    done
+    read -r mx my <<< "$(centre_of Muted)"
+    read -r vx vy <<< "$(centre_of Vivid)"
+    if [ -n "${mx:-}" ] && [ -n "${vx:-}" ]; then
+        adb shell input swipe "$mx" $((my - 70)) "$vx" $((vy - 70)) 600
+        note "dragged Map colours to Vivid"
+    else
+        note "MISSING the Map colours slider"
+    fi
+    shot 02b-layers-vivid 2
+    # Heatmap colours: Ice, then the map with it.
+    tap_scrolling text "Ice"
+    shot 02d-layers-ice 2
+    back
+    shot 02c-map-vivid 4
+    # VC🌴 map theme, then back to Default.
+    tap desc "Map layers"
+    # Matched by its start, in case the dump writes the palm emoji differently.
+    read -r cx cy <<< "$(centre_match prefix 'VC')"
+    if [ -n "${cx:-}" ]; then adb shell input tap "$cx" "$cy"; note "tapped the VC theme tile"; else note "MISSING the VC theme tile"; fi
+    sleep 1
+    back
+    shot 02g-map-coast 5
+    tap desc "Map layers"
+    tap text "Default"
+    back
+    # Fog of war: the map hidden except where the dots are, with the explored share in the top bar; then back to Fire.
+    tap desc "Map layers"
+    tap_scrolling text "Fog"
+    back
+    shot 02e-map-fog 4
+    read -r ex ey <<< "$(centre_of explored)"
+    [ -n "${ex:-}" ] || note "MISSING the explored share"
+    tap desc "Map layers"
+    tap_scrolling text "Fire"
+    back
+    # None hides every route and dot; 3D location raises the marker (only seen tilted), turned on for the 3D shots.
+    # The altimeter opens "Check your height" (GPS, ground from terrain, barometer).
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+    alt_xy=$(python3 -I - "$OUT/.ui.xml" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
 try:
     root = ET.parse(sys.argv[1]).getroot()
@@ -242,21 +256,21 @@ for node in root.iter("node"):
         print((x1 + x2) // 2, (y1 + y2) // 2)
         break
 PY
-)
-if [ -n "$alt_xy" ]; then
-    # shellcheck disable=SC2086
-    adb shell input tap $alt_xy
-    note "tapped the altimeter at $alt_xy"
-    shot 02g-altitude-check 6
-    back
-else
-    note "MISSING the altimeter"
-fi
-# Orbit: tilt into 3D with the compass, long-press it to circle your location, then stop and lay the map flat.
-compass_xy() {
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-    adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
-    python3 -I - "$OUT/.ui.xml" <<'PY'
+    )
+    if [ -n "$alt_xy" ]; then
+        # shellcheck disable=SC2086
+        adb shell input tap $alt_xy
+        note "tapped the altimeter at $alt_xy"
+        shot 02g-altitude-check 6
+        back
+    else
+        note "MISSING the altimeter"
+    fi
+    # Orbit: tilt into 3D with the compass, long-press it to circle your location, then stop and lay the map flat.
+    compass_xy() {
+        adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+        adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+        python3 -I - "$OUT/.ui.xml" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
 try:
     root = ET.parse(sys.argv[1]).getroot()
@@ -268,76 +282,91 @@ for node in root.iter("node"):
         print((x1 + x2) // 2, (y1 + y2) // 2)
         break
 PY
-}
-cxy=$(compass_xy)
-if [ -n "$cxy" ]; then
-    # shellcheck disable=SC2086
-    adb shell input tap $cxy
-    sleep 3
+    }
     cxy=$(compass_xy)
-    # shellcheck disable=SC2086
-    set -- $cxy
-    adb shell input swipe "$1" "$2" "$1" "$2" 900
-    note "long-pressed the compass in 3D (orbit)"
-    shot 02h-orbit 7
-    tap text "Orbiting · tap to stop"
-    sleep 2
-    cxy=$(compass_xy)
-    # shellcheck disable=SC2086
-    adb shell input tap $cxy
-    sleep 2
-    cxy=$(compass_xy)
-    # shellcheck disable=SC2086
-    adb shell input tap $cxy
-    note "stopped the orbit and laid the map flat again"
-else
-    note "MISSING the compass"
-fi
-tap desc "Map layers"
-tap_scrolling text "None"
-back
-shot 02f-map-none 4
-tap desc "Map layers"
-tap_scrolling text "Routes"
-tap_scrolling text "3D location"
-back
-
-tap desc "Timeline"
-shot 03-timeline 5
-# Dots on the Timeline map, then back to Routes.
-tap text "Dots"
-shot 03a-timeline-dots 4
-# Move a stretch of dots: Move, drag the handle, snap to a road, then cancel (nothing saved).
-read -r mx my <<< "$(centre_match prefix 'Move')"
-if [ -n "${mx:-}" ]; then
-    adb shell input tap "$mx" "$my"
-    sleep 2
-    shot 03b-move-dots 1
-    read -r hx hy <<< "$(centre_match desc 'Drag to move these dots')"
-    if [ -n "${hx:-}" ]; then
-        adb shell input swipe "$hx" "$hy" $((hx + 160)) $((hy + 120)) 900
-        note "dragged the move handle"
-        sleep 1
-        shot 03c-moved-dots 1
+    if [ -n "$cxy" ]; then
+        # shellcheck disable=SC2086
+        adb shell input tap $cxy
+        sleep 3
+        cxy=$(compass_xy)
+        # shellcheck disable=SC2086
+        set -- $cxy
+        adb shell input swipe "$1" "$2" "$1" "$2" 900
+        note "long-pressed the compass in 3D (orbit)"
+        shot 02h-orbit 7
+        tap text "Orbiting · tap to stop"
+        sleep 2
+        cxy=$(compass_xy)
+        # shellcheck disable=SC2086
+        adb shell input tap $cxy
+        sleep 2
+        cxy=$(compass_xy)
+        # shellcheck disable=SC2086
+        adb shell input tap $cxy
+        note "stopped the orbit and laid the map flat again"
     else
-        note "MISSING the move handle"
+        note "MISSING the compass"
     fi
-    tap text "Snap to a road"
-    sleep 6
-    shot 03d-moved-snapped 1
-    tap text "Cancel"
-else
-    note "MISSING the Move button"
-fi
-tap text "Routes"
-tap text "Questions"
-shot 04-questions 3
-tap text "Trips"
-sleep 2
-# Long-press a stay: "Select…" starts selecting with it; the bar counts trips and stays.
-adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
-stay_xy=$(python3 -I - "$OUT/.ui.xml" <<'PY'
+    tap desc "Map layers"
+    tap_scrolling text "None"
+    back
+    shot 02f-map-none 4
+    tap desc "Map layers"
+    tap_scrolling text "Routes"
+    tap_scrolling text "3D location"
+    back
+}
+
+# Suite timeline: record a walk, the Timeline (dots, move a stretch), Questions, selecting, the account page.
+suite_timeline() {
+    # Record a short walk north along King George Boulevard, a fix every 2 seconds.
+    tap desc "Start recording"
+    for i in $(seq 0 24); do
+        lat=$(python3 -c "print(f'{49.1891 + $i * 0.00012:.6f}')")
+        adb emu geo fix -122.8490 "$lat" > /dev/null
+        sleep 2
+    done
+    shot 02-recording 2
+
+
+    # Give the trip detector the time the map suite spends before the Timeline.
+    sleep 45
+    tap desc "Timeline"
+    shot 03-timeline 5
+    # Dots on the Timeline map, then back to Routes.
+    tap text "Dots"
+    shot 03a-timeline-dots 4
+    # Move a stretch of dots: Move, drag the handle, snap to a road, then cancel (nothing saved).
+    read -r mx my <<< "$(centre_match prefix 'Move')"
+    if [ -n "${mx:-}" ]; then
+        adb shell input tap "$mx" "$my"
+        sleep 2
+        shot 03b-move-dots 1
+        read -r hx hy <<< "$(centre_match desc 'Drag to move these dots')"
+        if [ -n "${hx:-}" ]; then
+            adb shell input swipe "$hx" "$hy" $((hx + 160)) $((hy + 120)) 900
+            note "dragged the move handle"
+            sleep 1
+            shot 03c-moved-dots 1
+        else
+            note "MISSING the move handle"
+        fi
+        tap text "Snap to a road"
+        sleep 6
+        shot 03d-moved-snapped 1
+        tap text "Cancel"
+    else
+        note "MISSING the Move button"
+    fi
+    tap text "Routes"
+    tap text "Questions"
+    shot 04-questions 3
+    tap text "Trips"
+    sleep 2
+    # Long-press a stay: "Select…" starts selecting with it; the bar counts trips and stays.
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+    stay_xy=$(python3 -I - "$OUT/.ui.xml" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
 try:
     root = ET.parse(sys.argv[1]).getroot()
@@ -349,114 +378,130 @@ for node in root.iter("node"):
         print((x1 + x2) // 2, (y1 + y2) // 2)
         break
 PY
-)
-if [ -n "$stay_xy" ]; then
-    # shellcheck disable=SC2086
-    set -- $stay_xy
-    adb shell input swipe "$1" "$2" "$1" "$2" 900
-    note "long-pressed a stay at $stay_xy"
-    shot 04a-stay-menu 2
-    tap text "Select…"
-    shot 04b-stay-selected 3
-    tap desc "Stop selecting"
+    )
+    if [ -n "$stay_xy" ]; then
+        # shellcheck disable=SC2086
+        set -- $stay_xy
+        adb shell input swipe "$1" "$2" "$1" "$2" 900
+        note "long-pressed a stay at $stay_xy"
+        shot 04a-stay-menu 2
+        tap text "Select…"
+        shot 04b-stay-selected 3
+        tap desc "Stop selecting"
+        sleep 2
+    else
+        note "MISSING a \"Stayed here\" row to long-press"
+    fi
+
+    tap desc "Account"
+    shot 05-account 3
+    back
+}
+
+# Suite settings: Settings and every page inside it, Updates, About.
+suite_settings() {
+    # Settings: the short list, then every page inside it.
+    tap desc "Settings"
+    shot 06-settings 3
+    tap text "Look and feel"
+    shot 09b-settings-look 2
+    back
+    tap text "Recording"
+    shot 07-settings-recording 3
+    tap_scrolling text "Places"
+    shot 07c-settings-places 3
+    back
+    tap_scrolling text "Battery"
+    shot 08-settings-battery 3
+    tap text "Battery saver"
+    shot 09-battery-saver 2
+    tap text "User"
+    back
+    back
+    tap text "Map and trips"
+    sleep 1
+    shot 07d-settings-map-top 1
+    # The Recalculate 3D routes card (scrolled into view, not run).
+    read -r rx ry <<< "$(centre_of 'Recalculate everything')"
+    if [ -z "${rx:-}" ]; then adb shell input swipe 540 1700 540 700 300; sleep 1; fi
+    read -r rx ry <<< "$(centre_of 'Recalculate everything')"
+    [ -n "${rx:-}" ] || note "MISSING Recalculate everything"
+    shot 07b-settings-map 3
+    back
+    tap text "Map and trips"
+    tap text "Travel modes"
+    shot 07e-settings-modes 3
+    back
+    back
+    tap text "Insights"
+    shot 07f-settings-insights 2
+    back
+    tap_scrolling text "Permissions and data"
+    shot 07g-settings-permissions 3
+    back
+    tap_scrolling text "Updates"
+    shot 10-settings-updates 4
+    back
+
+    # About: folded features, the apps list and the credit at the bottom.
+    tap_scrolling text "About Location Ticker"
+    shot 10c-about 4
+    # "See all N features" slides up a sheet with every feature; back closes it.
+    xy=$(centre_match prefix "See all")
+    if [ -n "$xy" ]; then adb shell input tap $xy; note "tapped See all at $xy"; else note "MISSING \"See all\" features row"; fi
+    shot 10d-about-features 2
+    adb shell input swipe 540 1900 540 700 300
+    shot 10d2-about-features-scrolled 2
+    back
+    sleep 1
+    for i in 1 2 3 4 5 6; do adb shell input swipe 540 1800 540 300 300; done
+    shot 10e-about-bottom 4
+    back
+}
+
+# Suite more: record a walk, Insights, Profile, follow me, full screen, the widget, winter, What's new.
+suite_more() {
+    # Record a short walk north along King George Boulevard, a fix every 2 seconds.
+    tap desc "Start recording"
+    for i in $(seq 0 24); do
+        lat=$(python3 -c "print(f'{49.1891 + $i * 0.00012:.6f}')")
+        adb emu geo fix -122.8490 "$lat" > /dev/null
+        sleep 2
+    done
+    shot 02-recording 2
+
+
+    tap desc "Map"
     sleep 2
-else
-    note "MISSING a \"Stayed here\" row to long-press"
-fi
+    tap desc "Account"
+    sleep 1
+    tap text "Insights"
+    shot 11-insights 6
+    adb shell input swipe 540 1800 540 500 400
+    shot 12-insights-lower 2
+    adb shell input swipe 540 1800 540 500 400
+    shot 13-insights-bottom 2
+    back
 
-tap desc "Account"
-shot 05-account 3
-back
+    tap text "Profile"
+    shot 14-profile 6
+    # Areas: the map of explored squares, in red.
+    tap text "AREAS ›"
+    shot 14a-areas-map 6
+    back
+    # Breakdowns as a pie chart (the card is further down), then back to bars.
+    tap_scrolling desc "Show as a pie chart"
+    shot 14b-profile-pie 3
+    tap desc "Show as bars"
+    back
+    back
+    tap desc "Map"
+    shot 15-map-after 4
 
-# Settings: the short list, then every page inside it.
-tap desc "Settings"
-shot 06-settings 3
-tap text "Look and feel"
-shot 09b-settings-look 2
-back
-tap text "Recording"
-shot 07-settings-recording 3
-tap_scrolling text "Places"
-shot 07c-settings-places 3
-back
-tap_scrolling text "Battery"
-shot 08-settings-battery 3
-tap text "Battery saver"
-shot 09-battery-saver 2
-tap text "User"
-back
-back
-tap text "Map and trips"
-sleep 1
-shot 07d-settings-map-top 1
-# The Recalculate 3D routes card (scrolled into view, not run).
-read -r rx ry <<< "$(centre_of 'Recalculate everything')"
-if [ -z "${rx:-}" ]; then adb shell input swipe 540 1700 540 700 300; sleep 1; fi
-read -r rx ry <<< "$(centre_of 'Recalculate everything')"
-[ -n "${rx:-}" ] || note "MISSING Recalculate everything"
-shot 07b-settings-map 3
-back
-tap text "Map and trips"
-tap text "Travel modes"
-shot 07e-settings-modes 3
-back
-back
-tap text "Insights"
-shot 07f-settings-insights 2
-back
-tap_scrolling text "Permissions and data"
-shot 07g-settings-permissions 3
-back
-tap_scrolling text "Updates"
-shot 10-settings-updates 4
-back
-
-# About: folded features, the apps list and the credit at the bottom.
-tap_scrolling text "About Location Ticker"
-shot 10c-about 4
-# "See all N features" slides up a sheet with every feature; back closes it.
-xy=$(centre_match prefix "See all")
-if [ -n "$xy" ]; then adb shell input tap $xy; note "tapped See all at $xy"; else note "MISSING \"See all\" features row"; fi
-shot 10d-about-features 2
-adb shell input swipe 540 1900 540 700 300
-shot 10d2-about-features-scrolled 2
-back
-sleep 1
-for i in 1 2 3 4 5 6; do adb shell input swipe 540 1800 540 300 300; done
-shot 10e-about-bottom 4
-back
-
-tap desc "Map"
-sleep 2
-tap desc "Account"
-sleep 1
-tap text "Insights"
-shot 11-insights 6
-adb shell input swipe 540 1800 540 500 400
-shot 12-insights-lower 2
-adb shell input swipe 540 1800 540 500 400
-shot 13-insights-bottom 2
-back
-
-tap text "Profile"
-shot 14-profile 6
-# Areas: the map of explored squares, in red.
-tap text "AREAS ›"
-shot 14a-areas-map 6
-back
-# Breakdowns as a pie chart (the card is further down), then back to bars.
-tap_scrolling desc "Show as a pie chart"
-shot 14b-profile-pie 3
-tap desc "Show as bars"
-back
-back
-tap desc "Map"
-shot 15-map-after 4
-
-# Follow me: long-press the location button (its description starts "Go to my latest position" or "Turn map").
-adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
-read -r fx fy <<< "$(python3 -I - "$OUT/.ui.xml" <<'PY'
+    # Follow me: long-press the location button (its description starts "Go to my latest position" or "Turn map").
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+    read -r fx fy <<< "$(python3 -I - "$OUT/.ui.xml" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
 try:
     root = ET.parse(sys.argv[1]).getroot()
@@ -469,64 +514,75 @@ for node in root.iter("node"):
         print((x1 + x2) // 2, (y1 + y2) // 2)
         break
 PY
-)"
-if [ -n "${fx:-}" ]; then
-    adb shell input swipe "$fx" "$fy" "$fx" "$fy" 900
-    note "long-pressed the location button (follow me)"
-    shot 15a-follow 4
-    adb shell input swipe 540 1000 300 1000 300
-    note "dragged the map while following (it should keep following)"
-    shot 15b-follow-drag 6
-    adb shell input swipe "$fx" "$fy" "$fx" "$fy" 900
-    note "long-pressed it again to stop following"
-else
-    note "MISSING the location button for follow me"
-fi
+    )"
+    if [ -n "${fx:-}" ]; then
+        adb shell input swipe "$fx" "$fy" "$fx" "$fy" 900
+        note "long-pressed the location button (follow me)"
+        shot 15a-follow 4
+        adb shell input swipe 540 1000 300 1000 300
+        note "dragged the map while following (it should keep following)"
+        shot 15b-follow-drag 6
+        adb shell input swipe "$fx" "$fy" "$fx" "$fy" 900
+        note "long-pressed it again to stop following"
+    else
+        note "MISSING the location button for follow me"
+    fi
 
-# Full screen: only the compass, location, zoom, layers and full-screen buttons stay; the second shot is taken
-# mid-animation to catch the controls flying out.
-tap desc "Full screen"
-sleep 0.15
-adb exec-out screencap -p > "$OUT/16a-fullscreen-moving.png"
-shot 16-fullscreen 2
-tap desc "Exit full screen"
-shot 17-fullscreen-exit 2
+    # Full screen: only the compass, location, zoom, layers and full-screen buttons stay; the second shot is taken
+    # mid-animation to catch the controls flying out.
+    tap desc "Full screen"
+    sleep 0.15
+    adb exec-out screencap -p > "$OUT/16a-fullscreen-moving.png"
+    shot 16-fullscreen 2
+    tap desc "Exit full screen"
+    shot 17-fullscreen-exit 2
 
-# The widget itself can't be placed here; ask for a refresh so its drawing code runs.
-adb shell am broadcast -a android.appwidget.action.APPWIDGET_UPDATE -n "$PKG/.widget.FollowWidget" > /dev/null 2>&1
-sleep 3
+    # The widget itself can't be placed here; ask for a refresh so its drawing code runs.
+    adb shell am broadcast -a android.appwidget.action.APPWIDGET_UPDATE -n "$PKG/.widget.FollowWidget" > /dev/null 2>&1
+    sleep 3
 
-# 1.x (2026-12-22): the winter switch, then What's new after an update (short, then all the notes). Pretends the
-# last version seen was 1.0.0 and opens the app again.
-adb shell am force-stop "$PKG"; sleep 1
-adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
-sleep 3
-shot 90-home-dock 2
-tap desc "Settings"
-tap_scrolling text "Look and feel"
-winter_state() {
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-    adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep 'text="Winter' -B6 | grep 'checkable="true"' | grep -o ' checked="[a-z]*"' | tail -n1
+    # 1.x (2026-12-22): the winter switch, then What's new after an update (short, then all the notes). Pretends the
+    # last version seen was 1.0.0 and opens the app again.
+    adb shell am force-stop "$PKG"; sleep 1
+    adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+    sleep 3
+    shot 90-home-dock 2
+    tap desc "Settings"
+    tap_scrolling text "Look and feel"
+    winter_state() {
+        adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+        adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep 'text="Winter' -B6 | grep 'checkable="true"' | grep -o ' checked="[a-z]*"' | tail -n1
+    }
+    WINTER_BEFORE=$(winter_state)
+    tap_scrolling text "Winter"
+    shot 91-winter-switched 2
+    WINTER_AFTER=$(winter_state)
+    if [ -n "$WINTER_BEFORE" ] && [ "$WINTER_BEFORE" != "$WINTER_AFTER" ]; then
+        note "Winter row tap flipped the switch ($WINTER_BEFORE -> $WINTER_AFTER)"
+    else
+        note "MISSING Winter switch flip on row tap ($WINTER_BEFORE -> $WINTER_AFTER)"
+    fi
+    tap_scrolling text "Winter"
+    shot 92-winter-back 2
+    adb shell am force-stop "$PKG"; sleep 1
+    adb shell "run-as $PKG sed -i 's|name=\"last_seen_version\">[^<]*<|name=\"last_seen_version\">1.0.0<|' shared_prefs/ticker.xml"
+    adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+    shot 93-whats-new-short 6
+    tap text "All the notes"
+    shot 94-whats-new-all 3
+    tap text "Got it"
+    shot 95-after-whats-new 2
 }
-WINTER_BEFORE=$(winter_state)
-tap_scrolling text "Winter"
-shot 91-winter-switched 2
-WINTER_AFTER=$(winter_state)
-if [ -n "$WINTER_BEFORE" ] && [ "$WINTER_BEFORE" != "$WINTER_AFTER" ]; then
-    note "Winter row tap flipped the switch ($WINTER_BEFORE -> $WINTER_AFTER)"
-else
-    note "MISSING Winter switch flip on row tap ($WINTER_BEFORE -> $WINTER_AFTER)"
-fi
-tap_scrolling text "Winter"
-shot 92-winter-back 2
-adb shell am force-stop "$PKG"; sleep 1
-adb shell "run-as $PKG sed -i 's|name=\"last_seen_version\">[^<]*<|name=\"last_seen_version\">1.0.0<|' shared_prefs/ticker.xml"
-adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
-shot 93-whats-new-short 6
-tap text "All the notes"
-shot 94-whats-new-all 3
-tap text "Got it"
-shot 95-after-whats-new 2
+
+case "$SUITE" in
+    map) suite_map ;;
+    timeline) suite_timeline ;;
+    settings) suite_settings ;;
+    more) suite_more ;;
+    all) suite_map; suite_timeline; suite_settings; suite_more ;;
+    *) note "Unknown suite: $SUITE"; exit 2 ;;
+esac
+
 
 kill "$REC" 2> /dev/null
 wait "$REC" 2> /dev/null
