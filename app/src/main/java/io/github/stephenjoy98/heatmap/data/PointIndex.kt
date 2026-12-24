@@ -129,7 +129,7 @@ object PointIndex {
     private fun load(store: PointStore): Snapshot {
         val b = Builder(maxOf(1024, store.pointCount().toInt() + 1024))
         b.readAfter(store, Long.MIN_VALUE)
-        return b.build(store.snappedTripIds())
+        return b.build(store.snappedTripIds().toHashSet())
     }
 
     /** New dots after the last one held; null if the count doesn't add up (then everything is read again). */
@@ -137,7 +137,7 @@ object PointIndex {
         val b = Builder(old)
         b.readAfter(store, if (old.size == 0) Long.MIN_VALUE else old.time[old.size - 1])
         if (b.size.toLong() != store.pointCount()) return null
-        return b.build(store.snappedTripIds())
+        return b.build(store.snappedTripIds().toHashSet())
     }
 
     /** Grows arrays in place; a snapshot already handed out only reads up to its own size. */

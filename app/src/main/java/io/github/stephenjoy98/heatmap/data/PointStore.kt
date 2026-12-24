@@ -796,11 +796,6 @@ class PointStore private constructor(context: Context) :
             n
         }
 
-    /** Trips drawn from a road- or track-matched shape instead of their dots. */
-    fun snappedTripIds(): Set<Long> =
-        readableDatabase.rawQuery("SELECT trip_id FROM trip_paths WHERE poly IS NOT NULL", null)
-            .use { c -> buildSet { while (c.moveToNext()) add(c.getLong(0)) } }
-
     /** How many dots there are (deleted ones are in their own table). */
     fun pointCount(): Long = long("SELECT COUNT(*) FROM points")
 
