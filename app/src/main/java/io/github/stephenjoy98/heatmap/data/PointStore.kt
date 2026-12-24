@@ -360,14 +360,28 @@ class PointStore private constructor(context: Context) :
         }
     }
 
-    private fun changed() = _changes.update { it + 1 }
+    private val _edits = java.util.concurrent.atomic.AtomicLong()
+
+    /**
+     * Bumps on every change except a new dot added by [insert] (the recorder's dots always come last in time), so
+     * [PointIndex] can tell "a few new dots at the end" (read just those) from edits that need a full reload.
+     */
+    val edits: Long get() = _edits.get()
+
+    private fun changed() {
+        _edits.incrementAndGet()
+        _changes.update { it + 1 }
+    }
+
+    /** A new dot at the end of the history: [PointIndex] only has to read the dots after the last one it holds. */
+    private fun appended() = _changes.update { it + 1 }
 
     // ---- Points ----
 
     /** Returns false if a point with the same timestamp already exists. */
     fun insert(p: LocationPoint): Boolean {
         val id = writableDatabase.insertWithOnConflict("points", null, p.toValues(), SQLiteDatabase.CONFLICT_IGNORE)
-        if (id != -1L) changed()
+        if (id != -1L) appended()
         return id != -1L
     }
 
@@ -763,6 +777,27 @@ class PointStore private constructor(context: Context) :
         baselineCache = now to value
         return value
     }
+
+    /**
+     * For [PointIndex]: up to [limit] dots recorded after [after], oldest first, as (time, lat, lon, interval_ms,
+     * trip_id, mode). Read in pages by time (the unique time index) so each page fits one cursor window: a single
+     * big cursor makes Android re-run and re-sort the whole query every time the window refills.
+     */
+    fun readIndexPage(after: Long, limit: Int, block: (Long, Double, Double, Int, Long, Int) -> Unit): Int =
+        readableDatabase.rawQuery(
+            "SELECT time, lat, lon, interval_ms, trip_id, mode FROM points WHERE time > $after ORDER BY time LIMIT $limit",
+            null,
+        ).use { c ->
+            var n = 0
+            while (c.moveToNext()) {
+                block(c.getLong(0), c.getDouble(1), c.getDouble(2), c.getInt(3), c.getLong(4), c.getInt(5))
+                n++
+            }
+            n
+        }
+
+    /** How many dots there are (deleted ones are in their own table). */
+    fun pointCount(): Long = long("SELECT COUNT(*) FROM points")
 
     /** Points in time order; with [skipSnapped], leaves out trips that have a road-snapped shape. */
     fun tracksIn(box: GeoBox, modes: Set<TravelMode>, skipSnapped: Boolean = false): TrackData =

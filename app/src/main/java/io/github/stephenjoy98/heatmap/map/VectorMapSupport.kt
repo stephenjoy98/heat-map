@@ -475,9 +475,13 @@ class TileLayerRenderer(source: TileBitmapSource, alpha: Float, private val onTi
         paint.alpha = (alpha.coerceIn(0f, 1f) * 255).toInt()
     }
 
+    /**
+     * Marks every tile out of date; each is drawn again and swapped in when ready. Tiles already being drawn are
+     * left to finish (not asked for twice): their results still go in and are redrawn after. Throwing them away
+     * meant a tile slower than the time between refreshes (zoomed out, while recording) never appeared at all.
+     */
     fun refresh() {
         generation++
-        pending.clear()
     }
 
     /**
@@ -596,14 +600,15 @@ class TileLayerRenderer(source: TileBitmapSource, alpha: Float, private val onTi
         executor.execute {
             // Scrolled or zoomed away before its turn: skip it (it's asked for again if it comes back).
             if (key !in wanted) {
-                main.post { if (gen == generation) pending -= key }
+                main.post { pending -= key }
                 return@execute
             }
             val bitmap = runCatching { src.render(x, y, zoom) }.getOrNull()
             main.post {
-                if (gen != generation) return@post
                 pending -= key
-                cache.put(key, Entry(bitmap, gen))
+                // An out-of-date result still beats nothing (or an older one); draw() asks for a fresh one next.
+                val have = cache.get(key)
+                if (have == null || have.generation <= gen) cache.put(key, Entry(bitmap, gen))
                 onTileReady()
             }
         }

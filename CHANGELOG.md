@@ -10,6 +10,15 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.81.3] - 2026-12-24
+
+### Fixed
+
+- **The heatmap loads much faster**, most of all zoomed out. While recording, the map redrew its heat every 15
+  seconds and threw away tiles that hadn't finished by then, so zoomed out (where one tile takes longest) the
+  heat could take a long time to show, or never show. Tiles now always finish and go in, and they're drawn from a
+  copy of your dots kept in memory instead of each one reading the database (Fog too).
+
 ## [2.81.2] - 2026-12-23
 
 ### Changed
