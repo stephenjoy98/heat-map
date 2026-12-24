@@ -136,6 +136,14 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 - **Android SDK at /opt/android-sdk** (installed 2026-12-09): `./gradlew --no-daemon -q assembleDebug` builds locally
   (local.properties `sdk.dir=/opt/android-sdk`, ~5 min). There's still no emulator (no KVM), so CI's screenshots are the UI check.
+- **Fast CI and progress in chat (user, 2026-12-24: "Apply the same CI setup to all other apps and all chats in the
+  future")**: the workflow follows app-common's `docs/CI.md`: `build` (debug only on branches, release too on main) ‖
+  `unit-tests` ‖ the emulator smoke test as a matrix of suites (map, timeline, settings, more; `tools/emulator-smoke.sh <apk> <version>
+  <out> <suite>`, `all` runs every one) on a cached emulator snapshot → `screenshots` merges them onto ci-screenshots
+  (steps.txt has a section per suite); `publish` on main after build + unit-tests. Docs-only pushes skip the emulator,
+  a newer push cancels an older branch run, gradle.properties turns on the build and configuration caches. New taps go
+  in the suite they belong to. Every progress update in chat starts with `▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱ 57% · about 4 min left`
+  (CI: `python3 -I app-common/tools/ci_progress.py <owner/repo> <branch>`).
 - (Older note) **No Android SDK locally.** CI (`.github/workflows/android.yml`, builds assembleDebug + assembleRelease
   and uploads `location-ticker-<version>-apk`; on main it publishes a release with `location-ticker-X.Y.Z.apk` +
   `-debug.apk`. **Since 2.33.0 every push is a beta** (pre-release `vX.Y.Z-beta.<run>`, newest 3 kept, notes = changes
