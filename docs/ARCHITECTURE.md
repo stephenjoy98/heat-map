@@ -77,6 +77,10 @@ Heat is drawn on the phone in tiles (`TileOverlayView` + `HeatRenderer`: Fire, I
 4-point matrix so it follows tilt. 3D routes (`Route3d`, `RouteBundle`, `Route3dTracks`) raise matched trips by
 their height. `MapCamera` carries camera commands and state between Compose and the map.
 
+Tiles read your dots from `data/PointIndex`, an in-memory copy of every dot (read once in time-keyed pages, then
+only new dots; any edit reloads it), never from SQLite per tile: zoomed out, a tile covers most of the history.
+`TileLayerRenderer` keeps one render per tile in flight and keeps showing older tiles until fresh ones land.
+
 ## Adding a feature
 
 1. Code it (mockup approved first for UI).

@@ -3,21 +3,28 @@ package io.github.stephenjoy98.heatmap.map
 import android.util.LruCache
 import io.github.stephenjoy98.heatmap.data.GeoBox
 import io.github.stephenjoy98.heatmap.data.GridData
+import io.github.stephenjoy98.heatmap.data.PointIndex
 import io.github.stephenjoy98.heatmap.data.Polyline
 import io.github.stephenjoy98.heatmap.data.PointStore
 import io.github.stephenjoy98.heatmap.data.Prefs
 import io.github.stephenjoy98.heatmap.data.TrackRules
 import io.github.stephenjoy98.heatmap.data.TravelMode
 
-/** Your own recorded points, limited to the travel modes being shown. */
+/**
+ * Your own recorded points, limited to the travel modes being shown. Dots come from the in-memory [PointIndex]
+ * (one quick scan per tile) rather than SQLite queries per tile, which were too slow zoomed out.
+ */
 class OwnTracks(private val store: PointStore, private val modes: Set<TravelMode>) : TrackSource {
-    override fun count(box: GeoBox) = store.countIn(box, modes)
+    private fun index() = PointIndex.snapshot(store)
+    private fun ids() = PointIndex.modeIds(modes)
+
+    override fun count(box: GeoBox) = index().count(box, ids())
 
     override fun forEachTrack(box: GeoBox, block: (DoubleArray, DoubleArray, Int, Int) -> Unit) {
         val smooth = Prefs.smoothRoutes.value
         val snapped = Prefs.snapToRoads.value
         // Trips matched to roads are drawn from their snapped shape; everything else from the recorded points.
-        val t = store.tracksIn(box, modes, skipSnapped = snapped)
+        val t = index().tracks(box, ids(), skipSnapped = snapped)
         var start = 0
         for (i in 1..t.size) {
             val ends = i == t.size || TrackRules.isBreak(
@@ -50,9 +57,9 @@ class OwnTracks(private val store: PointStore, private val modes: Set<TravelMode
         private val snappedCache = LruCache<String, Pair<DoubleArray, DoubleArray>>(2000)
     }
 
-    override fun grid(box: GeoBox, cellLat: Double, cellLon: Double): GridData = store.gridIn(box, cellLat, cellLon, modes)
+    override fun grid(box: GeoBox, cellLat: Double, cellLon: Double): GridData = index().grid(box, cellLat, cellLon, ids())
 
-    override fun forEachStay(box: GeoBox, block: (Double, Double, Double) -> Unit) = store.forEachStayDot(box, modes, block)
+    override fun forEachStay(box: GeoBox, block: (Double, Double, Double) -> Unit) = index().forEachStay(box, ids(), block)
 }
 
 /** A friend's shared routes (no timestamps; each route is already continuous). */

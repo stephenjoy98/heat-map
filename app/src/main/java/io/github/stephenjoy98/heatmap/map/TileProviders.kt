@@ -48,7 +48,9 @@ class FogTiles(
         val query = io.github.stephenjoy98.heatmap.data.GeoBox(box.north + padLat, box.south - padLat, box.east + padLon, box.west - padLon)
         val cellLat = (box.north - box.south) / sizePx * cellPx
         val cellLon = (box.east - box.west) / sizePx * cellPx
-        val grid = store.gridIn(query, cellLat, cellLon, modes)
+        // From the in-memory copy of the dots: a database query per tile was too slow zoomed out.
+        val index = io.github.stephenjoy98.heatmap.data.PointIndex
+        val grid = index.snapshot(store).grid(query, cellLat, cellLon, index.modeIds(modes))
         val top = TileMath.mercY(box.north)
         val sy = sizePx / (top - TileMath.mercY(box.south))
         val sx = sizePx / (box.east - box.west)
