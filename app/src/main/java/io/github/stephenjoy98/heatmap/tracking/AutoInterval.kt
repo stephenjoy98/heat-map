@@ -11,11 +11,15 @@ import io.github.stephenjoy98.heatmap.data.PowerProfile
  */
 object AutoInterval {
     const val VEHICLE_SEC = 1
+    /** In a plane: no streets to trace, and a long flight at one dot a second would be tens of thousands of dots. */
+    const val PLANE_SEC = 5
     const val CYCLE_SEC = 2
     const val WALK_SEC = 3
     const val UNKNOWN_SEC = 5
     const val STILL_SEC = 15
     const val LONG_STILL_SEC = 60
+
+    private const val PLANE_MPS = 100f
 
     private const val STILL_AFTER_MS = 3 * 60_000L
     private const val LONG_STILL_AFTER_MS = 20 * 60_000L
@@ -27,6 +31,7 @@ object AutoInterval {
     fun choose(activity: Int, speedMps: Float?, stillForMs: Long, profile: PowerProfile = PowerProfile.USER): Int {
         val speed = speedMps ?: -1f
         return when {
+            speed > PLANE_MPS -> maxOf(profile.vehicleSec, PLANE_SEC)
             activity == DetectedActivity.IN_VEHICLE || speed > 8f -> profile.vehicleSec
             activity == DetectedActivity.ON_BICYCLE || speed > 3f -> profile.cycleSec
             activity == DetectedActivity.WALKING || activity == DetectedActivity.RUNNING ||

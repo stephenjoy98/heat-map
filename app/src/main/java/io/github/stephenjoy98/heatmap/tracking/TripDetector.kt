@@ -22,7 +22,8 @@ import com.google.android.gms.location.DetectedActivity
 /**
  * Splits finished stretches of recording into trips and works out how each was travelled, from Android's
  * activity recognition plus speed. When it can't tell (any vehicle trip could be driving, a car share or
- * transit; slow "cycling" could be traffic), the trip is flagged so the Insights page asks the user.
+ * transit; slow "cycling" could be traffic), the trip is flagged so the Insights page asks the user. Trips faster than
+ * any drive (flights and fast trains) are always asked about, unless you picked the mode or answered for the same route.
  */
 object TripDetector {
     const val QUESTIONS_CHANNEL_ID = "questions"
@@ -32,6 +33,13 @@ object TripDetector {
     private const val SPIKE_LOOKBACK_MS = 24 * 60 * 60_000L
     private const val MIN_SEGMENT_METERS = 150.0
     private const val MIN_TRIP_METERS = 250.0
+    private const val MAX_PENDING = 20_000
+    // Faster than ~200 km/h for 5 km is a flight or a fast train; faster than ~360 km/h for 5 km is a flight.
+    private const val FAST_MPS = 55.0
+    private const val FLIGHT_MPS = 100.0
+    private const val FAST_METERS = 5_000.0
+    // The longest stretch without a fix a fast train could plausibly cover.
+    private const val FLIGHT_GAP_METERS = 300_000.0
 
     private enum class Kind { STILL, WALK, CYCLE, VEHICLE }
 
@@ -42,19 +50,34 @@ object TripDetector {
         removeSpikes(store, now)
         var questions = 0
         while (true) {
-            val pts = store.pendingPoints()
+            val pts = store.pendingPoints(MAX_PENDING)
             if (pts.isEmpty()) break
             var start = 0
             var progressed = false
+            // A flight can start at a dot that was already filed (you waited at the gate) before the phone lost signal.
+            val before = store.pointBefore(pts.first().time)?.takeIf { isFastGap(it.first, pts.first()) }
             for (i in 1..pts.size) {
-                val ended = i == pts.size || isBreak(pts[i - 1], pts[i])
+                val ended = i == pts.size ||
+                    TrackRules.isBreakAt(i, pts.size, { pts[it].time }, { pts[it].lat }, { pts[it].lon }, { pts[it].intervalMs })
                 if (!ended) continue
                 val run = pts.subList(start, i)
                 val last = run.last()
                 // The newest run may still be going; wait until it can no longer be continued.
-                val complete = i < pts.size || now - last.time > TrackRules.maxGapMs(last.intervalMs)
+                val flying = Prefs.tracking.value && pts.size < MAX_PENDING && run.size >= 2 && speed(run[run.size - 2], last) > FAST_MPS
+                // Signal lost in the air: hold on for the landing, so it's one trip.
+                val patience = if (flying) TrackRules.FAST_GAP_MS else TrackRules.maxGapMs(last.intervalMs)
+                val complete = i < pts.size || now - last.time > patience
                 if (!complete) break
-                questions += processRun(store, run)
+                if (start == 0 && before != null) {
+                    questions += processRun(store, listOf(before.first) + run)
+                    // The trip it came from (the ride to the airport) ends a dot earlier now.
+                    if (before.second > 0) {
+                        val gone = store.recomputeTrip(before.second)
+                        if (gone.isNotEmpty()) Prefs.setPendingRouteDeletes(Prefs.pendingRouteDeletes + gone)
+                    }
+                } else {
+                    questions += processRun(store, run)
+                }
                 progressed = true
                 start = i
             }
@@ -79,11 +102,21 @@ object TripDetector {
         Prefs.spikesCleaned = true
     }
 
-    private fun isBreak(a: PendingPoint, b: PendingPoint) =
-        TrackRules.isBreak(a.time, a.lat, a.lon, b.time, b.lat, b.lon, b.intervalMs)
+    private fun isFastGap(a: PendingPoint, b: PendingPoint) =
+        b.time - a.time > TrackRules.maxGapMs(b.intervalMs) && TrackRules.isFastGap(a.time, a.lat, a.lon, b.time, b.lat, b.lon)
+
+    private fun meters(a: PendingPoint, b: PendingPoint) = TrackRules.distanceMeters(a.lat, a.lon, b.lat, b.lon)
+
+    /** Metres per second from [a] to [b]. */
+    private fun speed(a: PendingPoint, b: PendingPoint): Double {
+        val seconds = (b.time - a.time) / 1000.0
+        return if (seconds > 0) meters(a, b) / seconds else 0.0
+    }
 
     private fun processRun(store: PointStore, run: List<PendingPoint>): Int {
-        if (run.size < MIN_SEGMENT_POINTS) {
+        // Silences covered by plane: the two dots either side are the flight, however slow the ones around them.
+        val gaps = (1 until run.size).filter { isFastGap(run[it - 1], run[it]) }.toSet()
+        if (run.size < MIN_SEGMENT_POINTS && gaps.isEmpty()) {
             store.markNoTrip(run.map { it.id })
             return 0
         }
@@ -101,6 +134,11 @@ object TripDetector {
             val window = (maxOf(0, i - 2)..minOf(run.size - 1, i + 2)).map { raw[it] }
             window.groupingBy { it }.eachCount().maxByOrNull { it.value }!!.key
         }
+        for (g in gaps) {
+            kinds[g - 1] = Kind.VEHICLE
+            kinds[g] = Kind.VEHICLE
+        }
+        fun crossesGap(seg: List<Int>) = (1 until seg.size).any { seg[it] in gaps }
 
         // Group into same-kind segments, folding tiny ones into their neighbour.
         val segments = mutableListOf<MutableList<Int>>()
@@ -116,7 +154,7 @@ object TripDetector {
             merged = false
             for (s in segments.indices) {
                 val seg = segments[s]
-                if (seg.size < MIN_SEGMENT_POINTS || length(run, seg) < MIN_SEGMENT_METERS) {
+                if (!crossesGap(seg) && (seg.size < MIN_SEGMENT_POINTS || length(run, seg) < MIN_SEGMENT_METERS)) {
                     val target = if (s > 0) segments[s - 1] else segments[s + 1]
                     if (s > 0) target.addAll(seg) else target.addAll(0, seg)
                     segments.removeAt(s)
@@ -129,7 +167,7 @@ object TripDetector {
         var questions = 0
         for (seg in segments) {
             val ids = seg.map { run[it].id }
-            val kind = kinds[seg[seg.size / 2]].let { mid ->
+            val kind = if (crossesGap(seg)) Kind.VEHICLE else kinds[seg[seg.size / 2]].let { mid ->
                 // After merging, use the segment's majority kind.
                 seg.map { kinds[it] }.groupingBy { it }.eachCount().maxByOrNull { e -> e.value }?.key ?: mid
             }
@@ -184,10 +222,31 @@ object TripDetector {
                 Decision(TravelMode.CYCLE, maxOf(0.3f, bike), ask = bike < 0.3f)
             }
             else -> {
+                if (isFast(pts)) return decideFast(store, pts, first, last)
                 learnedMode(store, pts, first, last)?.let { return Decision(it, 0.8f, ask = false) }
                 Decision(store.mostCommonVehicleMode() ?: TravelMode.DRIVE, 0.4f, ask = true)
             }
         }
+    }
+
+    /** Whether a trip went faster than any drive for a good stretch. */
+    private fun isFast(pts: List<PendingPoint>): Boolean =
+        (1 until pts.size).any { isFastGap(pts[it - 1], pts[it]) } || metersAbove(pts, FAST_MPS) >= FAST_METERS
+
+    private fun metersAbove(pts: List<PendingPoint>, mps: Double): Double =
+        (1 until pts.size).sumOf { if (speed(pts[it - 1], pts[it]) > mps) meters(pts[it - 1], pts[it]) else 0.0 }
+
+    /** A flight or a fast train: what you said for the same route before, else ask, starting on the likelier one. */
+    private fun decideFast(store: PointStore, pts: List<PendingPoint>, first: PendingPoint, last: PendingPoint): Decision {
+        learnedMode(store, pts, first, last)
+            ?.takeIf { it.kind == TravelMode.Kind.AIR || it.kind == TravelMode.Kind.TRACK }
+            ?.let { return Decision(it, 0.8f, ask = false) }
+        val flight = TravelMode.entries.firstOrNull { it.kind == TravelMode.Kind.AIR }
+        val train = TravelMode.entries.firstOrNull { it.kind == TravelMode.Kind.TRACK && it.label.equals("train", ignoreCase = true) }
+        val flown = metersAbove(pts, FLIGHT_MPS) >= FAST_METERS ||
+            (1 until pts.size).any { isFastGap(pts[it - 1], pts[it]) && meters(pts[it - 1], pts[it]) > FLIGHT_GAP_METERS }
+        val guess = (if (flown) flight else train ?: flight) ?: store.mostCommonVehicleMode() ?: TravelMode.DRIVE
+        return Decision(guess, 0.4f, ask = true)
     }
 
     /**

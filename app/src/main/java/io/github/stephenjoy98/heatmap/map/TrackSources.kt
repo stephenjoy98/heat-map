@@ -7,6 +7,7 @@ import io.github.stephenjoy98.heatmap.data.PointIndex
 import io.github.stephenjoy98.heatmap.data.Polyline
 import io.github.stephenjoy98.heatmap.data.PointStore
 import io.github.stephenjoy98.heatmap.data.Prefs
+import io.github.stephenjoy98.heatmap.data.TrackData
 import io.github.stephenjoy98.heatmap.data.TrackRules
 import io.github.stephenjoy98.heatmap.data.TravelMode
 
@@ -27,9 +28,9 @@ class OwnTracks(private val store: PointStore, private val modes: Set<TravelMode
         val t = index().tracks(box, ids(), skipSnapped = snapped)
         var start = 0
         for (i in 1..t.size) {
-            val ends = i == t.size || TrackRules.isBreak(
-                t.time[i - 1], t.lat[i - 1], t.lon[i - 1], t.time[i], t.lat[i], t.lon[i], t.intervalMs[i],
-            )
+            val ends = i == t.size ||
+                TrackRules.isBreakAt(i, t.size, { t.time[it] }, { t.lat[it] }, { t.lon[it] }, { t.intervalMs[it] }) ||
+                leftOut(t, i)
             if (ends) {
                 if (smooth && i - start >= 3) {
                     val (la, lo) = Smoothing.smooth(t.lat, t.lon, start, i)
@@ -47,6 +48,16 @@ class OwnTracks(private val store: PointStore, private val modes: Set<TravelMode
         }
     }
 
+    /** Whether dots outside the box (or of other modes) lie between dots [i] - 1 and [i], far enough apart to show. */
+    private fun leftOut(t: TrackData, i: Int): Boolean {
+        val index = t.index ?: return false
+        return index[i] != index[i - 1] + 1 &&
+            TrackRules.distanceMeters(t.lat[i - 1], t.lon[i - 1], t.lat[i], t.lon[i]) > LEFT_OUT_M
+    }
+
+    override fun forEachLongHop(box: GeoBox, block: (Double, Double, Double, Double) -> Unit) =
+        index().forEachLongHop(box, ids(), block)
+
     private fun decode(poly: String): Pair<DoubleArray, DoubleArray> {
         val pts = Polyline.decode(poly)
         val n = pts.size / 2
@@ -54,6 +65,7 @@ class OwnTracks(private val store: PointStore, private val modes: Set<TravelMode
     }
 
     companion object {
+        private const val LEFT_OUT_M = 1_000.0
         private val snappedCache = LruCache<String, Pair<DoubleArray, DoubleArray>>(2000)
     }
 

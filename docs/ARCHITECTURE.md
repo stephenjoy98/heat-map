@@ -64,9 +64,11 @@ follow me on/off, Recalculate everything done). There's no switch: it follows th
    automatic (`AutoInterval`: vehicle 1 s, cycle 2 s, walk 3 s, unknown 5 s, still 15 s, long still 60 s), shaped by
    the battery profile (`PowerProfile`), saved places (`SavedPlaces`, `PlaceFences`) and Follow me (`FollowMode`,
    every second with GPS).
-2. Fixes worse than the accuracy limit and GPS jumps are dropped; altitude is stored above sea level (`Geoid`).
+2. Fixes worse than the accuracy limit and GPS jumps are dropped (a leap is kept when GPS's own speed or the next fix
+   confirms it: `TrackRules.isRealSpeed`, for flights and fast trains); altitude is stored above sea level (`Geoid`).
 3. `PointStore` saves the dot (with the current travel mode, if one was picked); `TripDetector` groups dots into
-   trips and stays and guesses the mode (learning from earlier answers, `RouteSimilarity`).
+   trips and stays and guesses the mode (learning from earlier answers, `RouteSimilarity`). `TrackRules` decides which
+   dots are one route, including across a flight without GPS; its tests are in `app/src/test`.
 4. `RoadSnapper` (work `snap-roads`) matches trips to roads with Valhalla, or to rails/ferries with `TrackSnapper`,
    storing the drawn path in `trip_paths` and asking "which road?" in the Timeline's Questions tab when unsure.
 

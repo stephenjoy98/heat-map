@@ -65,6 +65,8 @@ class LocationTickerService : Service() {
     private var lastSavedLon = 0.0
     // Fixes skipped in a row as GPS jumps (see record).
     private var jumpsInRow = 0
+    /** The fix skipped last as a GPS jump, until one is saved: the next one shows whether it was real travel. */
+    private var lastSkipped: Location? = null
     private var lastDetectedAt = 0L
     private var lastBatteryAt = 0L
 
@@ -218,16 +220,20 @@ class LocationTickerService : Service() {
         if (location.time - lastSavedAt < intervalMs * 9 / 10) return
         // A fix that leaps further than anything could travel since the last one is a GPS jump (common at
         // speed, near tall buildings and under bridges): skip it, so routes don't break or sprout spikes. If
-        // fixes keep landing far away, the phone really is somewhere else, so they're kept again.
+        // fixes keep landing far away, the phone really is somewhere else, so they're kept again. A plane or a fast
+        // train is as quick as a small jump, but GPS measures its speed and the next fix goes on the same way.
         val dt = (location.time - lastSavedAt) / 1000.0
         if (lastSavedAt > 0 && dt in 0.0..JUMP_WINDOW_SEC && jumpsInRow < MAX_JUMPS_SKIPPED) {
             val meters = TrackRules.distanceMeters(lastSavedLat, lastSavedLon, location.latitude, location.longitude)
-            if (meters > JUMP_MIN_M && meters / dt.coerceAtLeast(1.0) > JUMP_SPEED_MPS) {
+            val speed = meters / dt.coerceAtLeast(1.0)
+            if (meters > JUMP_MIN_M && speed > JUMP_SPEED_MPS && !isRealTravel(location, speed)) {
                 jumpsInRow++
+                lastSkipped = location
                 return
             }
         }
         jumpsInRow = 0
+        lastSkipped = null
 
         val saved = store.insert(
             LocationPoint(
@@ -294,6 +300,16 @@ class LocationTickerService : Service() {
 
         getSystemService(NotificationManager::class.java)
             .notify(NOTIFICATION_ID, buildNotification(location))
+    }
+
+    /** See [TrackRules.isRealSpeed]. */
+    private fun isRealTravel(location: Location, speed: Double): Boolean {
+        val sinceSkipped = lastSkipped?.let { s ->
+            val seconds = (location.time - s.time) / 1000.0
+            if (seconds <= 0) null
+            else TrackRules.distanceMeters(s.latitude, s.longitude, location.latitude, location.longitude) / seconds.coerceAtLeast(1.0)
+        }
+        return TrackRules.isRealSpeed(speed, if (location.hasSpeed()) location.speed.toDouble() else null, sinceSkipped)
     }
 
     /** Automatic mode: picks a new interval from activity, speed and stillness; re-requests if it changed. */
@@ -406,7 +422,8 @@ class LocationTickerService : Service() {
         }
 
         private const val SATELLITES_FRESH_MS = 15_000L
-        // Jumps: faster than ~200 km/h, at least 150 m, within a minute of the last fix; at most 5 skipped in a row.
+        // Jumps: faster than ~200 km/h with nothing to show it was real, at least 150 m, within a minute of the last fix;
+        // at most 5 skipped in a row.
         private const val JUMP_SPEED_MPS = 55.0
         private const val JUMP_MIN_M = 150.0
         private const val JUMP_WINDOW_SEC = 60.0

@@ -38,6 +38,8 @@ class TrackData(
     val lat: DoubleArray,
     val lon: DoubleArray,
     val intervalMs: IntArray,
+    /** Where each dot is in the whole history, if known: two that aren't next to each other there aren't one hop. */
+    val index: IntArray? = null,
 )
 
 /** Point counts per grid cell; used when there are too many points to draw as routes. */
@@ -1418,6 +1420,33 @@ class PointStore private constructor(context: Context) :
             }
         }
 
+    /**
+     * The last dot before [time] with the id of the trip it's in (0 or less for none), or null. Where a flight the
+     * phone slept through set off from; its mode is left out, as that belongs to the trip before.
+     */
+    fun pointBefore(time: Long): Pair<PendingPoint, Long>? =
+        readableDatabase.rawQuery(
+            "SELECT id, time, lat, lon, interval_ms, activity, trip_id FROM points WHERE time < $time ORDER BY time DESC LIMIT 1", null,
+        ).use { c ->
+            if (!c.moveToFirst()) null
+            else PendingPoint(c.getLong(0), c.getLong(1), c.getDouble(2), c.getDouble(3), c.getInt(4), c.getInt(5), TravelMode.UNKNOWN.id) to c.getLong(6)
+        }
+
+    /** Works a trip out again from its dots after one was taken for another trip. Returns shared routes that are gone. */
+    fun recomputeTrip(tripId: Long): List<String> {
+        val remoteIds = mutableListOf<String>()
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            refreshTrip(db, tripId, remoteIds)
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+            changed()
+        }
+        return remoteIds
+    }
+
     /** Marks points as processed without a trip (stationary, or too sparse to be a route). */
     fun markNoTrip(ids: List<Long>) {
         if (ids.isEmpty()) return
@@ -2264,7 +2293,7 @@ class PointStore private constructor(context: Context) :
                 val time = c.getLong(0)
                 val lat = c.getDouble(1)
                 val lon = c.getDouble(2)
-                if (!first && !TrackRules.isBreak(prevTime, prevLat, prevLon, time, lat, lon, c.getInt(3))) {
+                if (!first && !TrackRules.isBreakOnGround(prevTime, prevLat, prevLon, time, lat, lon, c.getInt(3))) {
                     val key = areaKey(prevLat, prevLon)
                     out[key] = (out[key] ?: 0.0) + TrackRules.distanceMeters(prevLat, prevLon, lat, lon) / 1000.0
                 }

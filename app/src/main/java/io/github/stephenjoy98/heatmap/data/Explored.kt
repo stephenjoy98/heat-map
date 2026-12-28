@@ -62,7 +62,7 @@ class ExploredDistance(
     private fun visit(cell: Long): Boolean = visited.add(cell).also { if (it) newCells += cell }
 
     fun add(time: Long, lat: Double, lon: Double, intervalMs: Int) {
-        if (hasPrev && !TrackRules.isBreak(prevTime, prevLat, prevLon, time, lat, lon, intervalMs)) {
+        if (hasPrev && !TrackRules.isBreakOnGround(prevTime, prevLat, prevLon, time, lat, lon, intervalMs)) {
             val d = TrackRules.distanceMeters(prevLat, prevLon, lat, lon)
             val steps = ceil(d / STEP_M).toInt().coerceAtLeast(1)
             val stepLength = d / steps

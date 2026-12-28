@@ -10,6 +10,27 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.83.0] - 2026-12-28
+
+### Added
+
+- **Flights and fast trains are asked about.** A trip faster than any drive gets the "How did you travel?" question,
+  starting on Flight (or on Train, if you have a mode with that name), instead of being filed as Driving. The same
+  route isn't asked about again once you've answered.
+
+### Changed
+
+- In a plane, automatic recording saves a dot about every 5 seconds instead of every second, to save battery and space.
+- Flying over a place doesn't count as exploring it, nor towards the kilometres in that city.
+
+### Fixed
+
+- **Flights record as a line.** Anything faster than about 200 km/h used to be skipped as a GPS mistake, which left gaps
+  in flights and fast train rides. Fast dots are now kept when your phone's GPS or the next dot confirms the speed; real
+  GPS jumps are still left out.
+- **A flight without GPS is joined up.** Phones often get no signal in a plane, so the last dot before it and the first
+  one after landing are now connected with a straight line, as one trip.
+
 ## [2.82.0] - 2026-12-28
 
 ### Added
