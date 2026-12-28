@@ -168,6 +168,8 @@ up to your Google account, and lets you compare explored areas with friends.
   under it until you stop recording) and switch between automatic and a set interval.
 - **Sub-modes**: CarPool, RideShare › Bike and Car, PublicTransit › SkyTrain, Bus and SeaBus come
   suggested; add your own with "Part of". Train and boat modes aren't snapped to roads.
+- **Flight and Ship** are default modes too. Flights (the Plane kind) keep their recorded dots and count about
+  250 g of CO₂ per km; Ship follows ferry routes like SeaBus.
 - **Places** in Settings › Recording: home, work, school and others, each a circle with its own slower interval while
   you're settled there (1–30 min, Wi-Fi/cell positioning). Moving speeds it to ~20 s until you're out of the
   circle, then the usual pace; Android geofencing also reports leaving. Suggested from where you spend the
