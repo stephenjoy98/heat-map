@@ -4,11 +4,13 @@ package io.github.stephenjoy98.heatmap.data
  * Rough CO₂ per person per kilometre for each travel mode, from the kind of mode it is (so sub-modes and modes you
  * add count too) and a few words in its name. Figures are the UK government's greenhouse gas conversion factors
  * (DESNZ 2024), rounded: average car 170 g/km, taxi or ride-hail 150 g/km, local bus 100 g/km, train 35 g/km,
- * light rail or metro 30 g/km, foot-passenger ferry 20 g/km. A car pool is shared with one other person on
+ * light rail or metro 30 g/km, foot-passenger ferry 20 g/km, domestic flight 250 g/km (with the extra warming
+ * of flying high up). A car pool is shared with one other person on
  * average. Walking, cycling, Other and Idle count as nothing.
  */
 object Carbon {
     const val CAR_KG_PER_KM = 0.17
+    const val FLIGHT_KG_PER_KM = 0.25
 
     fun kgPerKm(mode: TravelMode): Double {
         val name = mode.fullLabel.lowercase()
@@ -21,6 +23,7 @@ object Carbon {
                 else -> CAR_KG_PER_KM
             }
             TravelMode.Kind.PUBLIC -> 0.10
+            TravelMode.Kind.AIR -> FLIGHT_KG_PER_KM
             TravelMode.Kind.TRACK -> when {
                 has("sea", "ferry", "boat", "ship", "water") -> 0.02
                 has("sky", "metro", "subway", "light", "tram", "line") -> 0.03

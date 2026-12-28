@@ -33,13 +33,15 @@ class TravelMode private constructor(
         CAR("Car"),
         PUBLIC("Bus"),
         TRACK("Train or boat"),
+        // Flying: never matched to roads or tracks; its trips keep their recorded dots.
+        AIR("Plane"),
         OTHER("Other"),
         // Not travelling: sitting somewhere. Its trips keep their recorded dots, never snapped to roads or tracks.
         IDLE("Idle");
 
         companion object {
             /** The kinds a mode you add can have. */
-            val choosable = listOf(FOOT, BIKE, CAR, PUBLIC, TRACK, IDLE)
+            val choosable = listOf(FOOT, BIKE, CAR, PUBLIC, TRACK, AIR, IDLE)
         }
     }
 
@@ -210,6 +212,16 @@ class TravelMode private constructor(
                 if (!has("Bus")) create("Bus", 0xFFFFA000, Kind.PUBLIC, TRANSIT.id)
                 if (!has("SeaBus")) create("SeaBus", 0xFF00ACC1, Kind.TRACK, TRANSIT.id)
             }
+        }
+
+        /**
+         * Flight and Ship, added once as default modes (the owner's request, 2.82.0). Ship is a boat mode
+         * (train-or-boat kind; "ship" in its name puts it on ferry routes). Modes with those names are kept as they are.
+         */
+        internal fun seedAirAndSea() {
+            fun has(label: String) = entries.any { it.label.equals(label, ignoreCase = true) }
+            if (!has("Flight")) create("Flight", 0xFFF06292, Kind.AIR)
+            if (!has("Ship")) create("Ship", 0xFF00897B, Kind.TRACK)
         }
 
         /** Idle modes in the same grey as Other (unidentified trips), at the user's request. */

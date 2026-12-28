@@ -10,6 +10,15 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.82.0] - 2026-12-28
+
+### Added
+
+- **Flight and Ship travel modes**, as defaults next to Walking, Cycling and Driving. Pick them in "How did you
+  travel?", the recording chip or a trip's menu. Flights keep their recorded dots (never snapped to roads) and
+  count about 250 g of CO₂ per km in your carbon footprint; Ship follows ferry routes on the map like SeaBus.
+  Settings › Travel modes has a new "Plane" kind for modes you add.
+
 ## [2.81.3] - 2026-12-24
 
 ### Fixed
