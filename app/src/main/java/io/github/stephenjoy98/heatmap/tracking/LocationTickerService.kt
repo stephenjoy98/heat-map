@@ -67,6 +67,8 @@ class LocationTickerService : Service() {
     private var jumpsInRow = 0
     /** The fix skipped last as a GPS jump, until one is saved: the next one shows whether it was real travel. */
     private var lastSkipped: Location? = null
+    /** Metres per second over the last saved hop, to tell whether the next leap is more of the same. */
+    private var lastPace: Double? = null
     private var lastDetectedAt = 0L
     private var lastBatteryAt = 0L
 
@@ -154,7 +156,10 @@ class LocationTickerService : Service() {
         PlaceFences.onExit = null
         Prefs.setAtPlace(null)
         val app = applicationContext
-        handler.post { TripDetector.process(app) }
+        handler.post {
+            FastTrip.reset(app)
+            TripDetector.process(app)
+        }
         worker.quitSafely()
         super.onDestroy()
     }
@@ -189,7 +194,13 @@ class LocationTickerService : Service() {
         handler.post {
             intervalMs = interval
             maxAccuracyM = accuracyLimitM(highAccuracy)
-            if (lastSavedAt == 0L) lastSavedAt = store.latest()?.time ?: 0L
+            if (lastSavedAt == 0L) {
+                store.latest()?.let {
+                    lastSavedAt = it.time
+                    lastSavedLat = it.lat
+                    lastSavedLon = it.lon
+                }
+            }
         }
 
         val priority = if (highAccuracy) Priority.PRIORITY_HIGH_ACCURACY else Priority.PRIORITY_BALANCED_POWER_ACCURACY
@@ -249,6 +260,11 @@ class LocationTickerService : Service() {
                 altitude = location.also { Geoid.offset(it.latitude, it.longitude) }.let { altitudeOf(it) },
             )
         )
+        if (lastSavedAt > 0) {
+            val meters = TrackRules.distanceMeters(lastSavedLat, lastSavedLon, location.latitude, location.longitude)
+            FastTrip.onDot(this, location.time, meters, dt)
+            lastPace = if (dt in 0.0..JUMP_WINDOW_SEC) meters / dt.coerceAtLeast(1.0) else null
+        }
         lastSavedAt = location.time
         lastSavedLat = location.latitude
         lastSavedLon = location.longitude
@@ -309,7 +325,7 @@ class LocationTickerService : Service() {
             if (seconds <= 0) null
             else TrackRules.distanceMeters(s.latitude, s.longitude, location.latitude, location.longitude) / seconds.coerceAtLeast(1.0)
         }
-        return TrackRules.isRealSpeed(speed, if (location.hasSpeed()) location.speed.toDouble() else null, sinceSkipped)
+        return TrackRules.isRealSpeed(speed, if (location.hasSpeed()) location.speed.toDouble() else null, sinceSkipped ?: lastPace)
     }
 
     /** Automatic mode: picks a new interval from activity, speed and stillness; re-requests if it changed. */
@@ -326,7 +342,10 @@ class LocationTickerService : Service() {
         }
         val last = recent.lastOrNull()
         val prev = recent.getOrNull(recent.size - 2)
+        val paceNow = lastPace?.toFloat()
         val speed = when {
+            // Saved, so it was real travel (see record), even if the fix itself says 0.
+            paceNow != null && paceNow > JUMP_SPEED_MPS -> paceNow
             last != null && last.hasSpeed() -> last.speed
             last != null && prev != null && last.time > prev.time -> last.distanceTo(prev) / ((last.time - prev.time) / 1000f)
             else -> null

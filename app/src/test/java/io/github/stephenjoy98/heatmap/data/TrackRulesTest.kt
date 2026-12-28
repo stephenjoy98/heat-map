@@ -62,7 +62,8 @@ class TrackRulesTest {
 
     @Test fun realSpeedNeedsProof() {
         assertTrue("GPS says so", TrackRules.isRealSpeed(250.0, 245.0, null))
-        assertTrue("the next fix goes on", TrackRules.isRealSpeed(250.0, null, 240.0))
+        assertTrue("it goes on at the same pace", TrackRules.isRealSpeed(250.0, null, 240.0))
+        assertTrue("though GPS says 0", TrackRules.isRealSpeed(250.0, 0.0, 240.0))
         assertFalse("nothing to go on", TrackRules.isRealSpeed(250.0, null, null))
         assertFalse("GPS says walking", TrackRules.isRealSpeed(250.0, 1.4, null))
         assertFalse("it stayed put after the leap", TrackRules.isRealSpeed(250.0, 1.4, 2.0))

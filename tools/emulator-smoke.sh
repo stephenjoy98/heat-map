@@ -435,24 +435,42 @@ suite_timeline() {
     shot 05-account 3
     back
 
-    # A flight: 900 km/h north for a minute, a fix every 2 seconds. It has to be kept as a line, not skipped as GPS jumps.
+    # A flight: 900 km/h north for over a minute, a fix every 2 seconds. It has to be kept as a line, not skipped as GPS jumps.
     tap desc "Map"
     since=$(adb shell date +%s | tr -d '\r')
-    for i in $(seq 1 30); do
-        adb emu geo fix -122.8490 "$(python3 -c "print(f'{49.1949 + $i * 0.0045:.6f}')")" > /dev/null
-        sleep 2
-    done
+    # fly <first> <last>: fixes number first to last. With the app closed the question is a notification, with it open a sheet.
+    fly() {
+        for i in $(seq "$1" "$2"); do
+            adb emu geo fix -122.8490 "$(python3 -c "print(f'{49.1949 + $i * 0.0045:.6f}')")" > /dev/null
+            sleep 2
+        done
+    }
+    adb shell input keyevent KEYCODE_HOME
+    # Recording is at every 15 s after standing still, so give it time to notice.
+    fly 1 24
+    adb shell cmd statusbar expand-notifications
+    shot 05a-flight-notification 2
+    [ -n "$(centre_of 'What kind of trip is this?')" ] || note "MISSING the trip type notification"
+    adb shell cmd statusbar collapse
+    adb shell am start -n "$PKG/.ui.MainActivity" > /dev/null 2>&1
+    fly 25 26
+    shot 05b-flight-sheet 1
+    tap text "Something else"
+    shot 05b2-flight-all-modes 1
+    tap text "Flight"
+    shot 05b3-flight-picked 1
+    fly 27 46
     fast=$(adb shell "run-as $PKG sqlite3 databases/points.db 'SELECT COUNT(*) FROM points WHERE time > ${since}000 AND lat > 49.2'" 2>&1 | tr -d '\r')
-    note "flight: $fast dots kept of 30 fixes at 900 km/h"
-    # At one dot every 5 seconds or so, a minute is about 12; skipping fast fixes as jumps kept 2 to 5.
+    note "flight: $fast dots kept of 46 fixes at 900 km/h"
+    # The first ones come every 15 s, then every one should be kept. Skipping fast ones as GPS jumps kept 2.
     case "$fast" in
         '' | *[!0-9]*) note "couldn't count the flight's dots" ;;
-        *) [ "$fast" -ge 8 ] || note "MISSING the flight's dots ($fast kept)" ;;
+        *) [ "$fast" -ge 20 ] || note "MISSING the flight's dots ($fast kept)" ;;
     esac
     for _ in 1 2 3; do tap desc "Zoom out"; sleep 1; done
-    shot 05b-flight-map 6
+    shot 05c-flight-map 6
     tap desc "Timeline"
-    shot 05c-flight-timeline 5
+    shot 05d-flight-timeline 5
 }
 
 # Suite settings: Settings and every page inside it, Updates, About.

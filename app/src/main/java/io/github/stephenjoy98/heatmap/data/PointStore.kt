@@ -1420,6 +1420,12 @@ class PointStore private constructor(context: Context) :
             }
         }
 
+    /** Changes the mode of dots since [since] that aren't in a trip yet, where it is [from] now. */
+    fun retagPending(since: Long, from: TravelMode, to: TravelMode) {
+        writableDatabase.execSQL("UPDATE points SET mode = ${to.id} WHERE trip_id = 0 AND time >= $since AND mode = ${from.id}")
+        changed()
+    }
+
     /**
      * The last dot before [time] with the id of the trip it's in (0 or less for none), or null. Where a flight the
      * phone slept through set off from; its mode is left out, as that belongs to the trip before.

@@ -290,6 +290,11 @@ object Prefs {
             sp.edit().putBoolean("air_sea_modes_v1", true).apply()
             saveModes()
         }
+        if (!sp.getBoolean("train_mode_v1", false)) {
+            TravelMode.seedTrain()
+            sp.edit().putBoolean("train_mode_v1", true).apply()
+            saveModes()
+        }
         // The first run with Geoid: dots from now on are converted as they're recorded.
         if (!sp.contains("altitude_msl_cutoff")) sp.edit().putLong("altitude_msl_cutoff", System.currentTimeMillis()).apply()
         if (!sp.getBoolean("idle_grey_v1", false)) {
@@ -412,7 +417,11 @@ object Prefs {
         if (!on) setCurrentMode(null)
     }
 
-    fun setCurrentMode(mode: TravelMode?) {
+    /** The current mode was picked in the fast trip pop-up, so it ends with that trip. Survives a restart mid-flight. */
+    val currentModeUntilSlow: Boolean get() = _currentMode.value != null && sp.getBoolean("current_mode_until_slow", false)
+
+    fun setCurrentMode(mode: TravelMode?, untilSlow: Boolean = false) {
+        sp.edit().putBoolean("current_mode_until_slow", untilSlow).apply()
         _currentMode.value = mode?.id
         sp.edit().apply { if (mode == null) remove("current_mode") else putInt("current_mode", mode.id) }.apply()
     }
@@ -637,7 +646,7 @@ object Prefs {
         "interval_sec", "auto_interval", "high_accuracy", "display_mode", "map_theme", "units", "dynamic_color", "expressive",
         "smooth_routes", "snap_roads", "map_layer", "buildings_3d", "map_tilted", "mode_filter", "ai_engine", "cloud_model",
         "share_routes", "auto_backup", "backup_every_hours", "saved_places", "custom_modes",
-        "deleted_modes", "next_mode_id", "mode_labels", "mode_colors", "modes_seeded_v1", "idle_mode_v1", "air_sea_modes_v1", "auto_update", "update_wifi_only", "update_frequency",
+        "deleted_modes", "next_mode_id", "mode_labels", "mode_colors", "modes_seeded_v1", "idle_mode_v1", "air_sea_modes_v1", "train_mode_v1", "auto_update", "update_wifi_only", "update_frequency",
         "power_profile", "user_profile", "map_brightness_dark", "map_brightness_light", "map_colour_dark", "map_colour_light",
         "map_colour_dark_DEFAULT", "map_colour_light_DEFAULT", "map_colour_dark_TERRAIN", "map_colour_light_TERRAIN",
         "map_colour_dark_COAST", "map_colour_light_COAST",

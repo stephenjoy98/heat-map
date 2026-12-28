@@ -33,10 +33,11 @@ object TripDetector {
     private const val SPIKE_LOOKBACK_MS = 24 * 60 * 60_000L
     private const val MIN_SEGMENT_METERS = 150.0
     private const val MIN_TRIP_METERS = 250.0
-    private const val MAX_PENDING = 20_000
+    // The longest flight at a dot a second.
+    private const val MAX_PENDING = 70_000
     // Faster than ~200 km/h for 5 km is a flight or a fast train; faster than ~360 km/h for 5 km is a flight.
-    private const val FAST_MPS = 55.0
-    private const val FLIGHT_MPS = 100.0
+    private const val FAST_MPS = FastTripWatch.FAST_MPS
+    private const val FLIGHT_MPS = FastTripWatch.FLIGHT_MPS
     private const val FAST_METERS = 5_000.0
     // The longest stretch without a fix a fast train could plausibly cover.
     private const val FLIGHT_GAP_METERS = 300_000.0
@@ -241,8 +242,8 @@ object TripDetector {
         learnedMode(store, pts, first, last)
             ?.takeIf { it.kind == TravelMode.Kind.AIR || it.kind == TravelMode.Kind.TRACK }
             ?.let { return Decision(it, 0.8f, ask = false) }
-        val flight = TravelMode.entries.firstOrNull { it.kind == TravelMode.Kind.AIR }
-        val train = TravelMode.entries.firstOrNull { it.kind == TravelMode.Kind.TRACK && it.label.equals("train", ignoreCase = true) }
+        val flight = TravelMode.flight
+        val train = TravelMode.train
         val flown = metersAbove(pts, FLIGHT_MPS) >= FAST_METERS ||
             (1 until pts.size).any { isFastGap(pts[it - 1], pts[it]) && meters(pts[it - 1], pts[it]) > FLIGHT_GAP_METERS }
         val guess = (if (flown) flight else train ?: flight) ?: store.mostCommonVehicleMode() ?: TravelMode.DRIVE

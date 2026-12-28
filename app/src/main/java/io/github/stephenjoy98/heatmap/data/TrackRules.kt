@@ -108,13 +108,14 @@ object TrackRules {
 
     /**
      * Whether a leap at [speed] m/s since the last saved fix is real travel rather than a GPS jump: GPS measured a
-     * matching speed itself ([gpsSpeed]), or the fix skipped just before leapt on at much the same pace
-     * ([sinceSkipped], m/s from that one to this; after a glitch the next fixes stay put or come straight back).
+     * matching speed itself ([gpsSpeed]), or it keeps up the [pace] (m/s) already going: from the fix skipped just before
+     * to this one (after a glitch the next fixes stay put or come straight back), else that of the last saved hop.
+     * Some fixes carry no speed, or a speed of 0, so the pace has to be enough by itself.
      */
-    fun isRealSpeed(speed: Double, gpsSpeed: Double?, sinceSkipped: Double?): Boolean =
+    fun isRealSpeed(speed: Double, gpsSpeed: Double?, pace: Double?): Boolean =
         speed <= MAX_TRAVEL_MPS && (
             (gpsSpeed != null && gpsSpeed >= speed * 0.5) ||
-                (sinceSkipped != null && sinceSkipped in speed * 0.5..speed * 2.0)
+                (pace != null && pace in speed * 0.5..speed * 2.0)
             )
 
     /** The longest gap between two fixes that still counts as one continuous route. */

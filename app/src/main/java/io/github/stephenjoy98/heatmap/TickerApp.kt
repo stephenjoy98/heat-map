@@ -10,6 +10,7 @@ import io.github.stephenjoy98.heatmap.data.Prefs
 import io.github.stephenjoy98.heatmap.data.Geoid
 import io.github.stephenjoy98.heatmap.data.PointStore
 import io.github.stephenjoy98.heatmap.tracking.LocationTickerService
+import io.github.stephenjoy98.heatmap.tracking.FastTrip
 import io.github.stephenjoy98.heatmap.tracking.TripDetector
 import io.github.stephenjoy98.heatmap.update.UpdateWorker
 import io.github.stephenjoy98.heatmap.update.Updater
@@ -42,6 +43,11 @@ class TickerApp : Application() {
             ).apply { description = getString(R.string.questions_channel_description) }
         )
 
+        nm.createNotificationChannel(
+            NotificationChannel(FastTrip.CHANNEL_ID, "Fast trips", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Asks what kind of trip it is while you're on a flight or a fast train"
+            }
+        )
         nm.createNotificationChannel(
             NotificationChannel(Updater.CHANNEL_ID, "Updates", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "New versions of Location Ticker, and when one is ready to install"

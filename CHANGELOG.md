@@ -14,13 +14,15 @@ The app shows the entries since your last version as "What's new" after an updat
 
 ### Added
 
-- **Flights and fast trains are asked about.** A trip faster than any drive gets the "How did you travel?" question,
-  starting on Flight (or on Train, if you have a mode with that name), instead of being filed as Driving. The same
-  route isn't asked about again once you've answered.
+- **"What kind of trip is this?" pops up when you're going very fast** (over about 200 km/h for a few kilometres), once
+  per trip, or arrives as a notification when the app is closed. One tap on Flight, Train, Driving or any other mode files
+  the trip, the part already recorded included, until you land or stop. Without an answer it waits in the Questions tab.
+- **Train** is a default travel mode now. Trips up to about 150 km follow the railway on the map.
 
 ### Changed
 
-- In a plane, automatic recording saves a dot about every 5 seconds instead of every second, to save battery and space.
+- At flight and fast train speeds, automatic recording saves a dot every second, whichever battery profile is on.
+- A trip faster than any drive starts its question on Flight or Train instead of Driving.
 - Flying over a place doesn't count as exploring it, nor towards the kilometres in that city.
 
 ### Fixed

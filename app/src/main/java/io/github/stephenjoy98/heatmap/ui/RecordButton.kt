@@ -94,12 +94,15 @@ fun RecordChip(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val atPlace by Prefs.atPlace.collectAsStateWithLifecycle()
     val currentId by Prefs.currentMode.collectAsStateWithLifecycle()
     val current = currentId?.let { TravelMode.fromId(it) }
+    // Picked in the fast trip pop-up: the trip itself comes first, with its icon.
+    val fast = current?.takeIf { tracking && Prefs.currentModeUntilSlow }
     val main = when {
+        fast != null -> "${fast.label} · every ${formatInterval(live)}"
         !tracking -> if (auto) "Paused · Auto" else "Paused · every ${formatInterval(intervalSec)}"
         auto -> "Auto · every ${formatInterval(live)}"
         else -> "Every ${formatInterval(live)}"
     }
-    val extra = if (tracking) current?.fullLabel ?: atPlace?.name else null
+    val extra = if (tracking && fast == null) current?.fullLabel ?: atPlace?.name else null
     Tip("Trip type and interval", modifier) {
         Surface(
             onClick = tapped(onClick = onOpen),
@@ -111,6 +114,10 @@ fun RecordChip(onOpen: () -> Unit, modifier: Modifier = Modifier) {
             Row(Modifier.padding(start = 16.dp, end = 10.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(10.dp).background(if (tracking) RecordRed else MaterialTheme.colorScheme.outline, CircleShape))
                 Spacer(Modifier.width(10.dp))
+                if (fast != null) {
+                    MaterialIcon(modeIcon(fast), size = 18)
+                    Spacer(Modifier.width(6.dp))
+                }
                 Text(main, style = MaterialTheme.typography.titleSmall, maxLines = 1)
                 if (extra != null) {
                     if (current != null) {

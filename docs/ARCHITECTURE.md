@@ -69,6 +69,8 @@ follow me on/off, Recalculate everything done). There's no switch: it follows th
 3. `PointStore` saves the dot (with the current travel mode, if one was picked); `TripDetector` groups dots into
    trips and stays and guesses the mode (learning from earlier answers, `RouteSimilarity`). `TrackRules` decides which
    dots are one route, including across a flight without GPS; its tests are in `app/src/test`.
+   Going faster than any drive, `FastTripWatch` notices and `FastTrip` asks what kind of trip it is: `ui/FastTripSheet`
+   over the map, or a notification while the app is closed.
 4. `RoadSnapper` (work `snap-roads`) matches trips to roads with Valhalla, or to rails/ferries with `TrackSnapper`,
    storing the drawn path in `trip_paths` and asking "which road?" in the Timeline's Questions tab when unsure.
 

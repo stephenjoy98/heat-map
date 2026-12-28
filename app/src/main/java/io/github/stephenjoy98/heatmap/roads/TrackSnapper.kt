@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.roads
 
+import io.github.stephenjoy98.heatmap.data.TrackRules
 import io.github.stephenjoy98.heatmap.data.TravelMode
 import org.json.JSONObject
 import java.io.IOException
@@ -28,6 +29,8 @@ object TrackSnapper {
     private const val USER_AGENT = "LocationTicker/2 (io.github.stephenjoy98.heatmap)"
     // How far outside the trip to fetch lines, in degrees (~1 km), so a line that bends away still joins up.
     private const val PAD_DEG = 0.01
+    // Every railway around a longer trip (across a country, say) is more than the server or the phone can handle.
+    private const val MAX_RAIL_BOX_M = 150_000.0
 
     enum class Network(val maxSnapM: Double, val lines: String) {
         RAIL(120.0, "railways"),
@@ -38,8 +41,7 @@ object TrackSnapper {
     /** The network a mode runs on: ferry routes for boats (by name), rails for every other train-or-boat mode. */
     fun networkFor(mode: TravelMode): Network? {
         if (mode.kind != TravelMode.Kind.TRACK) return null
-        val name = mode.fullLabel.lowercase()
-        return if (listOf("sea", "ferry", "boat", "ship", "water").any { it in name }) Network.FERRY else Network.RAIL
+        return if (mode.isBoat) Network.FERRY else Network.RAIL
     }
 
     /** A recorded trip on the lines, or null if it doesn't fit them. Throws IOException when offline. */
@@ -64,6 +66,10 @@ object TrackSnapper {
     }
 
     private fun fetch(south: Double, north: Double, west: Double, east: Double, network: Network, log: SnapLog): TrackNetwork? {
+        if (network == Network.RAIL && TrackRules.distanceMeters(south, west, north, east) > MAX_RAIL_BOX_M) {
+            log.fail("The trip is too long to match to railways, so it keeps its recorded line")
+            return null
+        }
         log.step("Asking OpenStreetMap (Overpass API) for ${network.lines} around the trip")
         val box = "${south - PAD_DEG},${west - PAD_DEG},${north + PAD_DEG},${east + PAD_DEG}"
         val filter = when (network) {
