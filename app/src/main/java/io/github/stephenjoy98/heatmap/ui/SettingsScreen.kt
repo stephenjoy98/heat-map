@@ -515,7 +515,7 @@ internal fun IntervalSlider(intervalSec: Int, onChange: (Int) -> Unit) {
     Text(formatInterval(shown), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
     Slider(
         value = position,
-        onValueChange = { position = it },
+        onValueChange = slid(position, 0f..(INTERVAL_PRESETS.size - 1).toFloat(), notches = INTERVAL_PRESETS.size - 1) { position = it },
         onValueChangeFinished = { onChange(INTERVAL_PRESETS[position.roundToInt()]) },
         valueRange = 0f..(INTERVAL_PRESETS.size - 1).toFloat(),
         steps = INTERVAL_PRESETS.size - 2,

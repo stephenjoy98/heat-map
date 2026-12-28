@@ -217,6 +217,8 @@ adb shell chmod 644 /data/local/tmp/ticker.xml
 adb shell run-as "$PKG" mkdir -p shared_prefs
 adb shell run-as "$PKG" cp /data/local/tmp/ticker.xml shared_prefs/ticker.xml || note "couldn't preset settings"
 
+# Every haptic played goes to the log (app-common's docs/HAPTICS.md); steps.txt lists them at the end.
+adb shell setprop log.tag.Haptics VERBOSE
 adb logcat -c
 # Start at Surrey Central, BC.
 adb emu geo fix -122.8490 49.1891 > /dev/null
@@ -754,6 +756,11 @@ else
 fi
 
 adb logcat -d > "$OUT/logcat.txt"
+note "haptics played: $(grep -o 'Haptics *: .*' "$OUT/logcat.txt" | sed 's/.*: //' | tr -d '\r' | sort | uniq -c | awk '{printf "%s x%s, ", $2, $1}')"
+case "$SUITE" in
+    map | all) grep -q "Haptics *: STEP" "$OUT/logcat.txt" || note "MISSING haptic STEP (the Map colours slider)" ;;
+    timeline) for kind in GRAB DROP; do grep -q "Haptics *: $kind" "$OUT/logcat.txt" || note "MISSING haptic $kind (the move handle)"; done ;;
+esac
 adb logcat -d -b crash > "$OUT/crash.txt"
 rm -f "$OUT/.ui.xml" "$OUT/.ticker.xml"
 

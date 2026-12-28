@@ -175,7 +175,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning and releases (SemVer)
 
-- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.84.1**).
+- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.85.0**).
   versionCode = MAJOR*10000 + MINOR*100 + PATCH (minor/patch < 100). Build fails if CHANGELOG.md has no
   `## [x.y.z]` entry for it.
 - Rules agreed with the user: MAJOR = breaks existing data/backups/sharing; MINOR = new features (also
@@ -406,3 +406,6 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   follows the phone's touch feedback. The account's page and Backup are app-common's `AccountPage` and `BackupPage`
   (`settings/BackupParts.kt`), mockup there in `docs/design/account-and-backup.png`: change their look there, for every app.
   `ui/BackupScreen.kt` has the page and the restore preview; `cloud/StorageUsage` measures.
+- **2.85.0 (user, 2026-12-28)**: app-common's snow that piles up, slides, falls and turns with the phone; `UpdateNotes` for an update's
+  notes (`notesText` is gone); its haptics by Google's guides (its docs/HAPTICS.md: read it before adding a control). Gaps
+  filled here: every slider (`slid`/`slidRange`), the colour picker (`rememberNotches`), the handle that moves dots (GRAB/DROP), `RangeSteppers` (STEP), battery profiles, update frequency and a few outcomes.

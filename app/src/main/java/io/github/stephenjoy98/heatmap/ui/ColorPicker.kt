@@ -224,7 +224,11 @@ private fun Swatch(
 /** Saturation left to right, brightness top to bottom, for the current [hue]. */
 @Composable
 private fun SaturationValueBox(hue: Float, sat: Float, value: Float, onChange: (Float, Float) -> Unit) {
+    val haptic = rememberHaptic()
     val pure = Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, 1f, 1f)))
+    // Two directions at once: a notch felt for each.
+    val across = rememberNotches(10)
+    val down = rememberNotches(10)
     val update = { p: Offset, w: Int, h: Int ->
         onChange((p.x / w).coerceIn(0f, 1f), 1f - (p.y / h).coerceIn(0f, 1f))
     }
@@ -233,8 +237,14 @@ private fun SaturationValueBox(hue: Float, sat: Float, value: Float, onChange: (
             .fillMaxWidth()
             .height(180.dp)
             .clip(RoundedCornerShape(12.dp))
-            .pointerInput(Unit) { detectTapGestures { update(it, size.width, size.height) } }
-            .pointerInput(Unit) { detectDragGestures { change, _ -> update(change.position, size.width, size.height) } },
+            .pointerInput(Unit) { detectTapGestures { haptic(Haptic.SELECT); update(it, size.width, size.height) } }
+            .pointerInput(Unit) {
+                detectDragGestures(onDragStart = { across.reset(); down.reset() }) { change, _ ->
+                    across.at(change.position.x / size.width)
+                    down.at(change.position.y / size.height)
+                    update(change.position, size.width, size.height)
+                }
+            },
     ) {
         drawRect(Brush.horizontalGradient(listOf(Color.White, pure)))
         drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
@@ -247,6 +257,8 @@ private fun SaturationValueBox(hue: Float, sat: Float, value: Float, onChange: (
 /** The rainbow of hues, 0° to 360°. */
 @Composable
 private fun HueBar(hue: Float, onChange: (Float) -> Unit) {
+    val haptic = rememberHaptic()
+    val felt = rememberNotches(20)
     val rainbow = remember { (0..6).map { Color(android.graphics.Color.HSVToColor(floatArrayOf(it * 60f, 1f, 1f))) } }
     val update = { x: Float, w: Int -> onChange((x / w).coerceIn(0f, 1f) * 360f) }
     Canvas(
@@ -254,8 +266,13 @@ private fun HueBar(hue: Float, onChange: (Float) -> Unit) {
             .fillMaxWidth()
             .height(28.dp)
             .clip(RoundedCornerShape(14.dp))
-            .pointerInput(Unit) { detectTapGestures { update(it.x, size.width) } }
-            .pointerInput(Unit) { detectDragGestures { change, _ -> update(change.position.x, size.width) } },
+            .pointerInput(Unit) { detectTapGestures { haptic(Haptic.SELECT); update(it.x, size.width) } }
+            .pointerInput(Unit) {
+                detectDragGestures(onDragStart = { felt.reset() }) { change, _ ->
+                    felt.at(change.position.x / size.width)
+                    update(change.position.x, size.width)
+                }
+            },
     ) {
         drawRect(Brush.horizontalGradient(rainbow))
         val x = (hue / 360f) * size.width

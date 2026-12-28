@@ -238,6 +238,7 @@ private fun ProfileCard(snackbar: SnackbarHostState) {
                 TextButton(enabled = code != null, onClick = tapped {
                     val clipboard = context.getSystemService(ClipboardManager::class.java)
                     clipboard.setPrimaryClip(ClipData.newPlainText("Location Ticker ID", code))
+                    Haptics.play(Haptic.CONFIRM)
                     scope.launch { snackbar.showSnackbar("ID copied") }
                 }) { Text("Copy") }
             }
@@ -298,6 +299,7 @@ private fun FriendsList(snackbar: SnackbarHostState, onOpenFriend: (Friend) -> U
         scope.launch {
             runCatching { Friends.addByCode(code) }
                 .onSuccess {
+                    Haptics.play(Haptic.CONFIRM)
                     snackbar.showSnackbar("Added $it")
                     reload++
                 }
