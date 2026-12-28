@@ -19,6 +19,17 @@ The app shows the entries since your last version as "What's new" after an updat
   count about 250 g of CO₂ per km in your carbon footprint; Ship follows ferry routes on the map like SeaBus.
   They sit before Idle, which now always stays last. Settings › Travel modes has a new "Plane" kind for modes you add.
 
+## [2.81.4] - 2026-12-27
+
+### Fixed
+
+- **App icons in About are up to date**: when one of my apps gets a new icon, the list shows it the next time you open About. It
+  could take a week.
+
+### Removed
+
+- Cookbook Recipes from the list of my apps, while it's still work in progress.
+
 ## [2.81.3] - 2026-12-24
 
 ### Fixed
