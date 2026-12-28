@@ -459,7 +459,8 @@ PY
     sleep 45
     adb shell cmd statusbar expand-notifications
     shot 05a-flight-notification 2
-    [ -n "$(centre_of 'What kind of trip is this?')" ] || note "MISSING the trip type notification"
+    # Asked of Android itself: on screen it can be folded into one group with the recording notification.
+    adb shell dumpsys notification --noredact | grep "What kind of trip is this?" > /dev/null || note "MISSING the trip type notification"
     adb shell cmd statusbar collapse
     adb shell am start -n "$PKG/.ui.MainActivity" > /dev/null 2>&1
     sleep 4
