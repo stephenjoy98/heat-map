@@ -1,8 +1,8 @@
 package io.github.stephenjoy98.heatmap.ui
 
-import io.github.stephenjoy98.common.haptics.*
 import io.github.stephenjoy98.common.changelog.UpdateNotes
 import io.github.stephenjoy98.common.haptics.ProgressHaptics
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
@@ -91,8 +91,7 @@ internal fun UpdatesSection(resumeTick: Int, onChangelog: () -> Unit = {}) {
             if (release != null && release.notes.isNotBlank()) {
                 Spacer(Modifier.height(10.dp))
                 Text("What's new in ${release.label}", style = MaterialTheme.typography.titleSmall)
-                Spacer(Modifier.height(8.dp))
-                UpdateNotes(release.notes, Modifier.fillMaxWidth())
+                UpdateNotes(release.notes, Modifier.padding(top = 8.dp))
             }
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -186,6 +185,7 @@ internal fun UpdatesSection(resumeTick: Int, onChangelog: () -> Unit = {}) {
                     Modifier
                         .fillMaxWidth()
                         .selectable(selected = frequency == f, role = Role.RadioButton) {
+                            Haptics.play(Haptic.SELECT)
                             Prefs.setUpdateFrequency(f)
                             scope.launch { Updater.check(context) }
                         }

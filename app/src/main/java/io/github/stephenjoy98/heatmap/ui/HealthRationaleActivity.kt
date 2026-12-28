@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.tapped
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -34,7 +35,7 @@ class HealthRationaleActivity : ComponentActivity() {
                                 "cloud AI option and ask for insights.",
                         )
                         Spacer(Modifier.height(24.dp))
-                        Button(onClick = { finish() }) { Text("Close") }
+                        Button(onClick = tapped { finish() }) { Text("Close") }
                     }
                 }
             }

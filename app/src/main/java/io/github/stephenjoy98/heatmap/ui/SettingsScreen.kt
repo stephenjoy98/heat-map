@@ -1,8 +1,8 @@
 package io.github.stephenjoy98.heatmap.ui
 
 import io.github.stephenjoy98.common.ui.fieldColor
+import io.github.stephenjoy98.common.winter.snowRoom
 import io.github.stephenjoy98.common.haptics.ProgressHaptics
-import io.github.stephenjoy98.common.haptics.slid
 import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
@@ -408,7 +408,10 @@ fun PermissionsScreen(store: PointStore, resumeTick: Int, onBack: () -> Unit) {
 fun UpdatesScreen(resumeTick: Int, onChangelog: () -> Unit, onBack: () -> Unit) {
     // Its new-version dot has done its work.
     LaunchedEffect(Unit) { Attention.updateSeen() }
-    SettingsFrame("Updates", onBack) { Margins { UpdatesSection(resumeTick, onChangelog) } }
+    SettingsFrame("Updates", onBack) {
+        // Room above the first card for its snow, which the scrolling page would otherwise cut off flat.
+        Margins { Column(Modifier.snowRoom()) { UpdatesSection(resumeTick, onChangelog) } }
+    }
 }
 
 /**
@@ -516,7 +519,7 @@ internal fun IntervalSlider(intervalSec: Int, onChange: (Int) -> Unit) {
     Text(formatInterval(shown), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
     Slider(
         value = position,
-        onValueChange = slid(position, 0f..(INTERVAL_PRESETS.size - 1).toFloat(), notches = INTERVAL_PRESETS.size) { position = it },
+        onValueChange = slid(position, 0f..(INTERVAL_PRESETS.size - 1).toFloat(), notches = INTERVAL_PRESETS.size - 1) { position = it },
         onValueChangeFinished = { onChange(INTERVAL_PRESETS[position.roundToInt()]) },
         valueRange = 0f..(INTERVAL_PRESETS.size - 1).toFloat(),
         steps = INTERVAL_PRESETS.size - 2,

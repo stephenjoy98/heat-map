@@ -1,8 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
-import io.github.stephenjoy98.common.haptics.IndeterminateHaptics
-import io.github.stephenjoy98.common.haptics.slidRange
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.window.DialogProperties
 import io.github.stephenjoy98.heatmap.data.Units
@@ -234,6 +232,7 @@ fun MoveHandle(camera: MapCamera, state: DotEditState, modifier: Modifier = Modi
     }
     val n = (r.last - r.first + 1).coerceAtLeast(1)
     val centre = camera.toScreen(lat / n, lon / n) ?: return
+    val haptic = rememberHaptic()
     val sizePx = with(androidx.compose.ui.platform.LocalDensity.current) { 52.dp.toPx() }
     Box(
         modifier
@@ -241,7 +240,11 @@ fun MoveHandle(camera: MapCamera, state: DotEditState, modifier: Modifier = Modi
             .size(52.dp)
             .semantics { contentDescription = "Drag to move these dots" }
             .pointerInput(state) {
-                detectDragGestures { change, drag ->
+                detectDragGestures(
+                    onDragStart = { haptic(Haptic.GRAB) },
+                    onDragEnd = { haptic(Haptic.DROP) },
+                    onDragCancel = { haptic(Haptic.DROP) },
+                ) { change, drag ->
                     change.consume()
                     val here = camera.toScreen(state.points[state.range.first].lat + state.moveLat, state.points[state.range.first].lon + state.moveLon)
                         ?: return@detectDragGestures
@@ -491,8 +494,7 @@ fun EditPanel(
                             RangeSlider(
                                 value = state.range.first.toFloat()..state.range.last.toFloat(),
                                 onValueChange = slidRange(
-                                    state.range.first.toFloat()..state.range.last.toFloat(), 0f..(pts.size - 1).toFloat(),
-                                    notches = pts.size.coerceIn(1, 20),
+                                    state.range.first.toFloat()..state.range.last.toFloat(), 0f..(pts.size - 1).toFloat(), notches = (pts.size - 1).coerceAtMost(20),
                                 ) { v -> state.range = v.start.roundToInt()..v.endInclusive.roundToInt() },
                                 valueRange = 0f..(pts.size - 1).toFloat(),
                                 modifier = Modifier.padding(horizontal = 8.dp),

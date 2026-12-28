@@ -10,19 +10,34 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
-## [2.85.0] - 2026-12-28
+## [2.86.0] - 2026-12-28
 
 ### Changed
 
-- **Sliders have notches you can feel**: the recording interval, a place's size, Map colours and the dot ranges in Edit
-  dots, Change times and Split tick as they move and knock at their ends.
 - **Progress you can feel**: downloading an update ticks as it fills, and so does Recalculate 3D routes. Snapping a route
   and asking Insights tick faintly while they work.
-- **A new version's notes sit in a box of their own** on the update card and in Settings › Updates. Long notes scroll
-  inside it, with a scrollbar that's always there.
 - **Settings › Permissions and data looks like my other apps**: each permission on a tile of its own, and one you allowed
   once and later took back now says "Turned off" instead of "Not allowed".
-- Snow on cards now slides and falls off when you tilt the phone.
+
+### Fixed
+
+- The snow on the top card of Settings › Updates is no longer cut off flat.
+
+## [2.85.0] - 2026-12-28
+
+### Added
+
+- **Sliders you can feel**: a soft tick at each notch and a knock at the ends, for picking dots, splitting a trip, a place's size,
+  how often to record, map colours and the colour picker. Dots you move by hand click when you pick them up and let go.
+- **More to feel**: battery profiles, which updates to get, a copied ID, a friend added and dots moved.
+
+### Changed
+
+- **The winter snow behaves like snow**: it falls where the phone tilts and piles up slowly on the cards. Tilt the phone far and
+  part of it slides along the card while part crumbles and falls; tilt the other way and it all turns round.
+- **What's new in an update is easier to read**: the notes have a box of their own with a scrollbar.
+- **Vibrations feel clearer**: good news rises, bad news is heavy, and phones without fine vibration get short clicks instead of a
+  buzz.
 
 ## [2.84.1] - 2026-12-28
 

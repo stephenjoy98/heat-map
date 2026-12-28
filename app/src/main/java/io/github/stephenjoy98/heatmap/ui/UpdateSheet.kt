@@ -1,8 +1,8 @@
 package io.github.stephenjoy98.heatmap.ui
 
-import io.github.stephenjoy98.common.haptics.*
 import io.github.stephenjoy98.common.changelog.UpdateNotes
 import io.github.stephenjoy98.common.haptics.ProgressHaptics
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
@@ -137,8 +137,7 @@ fun UpdateSheet(onHome: Boolean) {
             else -> Unit
         }
         Text("What's new", style = MaterialTheme.typography.titleSmall)
-        Spacer(Modifier.height(8.dp))
-        UpdateNotes(release.notes, Modifier.fillMaxWidth(), maxHeight = 320.dp)
+        UpdateNotes(release.notes, Modifier.padding(top = 8.dp), maxHeight = 320.dp)
         if (!updating) {
             Spacer(Modifier.height(12.dp))
             Text(
