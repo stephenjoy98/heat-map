@@ -495,8 +495,15 @@ suite_settings() {
     back
     tap text "Recording"
     shot 07-settings-recording 3
+    # The exact interval's box only shows with the automatic interval off.
+    tap text "Automatic interval"
+    shot 07h-settings-exact-interval 2
+    tap text "Automatic interval"
     tap_scrolling text "Places"
     shot 07c-settings-places 3
+    tap text "Add a place"
+    shot 07i-add-a-place 4
+    tap desc "Cancel"
     back
     tap_scrolling text "Battery"
     shot 08-settings-battery 3
@@ -523,6 +530,14 @@ suite_settings() {
     tap text "Map and trips"
     tap text "Travel modes"
     shot 07e-settings-modes 3
+    tap text "Cycling"
+    shot 07j-edit-mode 2
+    tap_scrolling text "Change"
+    sleep 1
+    adb shell input swipe 540 1500 540 700 300
+    shot 07k-pick-colour 2
+    tap text "Cancel"
+    tap text "Cancel"
     back
     back
     tap text "Insights"

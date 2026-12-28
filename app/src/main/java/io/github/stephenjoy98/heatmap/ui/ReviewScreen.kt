@@ -430,7 +430,7 @@ private fun InsightsCard(d: ReviewData) {
                 value = question,
                 onValueChange = { question = it },
                 modifier = Modifier.fillMaxWidth(),
-                hint = "Ask, e.g. \"Which city did I spend most time in?\"", container = fieldColor(onCard = true),
+                hint = "Ask, e.g. \"Where was I most?\"", container = fieldColor(onCard = true),
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = tapped { run(question) }, enabled = !loading && question.isNotBlank()) { Text("Ask") }
