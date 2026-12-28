@@ -1,6 +1,9 @@
 package io.github.stephenjoy98.heatmap.ui
 
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
+import io.github.stephenjoy98.common.haptics.IndeterminateHaptics
+import io.github.stephenjoy98.common.haptics.slidRange
+import io.github.stephenjoy98.common.haptics.slid
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -1625,7 +1628,10 @@ private fun RetimePanel(
                 if (pts.size > 1) {
                     RangeSlider(
                         value = state.range.first.toFloat()..state.range.last.toFloat(),
-                        onValueChange = { v -> state.range = v.start.roundToInt()..v.endInclusive.roundToInt() },
+                        onValueChange = slidRange(
+                            state.range.first.toFloat()..state.range.last.toFloat(), 0f..(pts.size - 1).toFloat(),
+                            notches = pts.size.coerceIn(1, 20),
+                        ) { v -> state.range = v.start.roundToInt()..v.endInclusive.roundToInt() },
                         valueRange = 0f..(pts.size - 1).toFloat(),
                         modifier = Modifier.padding(horizontal = 8.dp),
                     )
@@ -1718,7 +1724,9 @@ private fun SplitPanel(trip: Trip, state: DotEditState, loading: Boolean, onCanc
                 )
                 Slider(
                     value = split.toFloat(),
-                    onValueChange = { state.range = first..it.roundToInt().coerceIn(first, last - 1) },
+                    onValueChange = slid(split.toFloat(), first.toFloat()..(last - 1).toFloat(), notches = (last - first).coerceIn(1, 20)) {
+                        state.range = first..it.roundToInt().coerceIn(first, last - 1)
+                    },
                     valueRange = first.toFloat()..(last - 1).toFloat(),
                     modifier = Modifier.padding(horizontal = 8.dp),
                 )
@@ -1895,7 +1903,10 @@ private fun RouteFixPanel(
                 )
                 RangeSlider(
                     value = state.range.first.toFloat()..state.range.last.toFloat(),
-                    onValueChange = { v -> state.range = v.start.roundToInt()..v.endInclusive.roundToInt() },
+                    onValueChange = slidRange(
+                        state.range.first.toFloat()..state.range.last.toFloat(), 0f..(pts.size - 1).toFloat(),
+                        notches = pts.size.coerceIn(1, 20),
+                    ) { v -> state.range = v.start.roundToInt()..v.endInclusive.roundToInt() },
                     valueRange = 0f..(pts.size - 1).toFloat(),
                     modifier = Modifier.padding(horizontal = 8.dp),
                 )
@@ -1985,7 +1996,10 @@ private fun SnapProgressDialog(steps: List<SnapStep>, running: Boolean, onDismis
                     Row(verticalAlignment = Alignment.Top) {
                         Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
                             when (s.state) {
-                                SnapStep.State.RUNNING -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                SnapStep.State.RUNNING -> {
+                                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                    IndeterminateHaptics()
+                                }
                                 SnapStep.State.DONE -> Icon(Icons.Rounded.Check, contentDescription = "Done", tint = MaterialTheme.colorScheme.primary)
                                 SnapStep.State.FAILED -> Icon(Icons.Rounded.Close, contentDescription = "Failed", tint = MaterialTheme.colorScheme.error)
                             }

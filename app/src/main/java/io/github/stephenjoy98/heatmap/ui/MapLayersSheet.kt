@@ -1,6 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
+import io.github.stephenjoy98.common.haptics.slid
 import io.github.stephenjoy98.common.haptics.*
 import io.github.stephenjoy98.heatmap.data.DisplayMode
 import io.github.stephenjoy98.heatmap.map.Route3dStatus
@@ -225,7 +226,7 @@ fun MapLayersSheet(onDismiss: () -> Unit) {
                         val start = Prefs.defaultMapColour(dark)
                         if (colour != start) TextButton(onClick = tapped { Prefs.setMapColour(dark, start) }) { Text("Reset") }
                     }
-                    Slider(value = colour, onValueChange = { Prefs.setMapColour(dark, it) }, valueRange = 0f..1f)
+                    Slider(value = colour, onValueChange = slid(colour, 0f..1f) { Prefs.setMapColour(dark, it) }, valueRange = 0f..1f)
                     Row {
                         Text("Muted", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                         Text("Vivid", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

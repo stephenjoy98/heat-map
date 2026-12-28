@@ -1,6 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
 import io.github.stephenjoy98.common.ui.fieldColor
+import io.github.stephenjoy98.common.haptics.slid
 import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.haptics.*
 import android.location.Geocoder
@@ -345,7 +346,11 @@ private fun PlaceEditor(
                     }
                     Spacer(Modifier.height(12.dp))
                     Text("Size: ${Units.length(radius.toDouble())} around the pin", style = MaterialTheme.typography.labelLarge)
-                    Slider(value = radius, onValueChange = { radius = (it / 10).roundToInt() * 10f }, valueRange = 50f..500f)
+                    Slider(
+                        value = radius,
+                        onValueChange = slid(radius, 50f..500f, notches = 19) { radius = (it / 10).roundToInt() * 10f },
+                        valueRange = 50f..500f,
+                    )
                     Text("While you're settled here, record every", style = MaterialTheme.typography.labelLarge)
                     Spacer(Modifier.height(6.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

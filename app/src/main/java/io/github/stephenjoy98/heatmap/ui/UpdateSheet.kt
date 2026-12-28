@@ -1,6 +1,8 @@
 package io.github.stephenjoy98.heatmap.ui
 
 import io.github.stephenjoy98.common.haptics.*
+import io.github.stephenjoy98.common.changelog.UpdateNotes
+import io.github.stephenjoy98.common.haptics.ProgressHaptics
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
@@ -14,10 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -124,6 +123,7 @@ fun UpdateSheet(onHome: Boolean) {
                 Text("Downloading… ${(s.fraction * 100).toInt()}%", style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(8.dp))
                 LinearProgressIndicator(progress = { s.fraction }, modifier = Modifier.fillMaxWidth())
+                ProgressHaptics(s.fraction)
                 Spacer(Modifier.height(12.dp))
             }
             is Updater.State.Installing -> {
@@ -137,12 +137,8 @@ fun UpdateSheet(onHome: Boolean) {
             else -> Unit
         }
         Text("What's new", style = MaterialTheme.typography.titleSmall)
-        Text(
-            notesText(release),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()),
-        )
+        Spacer(Modifier.height(8.dp))
+        UpdateNotes(release.notes, Modifier.fillMaxWidth(), maxHeight = 320.dp)
         if (!updating) {
             Spacer(Modifier.height(12.dp))
             Text(

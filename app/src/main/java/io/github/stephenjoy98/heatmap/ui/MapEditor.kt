@@ -1,6 +1,8 @@
 package io.github.stephenjoy98.heatmap.ui
 
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
+import io.github.stephenjoy98.common.haptics.IndeterminateHaptics
+import io.github.stephenjoy98.common.haptics.slidRange
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.window.DialogProperties
 import io.github.stephenjoy98.heatmap.data.Units
@@ -459,6 +461,7 @@ fun EditPanel(
                         ) {
                             if (state.snapping) {
                                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                IndeterminateHaptics()
                                 Spacer(Modifier.width(8.dp))
                                 Text("Finding the road…")
                             } else {
@@ -487,7 +490,10 @@ fun EditPanel(
                         if (pts.size > 1) {
                             RangeSlider(
                                 value = state.range.first.toFloat()..state.range.last.toFloat(),
-                                onValueChange = { v -> state.range = v.start.roundToInt()..v.endInclusive.roundToInt() },
+                                onValueChange = slidRange(
+                                    state.range.first.toFloat()..state.range.last.toFloat(), 0f..(pts.size - 1).toFloat(),
+                                    notches = pts.size.coerceIn(1, 20),
+                                ) { v -> state.range = v.start.roundToInt()..v.endInclusive.roundToInt() },
                                 valueRange = 0f..(pts.size - 1).toFloat(),
                                 modifier = Modifier.padding(horizontal = 8.dp),
                             )

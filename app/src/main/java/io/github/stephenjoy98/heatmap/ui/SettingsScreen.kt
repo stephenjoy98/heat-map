@@ -1,6 +1,8 @@
 package io.github.stephenjoy98.heatmap.ui
 
 import io.github.stephenjoy98.common.ui.fieldColor
+import io.github.stephenjoy98.common.haptics.ProgressHaptics
+import io.github.stephenjoy98.common.haptics.slid
 import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
@@ -361,10 +363,8 @@ fun PermissionsScreen(store: PointStore, resumeTick: Int, onBack: () -> Unit) {
     }
 
     SettingsFrame("Permissions and data", onBack, snackbar = snackbar) {
-        Margins {
-            PermissionsSection(resumeTick) {
-                scope.launch { snackbar.showSnackbar("Allow location first, then \"all the time\"") }
-            }
+        PermissionsSection(resumeTick) {
+            scope.launch { snackbar.showSnackbar("Allow location first, then \"all the time\"") }
         }
         SettingsGroup("Data") {
             tile {
@@ -480,6 +480,7 @@ private fun Recalculate3dRow(store: PointStore, snapToRoads: Boolean) {
             if (running && total > 0) {
                 Spacer(Modifier.height(6.dp))
                 LinearProgressIndicator(progress = { (total - waiting).toFloat() / total }, modifier = Modifier.fillMaxWidth())
+                ProgressHaptics((total - waiting).toFloat() / total)
             }
         }
         if (!snapToRoads) {
@@ -515,7 +516,7 @@ internal fun IntervalSlider(intervalSec: Int, onChange: (Int) -> Unit) {
     Text(formatInterval(shown), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
     Slider(
         value = position,
-        onValueChange = { position = it },
+        onValueChange = slid(position, 0f..(INTERVAL_PRESETS.size - 1).toFloat(), notches = INTERVAL_PRESETS.size) { position = it },
         onValueChangeFinished = { onChange(INTERVAL_PRESETS[position.roundToInt()]) },
         valueRange = 0f..(INTERVAL_PRESETS.size - 1).toFloat(),
         steps = INTERVAL_PRESETS.size - 2,

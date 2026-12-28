@@ -1,6 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
 import io.github.stephenjoy98.common.ui.fieldColor
+import io.github.stephenjoy98.common.haptics.IndeterminateHaptics
 import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
@@ -437,6 +438,7 @@ private fun InsightsCard(d: ReviewData) {
             }
             if (loading) {
                 CircularProgressIndicator(Modifier.size(24.dp))
+                IndeterminateHaptics()
             }
             result?.let { r ->
                 r.note?.let {

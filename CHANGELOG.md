@@ -10,6 +10,20 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.85.0] - 2026-12-28
+
+### Changed
+
+- **Sliders have notches you can feel**: the recording interval, a place's size, Map colours and the dot ranges in Edit
+  dots, Change times and Split tick as they move and knock at their ends.
+- **Progress you can feel**: downloading an update ticks as it fills, and so does Recalculate 3D routes. Snapping a route
+  and asking Insights tick faintly while they work.
+- **A new version's notes sit in a box of their own** on the update card and in Settings › Updates. Long notes scroll
+  inside it, with a scrollbar that's always there.
+- **Settings › Permissions and data looks like my other apps**: each permission on a tile of its own, and one you allowed
+  once and later took back now says "Turned off" instead of "Not allowed".
+- Snow on cards now slides and falls off when you tilt the phone.
+
 ## [2.84.1] - 2026-12-28
 
 ### Changed
