@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.fieldColor
+import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.haptics.*
 import android.location.Geocoder
 import androidx.compose.foundation.Canvas
@@ -35,7 +37,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -317,11 +318,11 @@ private fun PlaceEditor(
                             )
                         }
                     }
-                    OutlinedTextField(
+                    // This dialog fills the screen in the page's colour, so the box takes a page's shade, not a pop-up's.
+                    AppTextField(
                         value = name,
                         onValueChange = { name = it.take(30) },
-                        label = { Text("Name") },
-                        singleLine = true,
+                        label = "Name", container = fieldColor(onCard = false),
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     )
                     Spacer(Modifier.height(12.dp))

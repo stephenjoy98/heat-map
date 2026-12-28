@@ -495,8 +495,17 @@ suite_settings() {
     back
     tap text "Recording"
     shot 07-settings-recording 3
+    # The exact interval's box only shows with the automatic interval off.
+    tap text "Automatic interval"
+    shot 07h-settings-exact-interval 2
+    tap text "Automatic interval"
     tap_scrolling text "Places"
     shot 07c-settings-places 3
+    tap text "Add a place"
+    shot 07i-add-a-place 4
+    tap desc "Cancel"
+    # The editor needs a moment to go, or it gets the Back meant for the Places page.
+    sleep 2
     back
     tap_scrolling text "Battery"
     shot 08-settings-battery 3
@@ -523,6 +532,11 @@ suite_settings() {
     tap text "Map and trips"
     tap text "Travel modes"
     shot 07e-settings-modes 3
+    tap text "Cycling"
+    shot 07j-edit-mode 2
+    # Don't open "Change", the colour picker: its rainbow bar crashes the emulator itself (phones draw it fine; Pulse's
+    # battery graph did the same), and with the emulator gone the test hangs until the job's time is up.
+    tap text "Cancel"
     back
     back
     tap text "Insights"

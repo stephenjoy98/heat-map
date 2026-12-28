@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.background
@@ -28,7 +29,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -257,14 +257,10 @@ private fun ModeDialog(
         title = { Text(if (mode == null) "Add travel mode" else "Edit ${mode.label}") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                OutlinedTextField(
+                AppTextField(
                     value = label,
                     onValueChange = { label = it.take(24) },
-                    label = { Text("Name") },
-                    placeholder = { Text("Ferry, Scooter, Train…") },
-                    singleLine = true,
-                    isError = error != null,
-                    supportingText = { error?.let { Text(it) } },
+                    label = "Name", hint = "Ferry, Scooter, Train…", problem = error,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (canNest) {

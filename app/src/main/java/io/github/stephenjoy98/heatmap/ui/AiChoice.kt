@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
@@ -19,7 +20,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -203,12 +203,11 @@ fun AiChoiceDialog(onDismiss: () -> Unit) {
                 AiEngineChooser(choice, { choice = it })
                 if (choice == AiEngine.CLOUD) {
                     Spacer(Modifier.height(12.dp))
-                    OutlinedTextField(
+                    AppTextField(
                         value = modelText,
                         onValueChange = { modelText = it },
-                        label = { Text("Gemini model") },
-                        supportingText = { Text("Change if Google retires the default (${Prefs.DEFAULT_CLOUD_MODEL})") },
-                        singleLine = true,
+                        label = "Gemini model",
+                        note = "Change if Google retires the default (${Prefs.DEFAULT_CLOUD_MODEL})",
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
