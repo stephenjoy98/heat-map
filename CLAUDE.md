@@ -125,7 +125,13 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 - **Text boxes and search (user, 2026-12-28)**: every text box is app-common's `AppTextField` (heat-map since 2.84.1), every
   search bar its `SearchField`; never a bare `OutlinedTextField`.
 - **Update notes (user, 2026-12-28)**: app-common's `UpdateNotes(markdown)` (lighter box, scrollbar) replaces
-  `Text(notesText(release))` in `UpdatesSection` and `UpdateSheet` (not done in heat-map yet).
+  `Text(notesText(release))` in `UpdatesSection` and `UpdateSheet` (heat-map since 2.85.0, `notesText` gone). 2.86.0:
+  progress indicators for work have `ProgressHaptics`/`IndeterminateHaptics`
+  (not page-loading spinners or count bars), and Permissions is app-common's `PermissionsGroup` (keys location,
+  background_location, activity, notifications, battery, health_connect: never rename them, `PermissionMemory` keys on
+  them). **Not moved to `PredictiveBackPages`** on purpose: `PageHost` keeps the tabs (the map) composed under every page and
+  the page below the top ready; AnimatedContent would drop the map and fade its SurfaceView. Needs a keep-base option in
+  app-common first.
 - **Haptics** (user, 2026-12-15: "Add the haptics engine to app-common and build all apps with the haptics. Different
   type of actions must have different haptic feel to it."): app-common's `haptics` engine. Every new control gets
   `tapped { }` / `tapped(Haptic.X) { }` / `switched { }`, outcomes `Haptics.play(Haptic.X)`; never wrap app-common's
@@ -188,7 +194,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning and releases (SemVer)
 
-- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.85.0**).
+- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.86.0**).
   versionCode = MAJOR*10000 + MINOR*100 + PATCH (minor/patch < 100). Build fails if CHANGELOG.md has no
   `## [x.y.z]` entry for it.
 - Rules agreed with the user: MAJOR = breaks existing data/backups/sharing; MINOR = new features (also

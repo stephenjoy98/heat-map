@@ -1,6 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
+import io.github.stephenjoy98.common.haptics.IndeterminateHaptics
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -1993,7 +1994,10 @@ private fun SnapProgressDialog(steps: List<SnapStep>, running: Boolean, onDismis
                     Row(verticalAlignment = Alignment.Top) {
                         Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
                             when (s.state) {
-                                SnapStep.State.RUNNING -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                SnapStep.State.RUNNING -> {
+                                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                    IndeterminateHaptics()
+                                }
                                 SnapStep.State.DONE -> Icon(Icons.Rounded.Check, contentDescription = "Done", tint = MaterialTheme.colorScheme.primary)
                                 SnapStep.State.FAILED -> Icon(Icons.Rounded.Close, contentDescription = "Failed", tint = MaterialTheme.colorScheme.error)
                             }

@@ -1,6 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
 import io.github.stephenjoy98.common.changelog.UpdateNotes
+import io.github.stephenjoy98.common.haptics.ProgressHaptics
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.Icon
@@ -85,6 +86,7 @@ internal fun UpdatesSection(resumeTick: Int, onChangelog: () -> Unit = {}) {
             (state as? Updater.State.Downloading)?.let {
                 Spacer(Modifier.height(8.dp))
                 LinearProgressIndicator(progress = { it.fraction }, modifier = Modifier.fillMaxWidth())
+                ProgressHaptics(it.fraction)
             }
             if (release != null && release.notes.isNotBlank()) {
                 Spacer(Modifier.height(10.dp))

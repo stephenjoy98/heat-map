@@ -1,6 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
+import io.github.stephenjoy98.common.haptics.slid
 import io.github.stephenjoy98.common.haptics.*
 import io.github.stephenjoy98.heatmap.data.DisplayMode
 import io.github.stephenjoy98.heatmap.map.Route3dStatus

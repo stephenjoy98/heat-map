@@ -1,6 +1,8 @@
 package io.github.stephenjoy98.heatmap.ui
 
 import io.github.stephenjoy98.common.ui.fieldColor
+import io.github.stephenjoy98.common.winter.snowRoom
+import io.github.stephenjoy98.common.haptics.ProgressHaptics
 import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
@@ -361,10 +363,8 @@ fun PermissionsScreen(store: PointStore, resumeTick: Int, onBack: () -> Unit) {
     }
 
     SettingsFrame("Permissions and data", onBack, snackbar = snackbar) {
-        Margins {
-            PermissionsSection(resumeTick) {
-                scope.launch { snackbar.showSnackbar("Allow location first, then \"all the time\"") }
-            }
+        PermissionsSection(resumeTick) {
+            scope.launch { snackbar.showSnackbar("Allow location first, then \"all the time\"") }
         }
         SettingsGroup("Data") {
             tile {
@@ -408,7 +408,10 @@ fun PermissionsScreen(store: PointStore, resumeTick: Int, onBack: () -> Unit) {
 fun UpdatesScreen(resumeTick: Int, onChangelog: () -> Unit, onBack: () -> Unit) {
     // Its new-version dot has done its work.
     LaunchedEffect(Unit) { Attention.updateSeen() }
-    SettingsFrame("Updates", onBack) { Margins { UpdatesSection(resumeTick, onChangelog) } }
+    SettingsFrame("Updates", onBack) {
+        // Room above the first card for its snow, which the scrolling page would otherwise cut off flat.
+        Margins { Column(Modifier.snowRoom()) { UpdatesSection(resumeTick, onChangelog) } }
+    }
 }
 
 /**
@@ -480,6 +483,7 @@ private fun Recalculate3dRow(store: PointStore, snapToRoads: Boolean) {
             if (running && total > 0) {
                 Spacer(Modifier.height(6.dp))
                 LinearProgressIndicator(progress = { (total - waiting).toFloat() / total }, modifier = Modifier.fillMaxWidth())
+                ProgressHaptics((total - waiting).toFloat() / total)
             }
         }
         if (!snapToRoads) {

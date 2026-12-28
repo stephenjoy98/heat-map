@@ -10,6 +10,19 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.86.0] - 2026-12-28
+
+### Changed
+
+- **Progress you can feel**: downloading an update ticks as it fills, and so does Recalculate 3D routes. Snapping a route
+  and asking Insights tick faintly while they work.
+- **Settings › Permissions and data looks like my other apps**: each permission on a tile of its own, and one you allowed
+  once and later took back now says "Turned off" instead of "Not allowed".
+
+### Fixed
+
+- The snow on the top card of Settings › Updates is no longer cut off flat.
+
 ## [2.85.0] - 2026-12-28
 
 ### Added

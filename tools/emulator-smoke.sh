@@ -539,9 +539,11 @@ suite_settings() {
     # Don't open "Change", the colour picker: its rainbow bar crashes the emulator itself (phones draw it fine; Pulse's
     # battery graph did the same), and with the emulator gone the test hangs until the job's time is up.
     tap text "Cancel"
+    # Let the edit sheet finish closing, or the first Back is spent on it and the second only leaves Travel modes.
+    sleep 2
     back
     back
-    tap text "Insights"
+    tap_scrolling text "Insights"
     shot 07f-settings-insights 2
     back
     tap_scrolling text "Permissions and data"

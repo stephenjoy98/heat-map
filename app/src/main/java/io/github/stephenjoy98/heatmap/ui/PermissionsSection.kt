@@ -1,6 +1,8 @@
 package io.github.stephenjoy98.heatmap.ui
 
-import io.github.stephenjoy98.common.haptics.*
+import io.github.stephenjoy98.common.settings.PermissionItem
+import io.github.stephenjoy98.common.settings.PermissionsGroup
+import io.github.stephenjoy98.common.settings.openAppSettings
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -12,25 +14,13 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -41,16 +31,6 @@ import io.github.stephenjoy98.heatmap.tracking.LocationTickerService
 
 // Health Connect's own settings screen (its permissions live there).
 private const val HEALTH_CONNECT_SETTINGS = "androidx.health.ACTION_HEALTH_CONNECT_SETTINGS"
-
-/** The app's page in Android's settings, where any permission can be changed. */
-private fun openAppSettings(context: Context) {
-    runCatching {
-        context.startActivity(
-            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
-    }
-}
 
 /** After a request comes back refused without Android having asked, the only place left is Settings. */
 private fun settingsIfBlocked(context: Context, permission: String, granted: Boolean) {
@@ -108,8 +88,9 @@ fun PermissionsSection(resumeTick: Int, onNeedLocationFirst: () -> Unit) {
         tick++
     }
 
-    Section("Permissions") {
-        PermissionRow(
+    val items = buildList {
+        add(PermissionItem(
+            key = "location",
             title = "Location",
             subtitle = when {
                 hasPrecise -> "Precise location, used to record your dots"
@@ -123,10 +104,10 @@ fun PermissionsSection(resumeTick: Int, onNeedLocationFirst: () -> Unit) {
             } else {
                 locationLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
             }
-        }
+        })
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ItemDivider()
-            PermissionRow(
+            add(PermissionItem(
+                key = "background_location",
                 title = "Location all the time",
                 subtitle = "Lets recording carry on, and resume after a restart, while the app is closed",
                 allowed = hasBackground,
@@ -137,18 +118,18 @@ fun PermissionsSection(resumeTick: Int, onNeedLocationFirst: () -> Unit) {
                     !hasLocation -> onNeedLocationFirst()
                     else -> backgroundLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
                 }
-            }
-            ItemDivider()
-            PermissionRow(
+            })
+            add(PermissionItem(
+                key = "activity",
                 title = "Physical activity",
                 subtitle = "Motion sensors tell walking, cycling and vehicles apart, and set the automatic interval",
                 allowed = hasActivity,
             ) {
                 if (hasActivity) openAppSettings(context) else activityLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
-            }
+            })
         }
-        ItemDivider()
-        PermissionRow(
+        add(PermissionItem(
+            key = "notifications",
             title = "Notifications",
             subtitle = "The recording notification, and questions about your trips",
             allowed = notificationsOn,
@@ -165,9 +146,9 @@ fun PermissionsSection(resumeTick: Int, onNeedLocationFirst: () -> Unit) {
                     )
                 }.onFailure { openAppSettings(context) }
             }
-        }
-        ItemDivider()
-        PermissionRow(
+        })
+        add(PermissionItem(
+            key = "battery",
             title = "Unrestricted battery",
             subtitle = "Stops Android from pausing recording to save battery",
             allowed = ignoresBattery,
@@ -179,9 +160,9 @@ fun PermissionsSection(resumeTick: Int, onNeedLocationFirst: () -> Unit) {
                 val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}"))
                 runCatching { context.startActivity(intent) }.onFailure { openAppSettings(context) }
             }
-        }
-        ItemDivider()
-        PermissionRow(
+        })
+        add(PermissionItem(
+            key = "health_connect",
             title = "Health Connect",
             subtitle = when (health) {
                 HealthSteps.Availability.UNSUPPORTED -> "Not available on this phone"
@@ -204,37 +185,10 @@ fun PermissionsSection(resumeTick: Int, onNeedLocationFirst: () -> Unit) {
                 }.onFailure { openAppSettings(context) }
                 else -> healthLauncher.launch(HealthSteps.permissions)
             }
-        }
+        })
     }
+    // app-common's layout, the same in every app: tiles with the state on the right, and "Turned off" for one
+    // that was allowed once and then taken back.
+    PermissionsGroup("Permissions", items)
 }
 
-/** A permission: what it's for, whether it's allowed, and a tap to change it. [allowed] null means unavailable. */
-@Composable
-private fun PermissionRow(title: String, subtitle: String, allowed: Boolean?, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(enabled = allowed != null, onClick = tapped(onClick = onClick))
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Spacer(Modifier.width(12.dp))
-        Text(
-            when (allowed) {
-                true -> "Allowed"
-                false -> "Not allowed"
-                null -> "Unavailable"
-            },
-            style = MaterialTheme.typography.labelLarge,
-            color = when (allowed) {
-                true -> MaterialTheme.colorScheme.primary
-                false -> MaterialTheme.colorScheme.error
-                null -> MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        )
-    }
-}

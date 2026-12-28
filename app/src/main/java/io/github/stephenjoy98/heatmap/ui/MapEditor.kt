@@ -464,6 +464,7 @@ fun EditPanel(
                         ) {
                             if (state.snapping) {
                                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                IndeterminateHaptics()
                                 Spacer(Modifier.width(8.dp))
                                 Text("Finding the road…")
                             } else {
