@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.fieldColor
+import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.material3.CardDefaults
@@ -43,7 +45,6 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -425,12 +426,11 @@ private fun InsightsCard(d: ReviewData) {
             Spacer(Modifier.height(10.dp))
             Button(onClick = tapped { run(null) }, enabled = !loading) { Text("Get insights") }
             Spacer(Modifier.height(10.dp))
-            OutlinedTextField(
+            AppTextField(
                 value = question,
                 onValueChange = { question = it },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Ask, e.g. \"Which city did I spend most time in?\"") },
-                singleLine = true,
+                hint = "Ask, e.g. \"Which city did I spend most time in?\"", container = fieldColor(onCard = true),
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = tapped { run(question) }, enabled = !loading && question.isNotBlank()) { Text("Ask") }

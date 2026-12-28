@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.fieldColor
+import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.window.DialogProperties
@@ -25,7 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -536,11 +537,10 @@ private fun CustomInterval(intervalSec: Int, onChange: (Int) -> Unit) {
     Spacer(Modifier.height(12.dp))
     Text("Or set an exact interval", style = MaterialTheme.typography.labelLarge)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        OutlinedTextField(
+        AppTextField(
             value = text,
             onValueChange = { new -> text = new.filter { it.isDigit() }.take(6) },
-            modifier = Modifier.width(96.dp),
-            singleLine = true,
+            modifier = Modifier.width(96.dp), container = fieldColor(onCard = true),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             isError = text.isNotEmpty() && !valid,
         )

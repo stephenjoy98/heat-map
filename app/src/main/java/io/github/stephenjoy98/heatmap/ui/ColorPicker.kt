@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -28,7 +29,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -175,17 +175,15 @@ fun ColorPickerDialog(
                 }
                 Spacer(Modifier.height(16.dp))
                 val valid = parseHex(hex) != null
-                OutlinedTextField(
+                AppTextField(
                     value = hex,
                     onValueChange = { t ->
                         hex = t.take(7).uppercase(Locale.US)
                         parseHex(t)?.let { set(it, fromText = true) }
                     },
-                    label = { Text("Hex code") },
-                    placeholder = { Text("#RRGGBB") },
-                    isError = !valid,
-                    supportingText = { if (!valid) Text("Use 6 digits, like #4285F4") },
-                    singleLine = true,
+                    label = "Hex code",
+                    hint = "#RRGGBB",
+                    problem = if (valid) null else "Use 6 digits, like #4285F4",
                     textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, keyboardType = KeyboardType.Ascii),
                     modifier = Modifier.fillMaxWidth(),
