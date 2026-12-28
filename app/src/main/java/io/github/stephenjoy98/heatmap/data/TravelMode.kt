@@ -110,8 +110,12 @@ class TravelMode private constructor(
         /** The modes a user can pick for a trip or filter the map by (all but Other), sub-modes included. */
         val choosable: List<TravelMode> get() = entries.filter { it != UNKNOWN }
 
-        /** Top-level modes other than Other, in order. */
-        val topLevel: List<TravelMode> get() = entries.filter { it != UNKNOWN && it.parent == null }
+        /**
+         * Top-level modes other than Other, in order, with Idle modes last: sitting somewhere isn't travelling, so it
+         * stays at the end of every picker even when modes are added after it (Flight and Ship, 2.82.0).
+         */
+        val topLevel: List<TravelMode> get() =
+            entries.filter { it != UNKNOWN && it.parent == null }.sortedBy { it.kind == Kind.IDLE }
 
         /** Every pickable mode with sub-modes right after their parent: for menus and lists. */
         val ordered: List<TravelMode> get() = topLevel.flatMap { it.withChildren }
