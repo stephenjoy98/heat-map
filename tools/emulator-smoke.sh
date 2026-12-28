@@ -128,6 +128,55 @@ for node in root.iter("node"):
 PY
 }
 
+# Centre of the first stay on the Timeline. Its title is the address when Android knows one and "Stayed here" when not,
+# so it's found by the line below ("2:48 AM – 2:49 AM · 1 min"); a trip has the same line, but a distance in its title.
+stay_centre() {
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+    python3 -I - "$OUT/.ui.xml" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    sys.exit(0)
+title = None
+for node in root.iter("node"):
+    text = node.get("text") or ""
+    if not text:
+        continue
+    if title is not None and re.search(r"\d – \d|[AP]M – \d", text) and re.search(r"· (\d+ h )?\d+ min$", text):
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", title.get("bounds", "")))
+        # Not behind the dock, which covers the bottom of the list.
+        if not re.search(r"· [\d.,]+\s(km|m|mi|ft)\b", title.get("text")) and y2 < 2000:
+            print((x1 + x2) // 2, (y1 + y2) // 2)
+            break
+    title = node
+PY
+}
+
+# "true" or "false": the switch in the settings row titled $1 (nothing if it isn't on screen). The switch comes after
+# the title in the UI tree and is as high up as its row, so it's the first one that ends below the title's top.
+switch_state() {
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+    python3 -I - "$OUT/.ui.xml" "$1" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    sys.exit(0)
+top = None
+for node in root.iter("node"):
+    y1, y2 = [int(n) for n in re.findall(r"\d+", node.get("bounds", ""))][1::2] or (0, 0)
+    if top is None:
+        if node.get("text") == sys.argv[2]:
+            top = y1
+    elif node.get("checkable") == "true" and y2 > top:
+        print(node.get("checked"))
+        break
+PY
+}
+
 # Like tap, but scrolls down (up to 5 times) until the element is on screen.
 tap_scrolling() {
     local mode=$1 label=$2 attr
@@ -364,33 +413,22 @@ suite_timeline() {
     tap text "Trips"
     sleep 2
     # Long-press a stay: "Select…" starts selecting with it; the bar counts trips and stays.
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-    adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
-    stay_xy=$(python3 -I - "$OUT/.ui.xml" <<'PY'
-import re, sys, xml.etree.ElementTree as ET
-try:
-    root = ET.parse(sys.argv[1]).getroot()
-except Exception:
-    sys.exit(0)
-for node in root.iter("node"):
-    if node.get("text") == "Stayed here":
-        x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds", "")))
-        print((x1 + x2) // 2, (y1 + y2) // 2)
-        break
-PY
-    )
+    stay_xy=$(stay_centre)
     if [ -n "$stay_xy" ]; then
         # shellcheck disable=SC2086
         set -- $stay_xy
         adb shell input swipe "$1" "$2" "$1" "$2" 900
         note "long-pressed a stay at $stay_xy"
         shot 04a-stay-menu 2
+        # Only a stay's menu has this row, so it shows that the right thing was pressed.
+        [ -n "$(centre_of 'Add a trip here')" ] || note "MISSING the stay's menu"
         tap text "Select…"
         shot 04b-stay-selected 3
         tap desc "Stop selecting"
         sleep 2
     else
-        note "MISSING a \"Stayed here\" row to long-press"
+        cp "$OUT/.ui.xml" "$OUT/missing-stay.xml" 2> /dev/null
+        note "MISSING a stay to long-press (UI tree saved as missing-stay.xml)"
     fi
 
     tap desc "Account"
@@ -422,10 +460,15 @@ suite_settings() {
     sleep 1
     shot 07d-settings-map-top 1
     # The Recalculate 3D routes card (scrolled into view, not run).
-    read -r rx ry <<< "$(centre_of 'Recalculate everything')"
-    if [ -z "${rx:-}" ]; then adb shell input swipe 540 1700 540 700 300; sleep 1; fi
-    read -r rx ry <<< "$(centre_of 'Recalculate everything')"
-    [ -n "${rx:-}" ] || note "MISSING Recalculate everything"
+    # How far one swipe goes varies, so swipe until the button shows.
+    for _ in 1 2 3 4; do
+        read -r rx ry <<< "$(centre_of 'Recalculate everything')"
+        [ -n "${rx:-}" ] && break
+        adb shell input swipe 540 1700 540 700 300
+        sleep 1
+    done
+    [ -n "${rx:-}" ] || read -r rx ry <<< "$(centre_of 'Recalculate everything')"
+    if [ -n "${rx:-}" ]; then note "found Recalculate everything at $rx $ry"; else note "MISSING Recalculate everything"; fi
     shot 07b-settings-map 3
     back
     tap text "Map and trips"
@@ -549,14 +592,11 @@ PY
     shot 90-home-dock 2
     tap desc "Settings"
     tap_scrolling text "Look and feel"
-    winter_state() {
-        adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-        adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep 'text="Winter' -B6 | grep 'checkable="true"' | grep -o ' checked="[a-z]*"' | tail -n1
-    }
-    WINTER_BEFORE=$(winter_state)
+    sleep 1
+    WINTER_BEFORE=$(switch_state Winter)
     tap_scrolling text "Winter"
     shot 91-winter-switched 2
-    WINTER_AFTER=$(winter_state)
+    WINTER_AFTER=$(switch_state Winter)
     if [ -n "$WINTER_BEFORE" ] && [ "$WINTER_BEFORE" != "$WINTER_AFTER" ]; then
         note "Winter row tap flipped the switch ($WINTER_BEFORE -> $WINTER_AFTER)"
     else
