@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.roads
 
+import android.content.Context
 import io.github.stephenjoy98.heatmap.data.TrackRules
 import io.github.stephenjoy98.heatmap.data.TravelMode
 import org.json.JSONObject
@@ -31,6 +32,22 @@ object TrackSnapper {
     private const val PAD_DEG = 0.01
     // Every railway around a longer trip (across a country, say) is more than the server or the phone can handle.
     private const val MAX_RAIL_BOX_M = 150_000.0
+    // No ferry goes further in one trip without a bigger port on the way; an ocean's worth of ferry routes would time out.
+    private const val MAX_FERRY_BOX_M = 600_000.0
+    @Volatile private var seaLanes: SeaLanes? = null
+
+    /** The bundled shipping lanes, read the first time a boat trip needs them. */
+    private fun lanes(context: Context): SeaLanes = synchronized(this) {
+        seaLanes ?: SeaLanes(context.assets.open("sea_lanes.bin")).also { seaLanes = it }
+    }
+
+    /** A boat trip's recorded line with its long silences drawn along the shipping lanes, or null if it has none. */
+    fun alongLanes(context: Context, lat: DoubleArray, lon: DoubleArray, log: SnapLog = SnapLog.NONE): DoubleArray? {
+        log.step("Following the usual shipping lanes where nothing was recorded")
+        return lanes(context).fill(lat, lon).also {
+            if (it == null) log.fail("No ferry route fits, and there's no gap of 20 km or more to fill with a shipping lane")
+        }
+    }
 
     enum class Network(val maxSnapM: Double, val lines: String) {
         RAIL(120.0, "railways"),
@@ -70,6 +87,7 @@ object TrackSnapper {
             log.fail("The trip is too long to match to railways, so it keeps its recorded line")
             return null
         }
+        if (network == Network.FERRY && TrackRules.distanceMeters(south, west, north, east) > MAX_FERRY_BOX_M) return null
         log.step("Asking OpenStreetMap (Overpass API) for ${network.lines} around the trip")
         val box = "${south - PAD_DEG},${west - PAD_DEG},${north + PAD_DEG},${east + PAD_DEG}"
         val filter = when (network) {

@@ -71,7 +71,8 @@ follow me on/off, Recalculate everything done). There's no switch: it follows th
    dots are one route, including across a flight without GPS; its tests are in `app/src/test`.
    Going faster than any drive, `FastTripWatch` notices and `FastTrip` asks what kind of trip it is: `ui/FastTripSheet`
    over the map, or a notification while the app is closed.
-4. `RoadSnapper` (work `snap-roads`) matches trips to roads with Valhalla, or to rails/ferries with `TrackSnapper`,
+4. `RoadSnapper` (work `snap-roads`) matches trips to roads with Valhalla, or to rails/ferries with `TrackSnapper`
+   (boats off the ferry routes: gaps along the bundled shipping lanes, `SeaLanes`),
    storing the drawn path in `trip_paths` and asking "which road?" in the Timeline's Questions tab when unsure.
 
 ## Drawing the map

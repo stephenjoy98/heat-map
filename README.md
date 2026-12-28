@@ -169,7 +169,8 @@ up to your Google account, and lets you compare explored areas with friends.
 - **Sub-modes**: CarPool, RideShare › Bike and Car, PublicTransit › SkyTrain, Bus and SeaBus come
   suggested; add your own with "Part of". Train and boat modes aren't snapped to roads.
 - **Flight, Train and Ship** are default modes too. Flights (the Plane kind) keep their recorded dots and count about
-  250 g of CO₂ per km; Ship follows ferry routes like SeaBus, and
+  250 g of CO₂ per km; Ship follows ferry routes like SeaBus, with
+  gaps of 20 km or more drawn along the usual shipping lanes, and
   Train the railways (trips up to about 150 km).
 - **Flights and fast trains** record as a line at any speed. Phones often get no GPS signal in a plane; then the last
   dot before it and the first one after landing are joined by a straight line. Over about 200 km/h a pop-up (or a

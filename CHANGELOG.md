@@ -10,6 +10,15 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.84.0] - 2026-12-28
+
+### Added
+
+- **Ship trips follow shipping lanes.** Phones often have no GPS inside a ship. File a trip as Ship and stretches of 20 km
+  or more with nothing recorded are drawn along the usual shipping lanes instead of straight across land. Every recorded
+  dot is kept, and ferry routes still come first. The lanes are part of the app; trips are matched to them the next time
+  you're online. Lanes show the usual way ships go, not your ship's exact course.
+
 ## [2.83.0] - 2026-12-28
 
 ### Added
