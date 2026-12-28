@@ -81,12 +81,22 @@ class TravelMode private constructor(
 
     val isVehicle: Boolean get() = kind == Kind.CAR || kind == Kind.PUBLIC || kind == Kind.TRACK
 
+    /** Whether a train-or-boat mode is a boat, by its name (like SeaBus and Ship): it follows ferry routes, not rails. */
+    val isBoat: Boolean get() = kind == Kind.TRACK && fullLabel.lowercase().let { name -> BOAT_WORDS.any { it in name } }
+
     override fun equals(other: Any?) = other is TravelMode && other.id == id
     override fun hashCode() = id
     override fun toString() = name
 
     companion object {
         const val FIRST_CUSTOM_ID = 100
+        private val BOAT_WORDS = listOf("sea", "ferry", "boat", "ship", "water")
+
+        /** The mode for flights, unless it was deleted. */
+        val flight: TravelMode? get() = entries.firstOrNull { it.kind == Kind.AIR }
+
+        /** The mode called Train, unless it was deleted. */
+        val train: TravelMode? get() = entries.firstOrNull { it.isVehicle && it.label.equals("train", ignoreCase = true) }
 
         val UNKNOWN = TravelMode(0, "UNKNOWN", "Other", 0xFF9E9E9E, Kind.OTHER)
         val WALK = TravelMode(1, "WALK", "Walking", 0xFF66BB6A, Kind.FOOT)
@@ -226,6 +236,11 @@ class TravelMode private constructor(
             fun has(label: String) = entries.any { it.label.equals(label, ignoreCase = true) }
             if (!has("Flight")) create("Flight", 0xFFF06292, Kind.AIR)
             if (!has("Ship")) create("Ship", 0xFF00897B, Kind.TRACK)
+        }
+
+        /** Train, added once as a default mode (the owner's request, 2.83.0): follows railways. One called Train is kept. */
+        internal fun seedTrain() {
+            if (entries.none { it.label.equals("Train", ignoreCase = true) }) create("Train", 0xFF5C6BC0, Kind.TRACK)
         }
 
         /** Idle modes in the same grey as Other (unidentified trips), at the user's request. */

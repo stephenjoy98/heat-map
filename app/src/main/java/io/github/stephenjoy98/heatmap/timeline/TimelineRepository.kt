@@ -148,9 +148,10 @@ object TimelineRepository {
         val loose = store.untrippedTracks(from, to)
         var s = 0
         for (i in 1..loose.size) {
-            val ends = i == loose.size || TrackRules.isBreak(
-                loose.time[i - 1], loose.lat[i - 1], loose.lon[i - 1], loose.time[i], loose.lat[i], loose.lon[i], loose.intervalMs[i],
-            )
+            val ends = i == loose.size ||
+                TrackRules.isBreakAt(i, loose.size, { loose.time[it] }, { loose.lat[it] }, { loose.lon[it] }, { loose.intervalMs[it] }) ||
+                // The dots either side of a flight that's already a trip aren't a hop of their own.
+                trips.any { it.startTime < loose.time[i] && it.endTime > loose.time[i - 1] }
             if (!ends) continue
             if (i - s >= 2) {
                 val (la, lo) = if (smooth) Smoothing.smooth(loose.lat, loose.lon, s, i)

@@ -67,6 +67,10 @@ import io.github.stephenjoy98.common.changelog.Changelog
 import io.github.stephenjoy98.heatmap.data.PointStore
 import io.github.stephenjoy98.heatmap.data.Prefs
 import io.github.stephenjoy98.heatmap.roads.RoadSnapWorker
+import io.github.stephenjoy98.heatmap.tracking.FastTrip
+import io.github.stephenjoy98.heatmap.data.TravelMode
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
 import io.github.stephenjoy98.heatmap.tracking.TripDetector
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -128,6 +132,8 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         stoppedAt = System.currentTimeMillis()
+        // "What kind of trip is this?" still unanswered: ask in a notification instead.
+        FastTrip.notify(this)
         // An update downloaded while you were using the app installs once you leave it.
         if (Prefs.autoUpdate.value) {
             val app = applicationContext
@@ -163,6 +169,8 @@ class MainActivity : ComponentActivity() {
         const val PAGE_QUESTIONS = "questions"
         /** The map tab, uncovered (the widget's recording status). */
         const val PAGE_MAP = "map"
+        /** The map with every travel mode to pick for the fast trip you're on ("Something else"). */
+        const val PAGE_TRIP_TYPE = "trip-type"
 
         /**
          * What a notification opens: the app on [page] (or just the app). Each page gets its own request code
@@ -175,6 +183,7 @@ class MainActivity : ComponentActivity() {
                 PAGE_CHANGELOG -> 11
                 PAGE_QUESTIONS -> 12
                 PAGE_MAP -> 15
+                PAGE_TRIP_TYPE -> 16
                 else -> 13
             }
             val intent = Intent(context, MainActivity::class.java)
@@ -253,7 +262,8 @@ private fun AppScaffold(
                 // Questions live on a tab, so close any pages covering it.
                 stack.clear()
             }
-            MainActivity.PAGE_MAP -> {
+            MainActivity.PAGE_MAP, MainActivity.PAGE_TRIP_TYPE -> {
+                if (wantedPage == MainActivity.PAGE_TRIP_TYPE) FastTrip.openAll()
                 tab = MainActivity.TAB_MAP
                 stack.clear()
             }
@@ -310,7 +320,19 @@ private fun AppScaffold(
     }
 
     // A newer version, offered with its changelog once per app session (not on top of "What's new").
-    if (whatsNew.isEmpty()) UpdateSheet(onHome)
+    val fastTrip by FastTrip.question.collectAsStateWithLifecycle()
+    if (whatsNew.isEmpty()) UpdateSheet(onHome && fastTrip == null)
+
+    // On a flight or a fast train: what kind of trip is this?
+    if (whatsNew.isEmpty()) {
+        FastTripSheet(onHome) { mode ->
+            scope.launch {
+                val until = if (mode.kind == TravelMode.Kind.AIR) "until you land" else "until you stop"
+                val result = snackbar.showSnackbar("Filed as ${mode.label} $until", "Undo", duration = SnackbarDuration.Long)
+                if (result == SnackbarResult.ActionPerformed) FastTrip.undo(context.applicationContext)
+            }
+        }
+    }
 
     if (confirmExit) {
         val activity = context.findActivity()

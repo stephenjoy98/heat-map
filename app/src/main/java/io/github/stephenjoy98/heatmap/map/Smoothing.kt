@@ -1,11 +1,30 @@
 package io.github.stephenjoy98.heatmap.map
 
+import kotlin.math.abs
+
 /**
  * Turns the straight hops between GPS fixes into a smooth curve: a 3-point moving average removes jitter,
- * then two rounds of Chaikin corner cutting round off the corners. The ends stay where they were recorded.
+ * then two rounds of Chaikin corner cutting round off the corners. The ends stay where they were recorded, and so do
+ * both ends of a very long hop (a flight without GPS): averaged with it, an airport would move a third of the way.
  */
 object Smoothing {
+    // About 5 km, in degrees of latitude or longitude.
+    private const val LONG_HOP_DEG = 0.05
+
     fun smooth(lat: DoubleArray, lon: DoubleArray, from: Int, to: Int): Pair<DoubleArray, DoubleArray> {
+        val cuts = (from + 1 until to).filter { abs(lat[it] - lat[it - 1]) > LONG_HOP_DEG || abs(lon[it] - lon[it - 1]) > LONG_HOP_DEG }
+        if (cuts.isEmpty()) return smoothPiece(lat, lon, from, to)
+        val pieces = (listOf(from) + cuts).zip(cuts + to) { a, b -> smoothPiece(lat, lon, a, b) }
+        fun join(part: (Pair<DoubleArray, DoubleArray>) -> DoubleArray): DoubleArray {
+            val out = DoubleArray(pieces.sumOf { part(it).size })
+            var at = 0
+            for (p in pieces) part(p).let { it.copyInto(out, at); at += it.size }
+            return out
+        }
+        return join { it.first } to join { it.second }
+    }
+
+    private fun smoothPiece(lat: DoubleArray, lon: DoubleArray, from: Int, to: Int): Pair<DoubleArray, DoubleArray> {
         val n = to - from
         if (n < 3) return lat.copyOfRange(from, to) to lon.copyOfRange(from, to)
 

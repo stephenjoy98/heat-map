@@ -15,6 +15,8 @@ package io.github.stephenjoy98.heatmap.data
  */
 object PointIndex {
     private const val PAGE = 20_000
+    // About 1 km: longer hops can cross a tile (which reads 2 km around itself) without a dot in it.
+    private const val LONG_HOP_DEG = 0.01
 
     /** A consistent view for one tile: readers keep the arrays they were given while newer dots are appended. */
     class Snapshot internal constructor(
@@ -43,12 +45,43 @@ object PointIndex {
             return n
         }
 
-        /** Dots in [box] in time order (as `PointStore.tracksIn`); [skipSnapped] leaves out trips with a matched shape. */
+        /**
+         * Whether the hop from dot [i] to the next is a long one (a flight, say) passing over [box] with an end outside
+         * it. Most hops are a few metres, so the first check settles nearly all of them.
+         */
+        private fun longHopOver(i: Int, box: GeoBox): Boolean {
+            if (i < 0 || i + 1 >= size) return false
+            val dLat = lat[i + 1] - lat[i]
+            val dLon = lon[i + 1] - lon[i]
+            if (dLat < LONG_HOP_DEG && dLat > -LONG_HOP_DEG && dLon < LONG_HOP_DEG && dLon > -LONG_HOP_DEG) return false
+            return box.intersects(minOf(lat[i], lat[i + 1]), maxOf(lat[i], lat[i + 1]), minOf(lon[i], lon[i + 1]), maxOf(lon[i], lon[i + 1]))
+        }
+
+        private fun isBreak(i: Int) =
+            TrackRules.isBreakAt(i, size, { time[it] }, { lat[it] }, { lon[it] }, { intervalMs[it] })
+
+        /**
+         * Long hops that are part of a route and pass over [box], for zoomed-out tiles drawn as a grid of dots: with no
+         * dots between its ends, a flight without GPS would be missing there.
+         */
+        fun forEachLongHop(box: GeoBox, modes: Set<Int>?, block: (Double, Double, Double, Double) -> Unit) {
+            for (i in 0 until size - 1) {
+                if (!longHopOver(i, box) || isBreak(i + 1)) continue
+                if (modes != null && mode[i] !in modes && mode[i + 1] !in modes) continue
+                block(lat[i], lon[i], lat[i + 1], lon[i + 1])
+            }
+        }
+
+        /**
+         * Dots in [box] in time order (as `PointStore.tracksIn`), and the ends of long hops passing over it;
+         * [skipSnapped] leaves out trips with a matched shape.
+         */
         fun tracks(box: GeoBox, modes: Set<Int>?, skipSnapped: Boolean): TrackData {
             val picked = IntArray(size)
             var n = 0
             for (i in 0 until size) {
-                if (!inside(i, box, modes)) continue
+                val passing = (longHopOver(i, box) || longHopOver(i - 1, box)) && (modes == null || mode[i] in modes)
+                if (!passing && !inside(i, box, modes)) continue
                 if (skipSnapped && tripId[i] in snapped) continue
                 picked[n++] = i
             }
@@ -58,6 +91,7 @@ object PointIndex {
                 DoubleArray(n) { lat[picked[it]] },
                 DoubleArray(n) { lon[picked[it]] },
                 IntArray(n) { intervalMs[picked[it]] },
+                picked.copyOf(n),
             )
         }
 

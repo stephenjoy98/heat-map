@@ -43,7 +43,7 @@ object Attention {
      * sections where you'd find what's new; their marker shows until the section is opened.
      */
     private val NEW_IN = mapOf(
-        TIMELINE to "2.82.0",
+        TIMELINE to "2.83.0",
         INSIGHTS to "2.54.0",
         PROFILE to "2.62.0",
         BACKUP to "2.81.0",

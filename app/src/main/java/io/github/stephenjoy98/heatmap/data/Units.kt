@@ -52,6 +52,12 @@ object Units {
     /** "12 m" or "39 ft". */
     fun length(meters: Double): String = "${lengthValue(meters)} $shortUnit"
 
+    /** Like [speed] to the nearest ten: "870 km/h" or "540 mph". */
+    fun speedRounded(kmh: Double): String {
+        val value = if (imperial) kmh / KM_PER_MILE else kmh
+        return "${(value / 10).roundToInt() * 10} ${if (imperial) "mph" else "km/h"}"
+    }
+
     /** "40 km/h" or "25 mph". */
     fun speed(kmh: Double): String =
         if (imperial) "${(kmh / KM_PER_MILE).roundToInt()} mph" else "${kmh.roundToInt()} km/h"

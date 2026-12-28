@@ -10,6 +10,29 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.83.0] - 2026-12-28
+
+### Added
+
+- **"What kind of trip is this?" pops up when you're going very fast** (over about 200 km/h for a few kilometres), once
+  per trip, or arrives as a notification when the app is closed. One tap on Flight, Train, Driving or any other mode files
+  the trip, the part already recorded included, until you land or stop. Without an answer it waits in the Questions tab.
+- **Train** is a default travel mode now. Trips up to about 150 km follow the railway on the map.
+
+### Changed
+
+- At flight and fast train speeds, automatic recording saves a dot every second, whichever battery profile is on.
+- A trip faster than any drive starts its question on Flight or Train instead of Driving.
+- Flying over a place doesn't count as exploring it, nor towards the kilometres in that city.
+
+### Fixed
+
+- **Flights record as a line.** Anything faster than about 200 km/h used to be skipped as a GPS mistake, which left gaps
+  in flights and fast train rides. Fast dots are now kept when your phone's GPS or the next dot confirms the speed; real
+  GPS jumps are still left out.
+- **A flight without GPS is joined up.** Phones often get no signal in a plane, so the last dot before it and the first
+  one after landing are now connected with a straight line, as one trip.
+
 ## [2.82.0] - 2026-12-28
 
 ### Added

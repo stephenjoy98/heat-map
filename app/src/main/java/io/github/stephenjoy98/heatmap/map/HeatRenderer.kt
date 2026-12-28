@@ -34,6 +34,9 @@ interface TrackSource {
     /** Points per cell, or null if this source can't aggregate. */
     fun grid(box: GeoBox, cellLat: Double, cellLon: Double): GridData?
 
+    /** Calls [block] with both ends of each hop over about 1 km that passes over [box]; drawn on top of a [grid]. */
+    fun forEachLongHop(box: GeoBox, block: (lat1: Double, lon1: Double, lat2: Double, lon2: Double) -> Unit) = Unit
+
     /** Time spent in [box] while not travelling: [block] once per dot with the hours it stands for. */
     fun forEachStay(box: GeoBox, block: (lat: Double, lon: Double, hours: Double) -> Unit) = Unit
 }
@@ -116,8 +119,11 @@ object HeatRenderer {
         val useGrid = mode == DisplayMode.POINTS || count > ROUTE_POINT_LIMIT
         val drew = if (useGrid) {
             val grid = source.grid(query, (box.north - box.south) / size * 1.5, (box.east - box.west) / size * 1.5)
-            if (grid != null) drawGrid(grid, query, (box.north - box.south) / size * 1.5, (box.east - box.west) / size * 1.5, px, canvas, stroke)
-            else drawRoutes(source, query, px, canvas, stroke, isCancelled)
+            if (grid != null) {
+                val dots = drawGrid(grid, query, (box.north - box.south) / size * 1.5, (box.east - box.west) / size * 1.5, px, canvas, stroke)
+                val hops = mode != DisplayMode.POINTS && drawLongHops(source, query, px, canvas, stroke)
+                dots || hops
+            } else drawRoutes(source, query, px, canvas, stroke, isCancelled)
         } else {
             drawRoutes(source, query, px, canvas, stroke, isCancelled)
         }
@@ -176,6 +182,22 @@ object HeatRenderer {
             }
             drew = true
             if (++tracks % 256 == 0 && isCancelled()) return@forEachTrack
+        }
+        return drew
+    }
+
+    /** Flights and other long hops as lines, over a grid that only has their ends. */
+    private fun drawLongHops(source: TrackSource, query: GeoBox, px: Projector, canvas: Canvas, stroke: Float): Boolean {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeCap = Paint.Cap.ROUND
+            strokeWidth = stroke
+            color = Color.argb((DRAW_PASS * 255).roundToInt(), 255, 255, 255)
+        }
+        var drew = false
+        source.forEachLongHop(query) { lat1, lon1, lat2, lon2 ->
+            canvas.drawLine(px.x(lon1), px.y(lat1), px.x(lon2), px.y(lat2), paint)
+            drew = true
         }
         return drew
     }

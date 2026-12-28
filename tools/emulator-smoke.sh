@@ -434,6 +434,55 @@ suite_timeline() {
     tap desc "Account"
     shot 05-account 3
     back
+
+    # A flight: 900 km/h north for over a minute, a fix every 2 seconds. It has to be kept as a line, not skipped as GPS jumps.
+    tap desc "Map"
+    since=$(adb shell date +%s | tr -d '\r')
+    # Two minutes north at 250 m/s with GPS reporting the speed (486 knots), as on a phone. The place follows the clock:
+    # moving it in steps made the emulator repeat a place and then leap at 500 m/s, which is rightly skipped as a jump.
+    fly() {
+        python3 - <<'PY'
+import subprocess, time
+start = time.time()
+while (t := time.time() - start) < 120:
+    lat = 49.1949 + t * 250 / 111320
+    subprocess.run(["adb", "emu", "geo", "fix", "-122.8490", f"{lat:.6f}", "0", "10", "486"], stdout=subprocess.DEVNULL)
+    time.sleep(0.2)
+subprocess.run(["adb", "emu", "geo", "fix", "-122.8490", f"{lat:.6f}", "0", "10", "0"], stdout=subprocess.DEVNULL)
+PY
+    }
+    # With the app closed the question is a notification, with it open a sheet.
+    adb shell input keyevent KEYCODE_HOME
+    fly &
+    flying=$!
+    # Recording is at every 15 s after standing still, so give it time to notice.
+    sleep 45
+    adb shell cmd statusbar expand-notifications
+    shot 05a-flight-notification 2
+    # Asked of Android itself: on screen it can be folded into one group with the recording notification.
+    adb shell dumpsys notification --noredact | grep "What kind of trip is this?" > /dev/null || note "MISSING the trip type notification"
+    adb shell cmd statusbar collapse
+    adb shell am start -n "$PKG/.ui.MainActivity" > /dev/null 2>&1
+    sleep 4
+    shot 05b-flight-sheet 1
+    tap text "Something else"
+    shot 05b2-flight-all-modes 1
+    tap text "Flight"
+    shot 05b3-flight-picked 1
+    wait "$flying"
+    points() { adb shell "run-as $PKG sqlite3 databases/points.db '$1'" 2>&1 | tr -d '\r'; }
+    fast=$(points "SELECT COUNT(*) FROM points WHERE time > ${since}000 AND lat > 49.2")
+    note "flight: $fast dots kept in 120 s at 900 km/h"
+    note "flight: seconds between dots, and how many: $(points "SELECT (time - (SELECT MAX(q.time) FROM points q WHERE q.time < p.time)) / 1000 AS s, COUNT(*) FROM points p WHERE time > ${since}000 AND lat > 49.2 GROUP BY s" | tr '\n' ' ')"
+    # One every second once it has noticed.
+    case "$fast" in
+        '' | *[!0-9]*) note "MISSING the flight's dots (couldn't count them)" ;;
+        *) [ "$fast" -ge 50 ] || note "MISSING the flight's dots ($fast kept)" ;;
+    esac
+    for _ in 1 2 3; do tap desc "Zoom out"; sleep 1; done
+    shot 05c-flight-map 6
+    tap desc "Timeline"
+    shot 05d-flight-timeline 5
 }
 
 # Suite settings: Settings and every page inside it, Updates, About.
