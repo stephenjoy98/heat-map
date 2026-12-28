@@ -755,12 +755,12 @@ object Prefs {
         get() = sp.getBoolean("snaps_rechecked_v1", false)
         set(value) = sp.edit().putBoolean("snaps_rechecked_v1", value).apply()
 
-    /** Whether train and boat trips kept as recorded have been queued once for matching to their tracks. */
     /** False until Idle trips that were matched to roads before the Idle kind existed have been put back (once). */
     var idleUnsnapped: Boolean
         get() = sp.getBoolean("idle_unsnapped_v1", true)
         set(value) = sp.edit().putBoolean("idle_unsnapped_v1", value).apply()
 
+    /** Whether train and boat trips kept as recorded have been queued once for matching to their tracks. */
     var tracksSnapped: Boolean
         get() = sp.getBoolean("tracks_snapped_v1", false)
         set(value) = sp.edit().putBoolean("tracks_snapped_v1", value).apply()

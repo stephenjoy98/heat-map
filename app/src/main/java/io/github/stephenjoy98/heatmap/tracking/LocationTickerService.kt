@@ -370,7 +370,6 @@ class LocationTickerService : Service() {
         }
     }
 
-    /** Android says you've left a saved place: record at the usual pace straight away. */
     /** Leaving a place set to "Follow me when I leave": follow me goes on (recording every second). */
     private fun followOnLeaving(place: SavedPlace) {
         val now = Prefs.savedPlaces.value.firstOrNull { it.id == place.id } ?: return
@@ -380,6 +379,7 @@ class LocationTickerService : Service() {
         }
     }
 
+    /** Android says you've left a saved place: record at the usual pace straight away. */
     private fun leavePlace() {
         if (currentPlace == null && placeSec == null) return
         // Android's geofence can say "left" while you're still inside; the next fixes confirm it (see onFix).
