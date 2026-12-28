@@ -10,6 +10,17 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.81.4] - 2026-12-27
+
+### Fixed
+
+- **App icons in About are up to date**: when one of my apps gets a new icon, the list shows it the next time you open About. It
+  could take a week.
+
+### Removed
+
+- Cookbook Recipes from the list of my apps, while it's still work in progress.
+
 ## [2.81.3] - 2026-12-24
 
 ### Fixed
