@@ -118,6 +118,14 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   24 dp expressive / 16 dp, inner 4 dp, 2 dp gaps), a new feature's tile is highlighted with a NEW badge until people
   have tried it, theme buttons Light · Dark · System.
 
+- **Haptics by Google's guides (user, 2026-12-28)**: read app-common's `docs/HAPTICS.md` before adding a control: STEP/EDGE
+  for drags (`slid`, `slidRange`, `rememberNotches`; every slider gets `slid`), GRAB/DROP, BURST, `Haptics.toward`; outcomes play
+  when they happen. **Click handlers are lambdas** (`tapped { save() }`, never `tapped(onClick = ::save)`: Compose keeps the first
+  of two equal references, with its old captured values).
+- **Text boxes and search (user, 2026-12-28)**: every text box is app-common's `AppTextField` (heat-map since 2.84.1), every
+  search bar its `SearchField`; never a bare `OutlinedTextField`.
+- **Update notes (user, 2026-12-28)**: app-common's `UpdateNotes(markdown)` (lighter box, scrollbar) replaces
+  `Text(notesText(release))` in `UpdatesSection` and `UpdateSheet` (not done in heat-map yet).
 - **Haptics** (user, 2026-12-15: "Add the haptics engine to app-common and build all apps with the haptics. Different
   type of actions must have different haptic feel to it."): app-common's `haptics` engine. Every new control gets
   `tapped { }` / `tapped(Haptic.X) { }` / `switched { }`, outcomes `Haptics.play(Haptic.X)`; never wrap app-common's
@@ -134,21 +142,26 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## How to work in this environment
 
-- **Android SDK at /opt/android-sdk** (installed 2026-12-09): `./gradlew --no-daemon -q assembleDebug` builds locally
-  (local.properties `sdk.dir=/opt/android-sdk`, ~5 min). There's still no emulator (no KVM), so CI's screenshots are the UI check.
+- **Android SDK at /opt/android-sdk** when the container has it (installed 2026-12-09; some containers since then came
+  without it, so check `ls /opt/android-sdk` first): `./gradlew --no-daemon -q assembleDebug` builds locally
+  (local.properties `sdk.dir=/opt/android-sdk`, ~5 min). Without it CI is the compiler. There's no emulator (no KVM), so
+  CI's screenshots are the UI check.
 - **Fast CI and progress in chat (user, 2026-12-24: "Apply the same CI setup to all other apps and all chats in the
   future")**: the workflow follows app-common's `docs/CI.md`: `build` (debug only on branches, release too on main) ‖
   `unit-tests` ‖ the emulator smoke test as a matrix of suites (map, timeline, settings, more; `tools/emulator-smoke.sh <apk> <version>
   <out> <suite>`, `all` runs every one) on a cached emulator snapshot → `screenshots` merges them onto ci-screenshots
   (steps.txt has a section per suite); `publish` on main after build + unit-tests. Docs-only pushes skip the emulator,
   a newer push cancels an older branch run, gradle.properties turns on the build and configuration caches. New taps go
-  in the suite they belong to. Every progress update in chat starts with `▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱ 57% · about 4 min left`
-  (CI: `python3 -I app-common/tools/ci_progress.py <owner/repo> <branch>`).
-- (Older note) **No Android SDK locally.** CI (`.github/workflows/android.yml`, builds assembleDebug + assembleRelease
+  in the suite they belong to. Every progress update in chat starts with a **20-block** bar in backticks (they give it a
+  background), the percentage, the time left and the finish time in the owner's time zone (America/Vancouver, never
+  UTC), then one line per job (✓ done, … running, ✗ failed), e.g. `▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱` 57% · about 4 min left (done ~8:31 AM)
+  (user, 2026-12-28; replaces the 16-block bar). CI: `TZ=America/Vancouver python3 -I app-common/tools/ci_progress.py
+  <owner/repo> <commit or branch>`; other work: estimate it yourself.
+- CI (`.github/workflows/android.yml`, builds assembleDebug + assembleRelease
   and uploads `location-ticker-<version>-apk`; on main it publishes a release with `location-ticker-X.Y.Z.apk` +
   `-debug.apk`. **Since 2.33.0 every push is a beta** (pre-release `vX.Y.Z-beta.<run>`, newest 3 kept, notes = changes
   since the last stable); a **stable** release (`vX.Y.Z`, latest, notes from `tools/release_notes.py` = every entry since
-  the previous stable) happens only via workflow_dispatch with `stable: true` (MCP `actions_run_trigger`) or a commit
+  the previous stable) happens only via workflow_dispatch with `stable: true` (`gh api` REST: `repos/{owner}/{repo}/actions/workflows/android.yml/dispatches`) or a commit
   message containing `[stable]`. The user asked (2026-10-21) for most changes to go out as betas and stable releases
   only once things work: don't put `[stable]` on routine pushes; release stable when the user says so or a batch is verified.
   BuildConfig.CHANNEL/BUILD_NUMBER come from the env)
@@ -158,10 +171,10 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   taps through screens by text/content-desc from `uiautomator dump`, saves PNGs + run.mp4 + logcat/crash + steps.txt;
   fails only on a crash. Results are force-pushed to the **`ci-screenshots`** branch: `git fetch origin ci-screenshots`
   and look at the PNGs/frames before telling the user a change works. Keep tap labels in the script in sync with UI text. Watch the PR's check
-  events; use the GitHub MCP tools (`actions_list`, `actions_get`, `get_job_logs`) — unauthenticated
-  api.github.com calls get rate-limited.
-- Network: Maven Central and npm are reachable; **dl.google.com / maven.google.com, gnu.org, OSM tiles,
-  jsdelivr, Valhalla are blocked**. So androidx/Compose/Play/Firebase APIs can't be inspected locally.
+  events; use `gh api` REST (`actions/runs?head_sha=…`, `actions/runs/{id}/jobs`, `actions/jobs/{id}/logs`, pulls,
+  `pulls/{n}/ccr/ready_for_review`, `PUT pulls/{n}/merge`): the GitHub MCP tools and GraphQL (`gh pr`, `gh run`) are gone.
+- Network: the Main environment is unrestricted now (2026-12-28). Older containers blocked dl.google.com /
+  maven.google.com, gnu.org, OSM tiles, jsdelivr and Valhalla; if a host is refused, that's why.
 - To check APIs: download jars from Maven Central into the scratchpad and `javap` them. Already fetched in
   earlier sessions (scratchpad may be gone): MapLibre `classes.jar` (from the AAR), maplibre geojson jar,
   maps-compose (no longer used).
