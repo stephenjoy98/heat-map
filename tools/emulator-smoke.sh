@@ -504,6 +504,8 @@ suite_settings() {
     tap text "Add a place"
     shot 07i-add-a-place 4
     tap desc "Cancel"
+    # The editor needs a moment to go, or it gets the Back meant for the Places page.
+    sleep 2
     back
     tap_scrolling text "Battery"
     shot 08-settings-battery 3
@@ -532,11 +534,8 @@ suite_settings() {
     shot 07e-settings-modes 3
     tap text "Cycling"
     shot 07j-edit-mode 2
-    tap_scrolling text "Change"
-    sleep 1
-    adb shell input swipe 540 1500 540 700 300
-    shot 07k-pick-colour 2
-    tap text "Cancel"
+    # Don't open "Change", the colour picker: its rainbow bar crashes the emulator itself (phones draw it fine; Pulse's
+    # battery graph did the same), and with the emulator gone the test hangs until the job's time is up.
     tap text "Cancel"
     back
     back
