@@ -122,6 +122,16 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   type of actions must have different haptic feel to it."): app-common's `haptics` engine. Every new control gets
   `tapped { }` / `tapped(Haptic.X) { }` / `switched { }`, outcomes `Haptics.play(Haptic.X)`; never wrap app-common's
   `SettingRow`/About parts (they buzz already); no `LocalHapticFeedback` (it has none of the engine's patterns).
+  **Since 2026-12-28 follow app-common's `docs/HAPTICS.md`** (Google's guides; user: "it is missing in some places in
+  some apps"): every slider gets `slid(…)` / `slidRange(…)`, drags `rememberNotches`, pick-up/let-go `GRAB`/`DROP`; next to
+  every progress indicator that shows work happening, `ProgressHaptics(fraction)` or `IndeterminateHaptics()` (user,
+  2026-12-18).
+- **Click handlers are lambdas** (app-common, 2026-12-28, from MedicRx's dead Save button): `tapped { save() }` and
+  `onSave = { saveMove() }`, never `::save` (Compose can keep the first reference with stale captured values).
+- **Text boxes** (user, 2026-12-28): app-common's `AppTextField` for every text box, `SearchField` for every search bar,
+  never a bare `OutlinedTextField` (heat-map switched in 2.84.1).
+- **Update notes** (user, 2026-12-28): app-common's `UpdateNotes(markdown)` replaces `Text(notesText(release))` in
+  `UpdatesSection` and `UpdateSheet` (needs the submodule past d7adb48).
 
 ## Same theme in every app (user's rule, 2026-12-09)
 
@@ -142,33 +152,35 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   <out> <suite>`, `all` runs every one) on a cached emulator snapshot → `screenshots` merges them onto ci-screenshots
   (steps.txt has a section per suite); `publish` on main after build + unit-tests. Docs-only pushes skip the emulator,
   a newer push cancels an older branch run, gradle.properties turns on the build and configuration caches. New taps go
-  in the suite they belong to. Every progress update in chat starts with `▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱ 57% · about 4 min left`
-  (CI: `python3 -I app-common/tools/ci_progress.py <owner/repo> <branch>`).
-- (Older note) **No Android SDK locally.** CI (`.github/workflows/android.yml`, builds assembleDebug + assembleRelease
-  and uploads `location-ticker-<version>-apk`; on main it publishes a release with `location-ticker-X.Y.Z.apk` +
-  `-debug.apk`. **Since 2.33.0 every push is a beta** (pre-release `vX.Y.Z-beta.<run>`, newest 3 kept, notes = changes
-  since the last stable); a **stable** release (`vX.Y.Z`, latest, notes from `tools/release_notes.py` = every entry since
-  the previous stable) happens only via workflow_dispatch with `stable: true` (MCP `actions_run_trigger`) or a commit
-  message containing `[stable]`. The user asked (2026-10-21) for most changes to go out as betas and stable releases
-  only once things work: don't put `[stable]` on routine pushes; release stable when the user says so or a batch is verified.
-  BuildConfig.CHANNEL/BUILD_NUMBER come from the env)
-  is the only compiler. Pushes are the test. A second job (`emulator`, API 34 google_apis via
-  reactivecircus/android-emulator-runner) runs `tools/emulator-smoke.sh`: installs the debug APK, presets
-  shared_prefs/ticker.xml with run-as (onboarded, last_seen_version, auto_update off), feeds `adb emu geo fix` points,
-  taps through screens by text/content-desc from `uiautomator dump`, saves PNGs + run.mp4 + logcat/crash + steps.txt;
-  fails only on a crash. Results are force-pushed to the **`ci-screenshots`** branch: `git fetch origin ci-screenshots`
-  and look at the PNGs/frames before telling the user a change works. Keep tap labels in the script in sync with UI text. Watch the PR's check
-  events; use the GitHub MCP tools (`actions_list`, `actions_get`, `get_job_logs`) — unauthenticated
-  api.github.com calls get rate-limited.
-- Network: Maven Central and npm are reachable; **dl.google.com / maven.google.com, gnu.org, OSM tiles,
-  jsdelivr, Valhalla are blocked**. So androidx/Compose/Play/Firebase APIs can't be inspected locally.
+  in the suite they belong to.
+- **Progress in chat (user, 2026-12-24, changed 2026-12-28; also in app-common's CLAUDE.md and the setup script's
+  `~/.claude/CLAUDE.md`)**: every progress update starts with a bar of **20 blocks** (5% each) **in backticks** (they
+  give it a background), the percentage, the time left and the finish time **in the user's own time zone
+  (America/Vancouver), never UTC**, then one line per job (✓ done, … running, ✗ failed):
+  `▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱` 57% · about 4 min left (done ~8:31 AM). CI: `TZ=America/Vancouver python3 -I
+  app-common/tools/ci_progress.py stephenjoy98/heat-map <commit or branch>`; local work: estimate it; no basis for a
+  time = leave the time out, still show the bar. (Replaces the old 16-block bar.)
+- **Releases**: on main, CI publishes `location-ticker-X.Y.Z.apk` + `-debug.apk`. **Every push to main is a beta**
+  (pre-release `vX.Y.Z-beta.<run>`, newest 3 kept, notes = changes since the last stable; since 2.33.0). A **stable**
+  release (`vX.Y.Z`, latest, notes from `tools/release_notes.py` = every entry since the previous stable) only comes
+  from `workflow_dispatch` with `stable: true` (`gh api -X POST repos/stephenjoy98/heat-map/actions/workflows/android.yml/dispatches
+  -f ref=main -f 'inputs[stable]=true'`) or a commit message containing `[stable]`. **Never release stable unless the
+  user says so** (user, 2026-10-21 and again 2026-12-28); routine pushes are betas. BuildConfig.CHANNEL/BUILD_NUMBER
+  come from CI's env.
+- The emulator suites (work branches only) install the debug APK, preset shared_prefs/ticker.xml with run-as
+  (onboarded, last_seen_version, auto_update off), feed `adb emu geo fix` points, tap by text/content-desc from
+  `uiautomator dump`, save PNGs + run.mp4 + logcat/crash + steps.txt, and fail only on a crash. The `screenshots` job
+  pushes them to the **`ci-screenshots`** branch: look at the PNGs before telling the user a change works. Keep tap
+  labels in the script in sync with UI text. GitHub from here: `gh api` (REST) only.
+- Network (checked 2026-12-28): the environment is unrestricted now; Google's Maven (dl.google.com), OSM tiles and
+  Valhalla answer, gnu.org still times out. Older notes about those hosts being blocked are out of date.
 - To check APIs: download jars from Maven Central into the scratchpad and `javap` them. Already fetched in
   earlier sessions (scratchpad may be gone): MapLibre `classes.jar` (from the AAR), maplibre geojson jar,
   maps-compose (no longer used).
-- Pure-Kotlin logic can be unit-tested locally: download `kotlin-compiler-embeddable` 2.2.21 + deps
-  (kotlin-stdlib, kotlin-script-runtime, kotlin-reflect, kotlin-daemon-embeddable, trove4j, annotations,
-  kotlinx-coroutines-core-jvm) and run `java -cp "$K/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler`.
-  Used for `Changelog`, `ExploredDistance`, `Route3d`. Stub Android classes if needed.
+- Unit tests live in `app/src/test` (TrackRules, Smoothing, FastTripWatch, SeaLanes) and run with `./gradlew
+  testDebugUnitTest` locally and in CI's `unit-tests` job; put new pure-logic tests there. (Older code such as
+  `ExploredDistance` and `Route3d` was checked outside Gradle with `kotlin-compiler-embeddable` 2.2.21; the changelog
+  parser now lives in app-common.)
 - Before pushing: bracket-balance check of changed .kt files (strip strings first, then comments), grep for
   leftover references, re-read the diff. Python + Pillow + numpy are available (used for image assets).
 - ffmpeg is available for reading user screen recordings (extract a contact sheet of frames).
