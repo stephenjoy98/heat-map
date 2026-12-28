@@ -760,6 +760,11 @@ object Prefs {
         get() = sp.getBoolean("idle_unsnapped_v1", true)
         set(value) = sp.edit().putBoolean("idle_unsnapped_v1", value).apply()
 
+    /** Whether boat trips were matched again once the shipping lanes came in (2.84.0). */
+    var voyagesFilled: Boolean
+        get() = sp.getBoolean("voyages_filled_v1", false)
+        set(value) = sp.edit().putBoolean("voyages_filled_v1", value).apply()
+
     /** Whether train and boat trips kept as recorded have been queued once for matching to their tracks. */
     var tracksSnapped: Boolean
         get() = sp.getBoolean("tracks_snapped_v1", false)

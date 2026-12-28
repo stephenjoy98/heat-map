@@ -661,6 +661,38 @@ PY
     shot 94-whats-new-all 3
     tap text "Got it"
     shot 95-after-whats-new 2
+
+    # A voyage from Vancouver to Juneau yesterday, with no signal on the way: filed as Ship, it follows the shipping
+    # lanes. Too long for a ferry route, so nothing is asked of the network.
+    adb shell am force-stop "$PKG"; sleep 1
+    ship=$(adb shell "run-as $PKG cat shared_prefs/ticker.xml" | python3 -c '
+import html, re, sys
+m = re.search(r"\{[^{}]*\"Ship\"[^{}]*\}", html.unescape(sys.stdin.read()))
+print(re.search(r"\"id\":(\d+)", m.group()).group(1) if m else "")')
+    [ -n "$ship" ] || { note "MISSING the Ship mode"; return; }
+    python3 - "$ship" "$(adb shell date +%s | tr -d '\r')" > "$OUT/.ship.sql" <<'PY'
+import sys
+mode, now = sys.argv[1], int(sys.argv[2])
+day = (now // 86400 - 1) * 86400
+dots = [(3600 * 2 + i * 60, 49.29 + i * 0.002, -123.11 - i * 0.004) for i in range(4)]
+dots += [(3600 * 22 + i * 60, 58.29 + i * 0.002, -134.40 - i * 0.004) for i in range(4)]
+a, b = dots[0], dots[-1]
+print(f"INSERT INTO trips (id, start_time, end_time, distance_m, mode, inferred_mode, confidence, needs_review, start_lat, start_lon, end_lat, end_lon) "
+      f"VALUES (9000, {(day + a[0]) * 1000}, {(day + b[0]) * 1000}, 1243000, {mode}, {mode}, 1, 0, {a[1]}, {a[2]}, {b[1]}, {b[2]});")
+for t, lat, lon in dots:
+    print(f"INSERT INTO points (time, lat, lon, accuracy, interval_ms, mode, trip_id) VALUES ({(day + t) * 1000}, {lat:.5f}, {lon:.5f}, 8, 60000, {mode}, 9000);")
+PY
+    adb shell "run-as $PKG sqlite3 databases/points.db" < "$OUT/.ship.sql" 2>&1 | tee -a "$NOTES"
+    rm -f "$OUT/.ship.sql"
+    adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+    sleep 12
+    path=$(adb shell "run-as $PKG sqlite3 databases/points.db 'SELECT status, length(poly), max_lat - min_lat FROM trip_paths WHERE trip_id = 9000'" 2>&1 | tr -d '\r')
+    note "ship: path status, length and degrees of latitude: $path"
+    case "$path" in *"|"[1-9]*"|"*) ;; *) note "MISSING the shipping lanes on the voyage" ;; esac
+    tap desc "Timeline"
+    sleep 2
+    tap desc "Previous"
+    shot 96-ship-timeline 6
 }
 
 case "$SUITE" in

@@ -345,6 +345,9 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
             roadsLoading = false
         }
     }
+    // Boats off the ferry routes: the usual shipping lanes where nothing was recorded.
+    fun voyage(network: TrackSnapper.Network, lat: DoubleArray, lon: DoubleArray, log: SnapLog) =
+        if (network == TrackSnapper.Network.FERRY) TrackSnapper.alongLanes(context, lat, lon, log) else null
     fun findRoads() {
         val pts = retime.points
         if (pts.isEmpty()) return
@@ -356,17 +359,22 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
         val stretch = pts.subList(retime.range.first, retime.range.last + 1)
         val stops = listOf(a.lat to a.lon) + vias + (b.lat to b.lon)
         val empty = when (network) {
-            TrackSnapper.Network.FERRY -> "No ferry route found between these points."
+            TrackSnapper.Network.FERRY -> "No ferry route or shipping lane found between these points."
             TrackSnapper.Network.RAIL -> "No railway found between these points."
             null -> "No road found between these points."
         }
         runSnap(empty) { log ->
             when {
-                network != null && vias.isEmpty() -> listOfNotNull(
-                    TrackSnapper.snap(DoubleArray(stretch.size) { stretch[it].lat }, DoubleArray(stretch.size) { stretch[it].lon }, network, log)
+                network != null && vias.isEmpty() -> {
+                    val lat = DoubleArray(stretch.size) { stretch[it].lat }
+                    val lon = DoubleArray(stretch.size) { stretch[it].lon }
+                    listOfNotNull((TrackSnapper.snap(lat, lon, network, log) ?: voyage(network, lat, lon, log))?.let { RoadPath(it, null) })
+                }
+                network != null -> listOfNotNull(
+                    (TrackSnapper.route(stops, network, log)
+                        ?: voyage(network, DoubleArray(stops.size) { stops[it].first }, DoubleArray(stops.size) { stops[it].second }, log))
                         ?.let { RoadPath(it, null) }
                 )
-                network != null -> listOfNotNull(TrackSnapper.route(stops, network, log)?.let { RoadPath(it, null) })
                 vias.isEmpty() -> {
                     log.step("Asking the Valhalla routing service for roads between the two ends")
                     Valhalla.routes(a.lat, a.lon, b.lat, b.lon, costing).also { if (it.isEmpty()) log.fail("Valhalla found no road between these points") }
@@ -393,7 +401,7 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
         val lon = DoubleArray(keep.size) { stretch[keep[it]].lon }
         runSnap("Couldn't match this stretch. Try Find roads, or tap the map where you went.") { log ->
             val line = if (network != null) {
-                TrackSnapper.snap(lat, lon, network, log)
+                TrackSnapper.snap(lat, lon, network, log) ?: voyage(network, lat, lon, log)
             } else {
                 log.step("Sending ${lat.size} dots to the Valhalla routing service to match them to roads")
                 Valhalla.match(lat, lon, costing).also { if (it == null) log.fail("Valhalla couldn't match these dots to roads") }

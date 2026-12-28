@@ -74,6 +74,11 @@ object RoadSnapper {
             store.clearPaths(TravelMode.entries.filter { it.kind == TravelMode.Kind.TRACK }.map { it.id }, STATUS_RECORDED)
             Prefs.tracksSnapped = true
         }
+        if (!Prefs.voyagesFilled) {
+            // Boat trips off the ferry routes kept their recorded line until the shipping lanes came in.
+            store.clearPaths(TravelMode.entries.filter { it.isBoat }.map { it.id }, STATUS_RECORDED)
+            Prefs.voyagesFilled = true
+        }
         if (!Prefs.idleUnsnapped) {
             // Idle trips matched to roads before Idle existed: back to their recorded dots.
             val idle = TravelMode.entries.filter { it.kind == TravelMode.Kind.IDLE }.map { it.id }
@@ -87,7 +92,7 @@ object RoadSnapper {
             if (trips.isEmpty()) break
             for (trip in trips) {
                 questions += try {
-                    snapTrip(store, trip)
+                    snapTrip(context, store, trip)
                 } catch (e: IOException) {
                     throw e // Offline or service busy: the worker retries later.
                 } catch (e: Exception) {
@@ -102,10 +107,11 @@ object RoadSnapper {
         return questions
     }
 
-    private suspend fun snapTrip(store: PointStore, trip: Trip): Int {
+    private suspend fun snapTrip(context: Context, store: PointStore, trip: Trip): Int {
         val raw = store.tripPath(trip.id)
         val total = raw.size / 2
-        if (total < 3) {
+        // Two dots are a whole voyage if the ship had no signal in between.
+        if (total < if (trip.mode.isBoat) 2 else 3) {
             store.saveTripPath(trip.id, STATUS_RECORDED, null, null)
             return 0
         }
@@ -126,6 +132,13 @@ object RoadSnapper {
                     store.saveTripPath(trip.id, STATUS_SNAPPED, shape, shape)
                     return 0
                 }
+            }
+            // A ship off the ferry routes: recorded dots are kept, and silences follow the usual shipping lanes.
+            val voyage = if (trip.mode.isBoat) TrackSnapper.alongLanes(context, lat, lon) else null
+            if (voyage != null) {
+                val shape = Polyline.encode(DoubleArray(voyage.size / 2) { voyage[it * 2] }, DoubleArray(voyage.size / 2) { voyage[it * 2 + 1] })
+                store.saveTripPath(trip.id, STATUS_SNAPPED, shape, shape)
+                return 0
             }
             store.saveTripPath(trip.id, STATUS_RECORDED, null, null)
             return 0

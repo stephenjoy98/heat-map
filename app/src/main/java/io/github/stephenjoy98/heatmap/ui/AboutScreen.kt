@@ -99,6 +99,7 @@ private val FEATURES = listOf(
     R.drawable.ic_home to "Time spent at each of your saved places, and an icon of your choice for each",
     R.drawable.ic_edit to "An Idle travel mode for time spent sitting somewhere, never matched to roads",
     R.drawable.ic_directions_bike to "Flight, Train and Ship travel modes, with their own carbon figures",
+    R.drawable.ic_directions_boat to "Ship trips drawn along ferry routes and the world's shipping lanes where there was no signal",
     R.drawable.ic_flight to "Flights and fast trains recorded as a line, even without GPS on the way, with a pop-up asking what kind of trip it is",
     R.drawable.ic_map to "Show routes, dots or neither; raise your location marker by your height in 3D; a pulsing location dot",
     R.drawable.ic_pie_chart to "Breakdowns as bars or a pie chart, switched with one button",
@@ -156,6 +157,7 @@ private val libraries = listOf(
 
 private val dataSources = listOf(
     Credit("OpenStreetMap data", "© OpenStreetMap contributors, ODbL 1.0", "https://www.openstreetmap.org/copyright"),
+    Credit("Shipping lanes from Eurostat searoute (modified)", "© European Union, EUPL 1.2", "https://github.com/eurostat/searoute"),
     Credit("OpenFreeMap map tiles and OpenMapTiles schema", "© OpenMapTiles, OpenFreeMap", "https://openfreemap.org/"),
     Credit("Terrain Tiles (elevation)", "Mapzen, USGS, NASA SRTM, EU-DEM and others", "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"),
     Credit("Valhalla map matching (FOSSGIS server)", "MIT License; FOSSGIS usage policy", "https://valhalla.openstreetmap.de/"),
