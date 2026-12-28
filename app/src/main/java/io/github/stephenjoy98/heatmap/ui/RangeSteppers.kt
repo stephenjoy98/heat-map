@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.rememberHaptic
+import io.github.stephenjoy98.common.haptics.Haptic
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -90,7 +92,8 @@ private fun Stepper(label: String, time: String, canDown: Boolean, canUp: Boolea
 @Composable
 private fun StepButton(icon: Int, description: String, enabled: Boolean, onStep: () -> Unit) {
     val scope = rememberCoroutineScope()
-    val step by rememberUpdatedState(onStep)
+    val haptic = rememberHaptic()
+    val step by rememberUpdatedState { haptic(Haptic.STEP); onStep() }
     val on by rememberUpdatedState(enabled)
     Surface(
         shape = CircleShape,

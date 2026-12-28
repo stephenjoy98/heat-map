@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.haptics.Haptics
+import io.github.stephenjoy98.common.haptics.Haptic
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -62,6 +64,7 @@ internal fun PowerProfilesSection() {
                 Modifier
                     .fillMaxWidth()
                     .selectable(selected = p == current, role = Role.RadioButton) {
+                        Haptics.play(Haptic.SELECT)
                         Prefs.applyPowerProfile(p)
                         // A running recorder picks up the new pace when it's restarted.
                         if (Prefs.tracking.value) LocationTickerService.start(context)

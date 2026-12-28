@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.changelog.UpdateNotes
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
@@ -14,10 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -137,12 +135,7 @@ fun UpdateSheet(onHome: Boolean) {
             else -> Unit
         }
         Text("What's new", style = MaterialTheme.typography.titleSmall)
-        Text(
-            notesText(release),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()),
-        )
+        UpdateNotes(release.notes, Modifier.padding(top = 8.dp), maxHeight = 320.dp)
         if (!updating) {
             Spacer(Modifier.height(12.dp))
             Text(

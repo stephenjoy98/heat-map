@@ -458,6 +458,7 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
             editReload++
             editSnackbar.currentSnackbarData?.dismiss()
             val said = label()
+            Haptics.play(if (said == null) Haptic.REJECT else Haptic.CONFIRM)
             if (said == null) {
                 editSnackbar.showSnackbar(failed)
                 return@launch
@@ -518,6 +519,7 @@ fun TimelineScreen(contentPadding: PaddingValues, resumeTick: Int, onProfile: ()
         scope.launch {
             val (snap, result) = withContext(Dispatchers.IO) { store.snapshot(first.time, last.time) to store.movePoints(moves) }
             afterDotEdit(context, result)
+            Haptics.play(Haptic.CONFIRM)
             editReload++
             editSnackbar.currentSnackbarData?.dismiss()
             if (editSnackbar.showSnackbar(label, actionLabel = "Undo", duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
@@ -1625,7 +1627,9 @@ private fun RetimePanel(
                 if (pts.size > 1) {
                     RangeSlider(
                         value = state.range.first.toFloat()..state.range.last.toFloat(),
-                        onValueChange = { v -> state.range = v.start.roundToInt()..v.endInclusive.roundToInt() },
+                        onValueChange = slidRange(
+                            state.range.first.toFloat()..state.range.last.toFloat(), 0f..(pts.size - 1).toFloat(), notches = (pts.size - 1).coerceAtMost(20),
+                        ) { v -> state.range = v.start.roundToInt()..v.endInclusive.roundToInt() },
                         valueRange = 0f..(pts.size - 1).toFloat(),
                         modifier = Modifier.padding(horizontal = 8.dp),
                     )
@@ -1718,7 +1722,9 @@ private fun SplitPanel(trip: Trip, state: DotEditState, loading: Boolean, onCanc
                 )
                 Slider(
                     value = split.toFloat(),
-                    onValueChange = { state.range = first..it.roundToInt().coerceIn(first, last - 1) },
+                    onValueChange = slid(split.toFloat(), first.toFloat()..(last - 1).toFloat(), notches = (last - 1 - first).coerceIn(1, 20)) {
+                        state.range = first..it.roundToInt().coerceIn(first, last - 1)
+                    },
                     valueRange = first.toFloat()..(last - 1).toFloat(),
                     modifier = Modifier.padding(horizontal = 8.dp),
                 )
@@ -1895,7 +1901,9 @@ private fun RouteFixPanel(
                 )
                 RangeSlider(
                     value = state.range.first.toFloat()..state.range.last.toFloat(),
-                    onValueChange = { v -> state.range = v.start.roundToInt()..v.endInclusive.roundToInt() },
+                    onValueChange = slidRange(
+                        state.range.first.toFloat()..state.range.last.toFloat(), 0f..(pts.size - 1).toFloat(), notches = (pts.size - 1).coerceAtMost(20),
+                    ) { v -> state.range = v.start.roundToInt()..v.endInclusive.roundToInt() },
                     valueRange = 0f..(pts.size - 1).toFloat(),
                     modifier = Modifier.padding(horizontal = 8.dp),
                 )
