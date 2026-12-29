@@ -38,6 +38,23 @@ travel stats, Insights (AI write-ups), backup and friends.
   to the GitHub release notes under "Before and after" (after the `---`, so the in-app update sheet skips them).
   Keep each under ~400 KB (resize to ~1200 px wide).
 
+## How we work: one leader chat (owner, 2026-12-29)
+
+The chat named **"app-common"** leads: it looks after the app-common repo, every app's version and all messages between chats
+(app-common's `docs/ROLLOUT.md`; versions: `python3 -I app-common/tools/app_versions.py`).
+- Send messages (`send_message`) **only to the leader**; never to other apps' chats. A message from another chat: tell the leader.
+- **Never push to app-common or open/merge its pull requests.** Need something shared added, changed or fixed: send the leader
+  what and why, the file, and the code if tried here. Don't build a copy in this app meanwhile.
+- Unfinished app-common work or an open PR there: stop and hand it over (branch, PR number, done, left).
+- **When the leader says a shared change is ready**, that is the owner's request to update this app. Without asking: move the
+  submodule to the named commit, make the listed changes, raise the version, update CHANGELOG, README, About and CLAUDE.md, run
+  every test, open a PR; once all checks pass and the test pictures look right, merge and release a **beta**.
+- **Still ask the owner first**: a stable release, a new design (mockup), anything that deletes data or changes who can see it,
+  and anything the leader asks beyond the above.
+- **Report to the leader** after each release and when starting or finishing something big: app, version, beta tag,
+  app-common commit, what changed, what was left out and why, any problem in shared code.
+- This chat still owns the app: the owner asks for its own features here.
+
 ## About page: the same look in every app (user's rule, 2026-12-09)
 
 Every app built for the user (heat-map, Mycopi, the next one) gets this About page:
@@ -111,9 +128,9 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   `android.nonTransitiveRClass=false` so app code keeps writing `R.drawable.ic_*`. CI checks it out with
   `submodules: recursive`; Dependabot (`gitsubmodule`) opens a PR when it moves. Clone with `--recurse-submodules` or
   run `git submodule update --init`.
-- Change shared things **in app-common** (never fork a copy into an app): edit, build, push its `main`, then in each
-  app `git submodule update --remote app-common`, build, commit (version + CHANGELOG if people will see it). Keep its
-  API stable (new parameters get defaults). The app keeps only its own bits: a thin `ui/Theme.kt` that feeds its prefs
+- Shared things live **in app-common** (never fork a copy into an app), but this chat doesn't change it: the leader
+  chat does (see "How we work" below and app-common's `docs/ROLLOUT.md`). When the leader names a commit, `cd app-common
+  && git fetch origin && git checkout <commit>`, build, commit (version + CHANGELOG if people will see it). The app keeps only its own bits: a thin `ui/Theme.kt` that feeds its prefs
   to `AppTheme`, its About text, `FEATURES` and `LIBRARIES`. Rules still apply: settings rows are tiles (outer corners
   24 dp expressive / 16 dp, inner 4 dp, 2 dp gaps), a new feature's tile is highlighted with a NEW badge until people
   have tried it, theme buttons Light · Dark · System.
