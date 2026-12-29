@@ -31,6 +31,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.unit.dp
@@ -185,6 +189,16 @@ private fun PageFrame(
     Box(
         Modifier
             .fillMaxSize()
+            // A page that is leaving stays on top until its spring settles, faded but still able to take taps: a tap
+            // just after Back then changed a setting on a page the user could no longer see (found in MedicRx). So it
+            // swallows every touch before its contents see them, and once it has faded it isn't placed at all.
+            .then(if (leaving) Modifier.pointerInput(Unit) { swallowTouches() } else Modifier)
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints)
+                layout(placeable.width, placeable.height) {
+                    if (!(leaving && enter.value < FADED)) placeable.placeRelative(0, 0)
+                }
+            }
             .graphicsLayer {
                 val e = enter.value
                 val scale = 1f - 0.1f * gesture
@@ -199,6 +213,16 @@ private fun PageFrame(
             },
     ) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() }
+    }
+}
+
+// Below this a leaving page can't be seen, so it isn't placed (an unplaced page takes no touches).
+private const val FADED = 0.02f
+
+/** Consumes every pointer change in the first pass, so nothing inside sees a tap or a drag. */
+private suspend fun PointerInputScope.swallowTouches() {
+    awaitPointerEventScope {
+        while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
     }
 }
 

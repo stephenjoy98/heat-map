@@ -10,6 +10,13 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.86.1] - 2026-12-29
+
+### Fixed
+
+- A tap just after going back no longer lands on the page you just left. It could change a setting there that you could no
+  longer see.
+
 ## [2.86.0] - 2026-12-28
 
 ### Changed
