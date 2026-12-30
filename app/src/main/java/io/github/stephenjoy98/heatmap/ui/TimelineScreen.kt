@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.WideAlertDialog
+
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.IndeterminateHaptics
 import io.github.stephenjoy98.common.haptics.*
@@ -1982,11 +1984,10 @@ private fun MutableList<SnapStep>.finishRunning(failed: Boolean) {
 /** Each step of snapping as it happens: a spinner on the one running, a tick when done, the reason if it fails. */
 @Composable
 private fun SnapProgressDialog(steps: List<SnapStep>, running: Boolean, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        title = { Text(if (running) "Snapping the route…" else if (steps.any { it.state == SnapStep.State.FAILED }) "Snapping didn't work" else "Snapped") },
+    WideAlertDialog(
+        onDismiss = onDismiss,
+        title = if (running) "Snapping the route…" else if (steps.any { it.state == SnapStep.State.FAILED }) "Snapping didn't work" else "Snapped",
+        confirm = { TextButton(onClick = tapped(onClick = onDismiss)) { Text(if (running) "Hide" else "Close") } },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (steps.isEmpty()) Text("Starting…", style = MaterialTheme.typography.bodyMedium)
@@ -2012,7 +2013,6 @@ private fun SnapProgressDialog(steps: List<SnapStep>, running: Boolean, onDismis
                 }
             }
         },
-        confirmButton = { TextButton(onClick = tapped(onClick = onDismiss)) { Text(if (running) "Hide" else "Close") } },
     )
 }
 

@@ -38,6 +38,6 @@ fun Tip(text: String, modifier: Modifier = Modifier, content: @Composable () -> 
 @Composable
 fun BackButton(onBack: () -> Unit) {
     Tip("Back") {
-        IconButton(onClick = tapped(onClick = onBack)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back") }
+        IconButton(onClick = tapped { onBack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back") }
     }
 }

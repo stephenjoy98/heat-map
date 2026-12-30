@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.WideAlertDialog
+
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -375,11 +377,10 @@ fun AccuracyCard(fix: Location?, modifier: Modifier = Modifier, tailInset: Dp = 
     }
 
     if (explaining) {
-        AlertDialog(
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            onDismissRequest = { explaining = false },
-            title = { Text("About accuracy") },
+        WideAlertDialog(
+            onDismiss = { explaining = false },
+            title = "About accuracy",
+            confirm = { TextButton(onClick = tapped { explaining = false }) { Text("OK") } },
             text = {
                 Text(
                     "Accuracy is the radius around the reported position within which your true location very " +
@@ -391,7 +392,6 @@ fun AccuracyCard(fix: Location?, modifier: Modifier = Modifier, tailInset: Dp = 
                         "; anything less precise is skipped so it can't put stray dots on your map."
                 )
             },
-            confirmButton = { TextButton(onClick = tapped { explaining = false }) { Text("OK") } },
         )
     }
 }
