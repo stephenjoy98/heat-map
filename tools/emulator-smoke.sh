@@ -494,7 +494,30 @@ suite_settings() {
     shot 06-settings 3
     tap text "Look and feel"
     shot 09b-settings-look 2
-    back
+    # A tap right after Back must not reach the page that is leaving (seen in MedicRx: it changed a setting unseen). With
+    # animations on, five times slower so the window is wide whatever the emulator's speed, tap where "Material expressive"
+    # was while the page slides away. Its value must not change.
+    read -r ex ey <<< "$(centre_of 'Material expressive')"
+    expressive() { adb shell "run-as $PKG cat shared_prefs/ticker.xml" | grep -o 'name="expressive" value="[a-z]*"'; }
+    if [ -n "${ex:-}" ]; then
+        was=$(expressive)
+        adb shell settings put global animator_duration_scale 5
+        adb shell "input keyevent KEYCODE_BACK; sleep 0.3; input tap $ex $ey"
+        sleep 3
+        adb shell settings put global animator_duration_scale 0
+        now=$(expressive)
+        if [ "$was" != "$now" ]; then
+            note "FAILED: a tap right after Back reached the page that was leaving (expressive: '$was' became '$now')"
+            LEAKED_TAP=1
+        else
+            note "a tap right after Back stayed off the page that was leaving"
+        fi
+        # Whatever the tap did instead, start again from the settings list.
+        for _ in 1 2 3; do [ -n "$(centre_of 'Look and feel')" ] && break; back; done
+    else
+        note "MISSING Material expressive"
+        back
+    fi
     tap text "Recording"
     shot 07-settings-recording 3
     # The exact interval's box only shows with the automatic interval off.
@@ -768,6 +791,10 @@ rm -f "$OUT/.ui.xml" "$OUT/.ticker.xml"
 
 if grep -q "Process: $PKG" "$OUT/crash.txt"; then
     note "CRASH: see crash.txt"
+    exit 1
+fi
+if [ "${LEAKED_TAP:-0}" = 1 ]; then
+    note "FAILED: see the tap after Back above"
     exit 1
 fi
 if ! adb shell pidof "$PKG" > /dev/null; then
