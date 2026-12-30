@@ -60,6 +60,13 @@ object RoadSnapper {
     private const val STRAY_METERS = 250.0
     private const val STRAY_LENGTH_RATIO = 1.5
     private const val STRAY_LENGTH_SLACK_M = 300.0
+    // Walks get a tighter limit (owner, 2026-12-30): a footpath match that strays further than this from where you
+    // walked put you on a parallel street or the far side of a block. Ordinary GPS wobble (5–20 m) still passes.
+    private const val WALK_STRAY_METERS = 50.0
+
+    /** How far a matched shape may stray from the recording before the recording is kept instead. */
+    private fun strayLimit(mode: TravelMode): Double =
+        if (mode.kind == TravelMode.Kind.FOOT) WALK_STRAY_METERS else STRAY_METERS
 
     /** Matches every trip that hasn't been matched yet. Returns the number of new questions. */
     suspend fun processPending(context: Context): Int {
@@ -68,6 +75,10 @@ object RoadSnapper {
         if (!Prefs.snapsRechecked) {
             recheckSnapped(store)
             Prefs.snapsRechecked = true
+        }
+        if (!Prefs.walkSnapsRechecked) {
+            recheckWalks(store)
+            Prefs.walkSnapsRechecked = true
         }
         if (!Prefs.tracksSnapped) {
             // Trains and boats used to keep their recorded line: match them to their tracks once.
@@ -151,7 +162,7 @@ object RoadSnapper {
         }
         val mLat = DoubleArray(matched.size / 2) { matched[it * 2] }
         val mLon = DoubleArray(matched.size / 2) { matched[it * 2 + 1] }
-        if (strays(lat, lon, mLat, mLon, STRAY_METERS, STRAY_LENGTH_RATIO)) {
+        if (strays(lat, lon, mLat, mLon, strayLimit(trip.mode), STRAY_LENGTH_RATIO)) {
             store.saveTripPath(trip.id, STATUS_RECORDED, null, null)
             return 0
         }
@@ -310,20 +321,45 @@ object RoadSnapper {
     private fun recheckSnapped(store: PointStore) {
         for (id in store.snappedTripIds()) {
             val poly = store.tripPathRow(id)?.poly ?: continue
-            val shape = Polyline.decode(poly)
-            val raw = store.tripPath(id)
-            if (raw.size < 4 || shape.size < 4) continue
-            val step = maxOf(1, (raw.size / 2) / MAX_POINTS)
-            val idx = (0 until raw.size / 2 step step).toList()
-            val lat = DoubleArray(idx.size) { raw[idx[it] * 2] }
-            val lon = DoubleArray(idx.size) { raw[idx[it] * 2 + 1] }
-            val mLat = DoubleArray(shape.size / 2) { shape[it * 2] }
-            val mLon = DoubleArray(shape.size / 2) { shape[it * 2 + 1] }
-            if (strays(lat, lon, mLat, mLon, STRAY_METERS * 1.6, STRAY_LENGTH_RATIO * 0.95)) {
+            if (pathStrays(store, id, poly, STRAY_METERS * 1.6, STRAY_LENGTH_RATIO * 0.95)) {
                 store.dropRoadQuestions(id)
                 store.saveTripPath(id, STATUS_RECORDED, null, null)
             }
         }
+    }
+
+    /**
+     * Once, when walks got their tighter limit (2.86.3): walks already on footpaths go back to their recording if the
+     * path strays more than [WALK_STRAY_METERS] from it, as a new walk would. A walk whose road was picked in a
+     * "which road?" question (its path differs from the match) is left alone. One drawn with Fix route can't be told
+     * from a match, so it is checked like the rest.
+     */
+    private fun recheckWalks(store: PointStore) {
+        for (id in store.snappedTripIds()) {
+            val trip = store.trip(id) ?: continue
+            if (trip.mode.kind != TravelMode.Kind.FOOT) continue
+            val row = store.tripPathRow(id) ?: continue
+            val poly = row.poly ?: continue
+            if (poly != row.basePoly) continue
+            if (pathStrays(store, id, poly, WALK_STRAY_METERS, STRAY_LENGTH_RATIO)) {
+                store.dropRoadQuestions(id)
+                store.saveTripPath(id, STATUS_RECORDED, null, null)
+            }
+        }
+    }
+
+    /** Whether trip [id]'s saved road shape [poly] [strays] from its recorded dots. */
+    private fun pathStrays(store: PointStore, id: Long, poly: String, maxMeters: Double, lengthRatio: Double): Boolean {
+        val shape = Polyline.decode(poly)
+        val raw = store.tripPath(id)
+        if (raw.size < 4 || shape.size < 4) return false
+        val step = maxOf(1, (raw.size / 2) / MAX_POINTS)
+        val idx = (0 until raw.size / 2 step step).toList()
+        val lat = DoubleArray(idx.size) { raw[idx[it] * 2] }
+        val lon = DoubleArray(idx.size) { raw[idx[it] * 2 + 1] }
+        val mLat = DoubleArray(shape.size / 2) { shape[it * 2] }
+        val mLon = DoubleArray(shape.size / 2) { shape[it * 2 + 1] }
+        return strays(lat, lon, mLat, mLon, maxMeters, lengthRatio)
     }
 
     private class Nearest(val distance: DoubleArray, val segment: IntArray)

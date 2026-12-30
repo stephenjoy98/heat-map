@@ -98,6 +98,8 @@ up to your Google account, and lets you compare explored areas with friends.
 - **Snapping to roads**: finished trips are map-matched to OpenStreetMap with the free public
   [Valhalla](https://valhalla1.openstreetmap.de) service run by FOSSGIS, using the network for the trip's
   mode (footpaths, cycle routes, roads or bus routes). Only coordinates are sent, never times.
+  A match that strays far from the recorded line (more than 50 m for a walk, 250 m otherwise) is dropped and the
+  recorded line kept.
 - **Trains and boats** (the "Train or boat" kind, like SkyTrain and SeaBus) snap to OpenStreetMap's railways, or
   its ferry routes for boats, fetched for the trip's area from the public [Overpass API](https://overpass-api.de)
   (only the area's corners are sent). Fix route on such a trip follows the tracks or ferry route too.

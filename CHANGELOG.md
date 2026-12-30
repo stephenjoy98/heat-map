@@ -10,6 +10,14 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.86.3] - 2026-12-30
+
+### Changed
+
+- Walks only snap to footpaths that stay within 50 m of where you walked (it was 250 m). A walk matched onto a parallel
+  street or the far side of a block keeps its recorded line instead. Walks you've already recorded are checked once in
+  the same way. Walks whose road you picked in a "which road?" question are left as they are.
+
 ## [2.86.2] - 2026-12-29
 
 ### Changed
