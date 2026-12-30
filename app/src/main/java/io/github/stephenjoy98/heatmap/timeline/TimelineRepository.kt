@@ -58,7 +58,9 @@ data class TimelinePeriod(val scale: TimelineScale, val anchor: LocalDate) {
                 TimelineScale.DAY -> when (anchor) {
                     today -> "Today"
                     today.minusDays(1) -> "Yesterday"
-                    else -> anchor.format(DateTimeFormatter.ofPattern(if (anchor.year == today.year) "EEE, d MMM" else "EEE, d MMM yyyy"))
+                    // This year: weekday and day, as before. Another year: the whole date the way Settings › Localization writes it.
+                    else -> if (anchor.year == today.year) anchor.format(DateTimeFormatter.ofPattern("EEE, d MMM"))
+                    else anchor.format(DateTimeFormatter.ofPattern("EEE, ")) + Dates.show(anchor)
                 }
                 TimelineScale.WEEK -> {
                     val last = end.minusDays(1)

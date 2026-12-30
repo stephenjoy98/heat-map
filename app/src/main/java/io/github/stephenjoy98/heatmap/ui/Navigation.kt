@@ -51,7 +51,7 @@ enum class Page {
     ACCOUNT, PROFILE, FRIENDS, BACKUP, ABOUT, CHANGELOG, REVIEW, COMPARE, FRIEND, FEATURES,
 
     /** The pages inside Settings, which itself is a tab. */
-    LOOK, RECORDING, PLACES, BATTERY, MAP_SETTINGS, MODES, INSIGHT_SETTINGS, PERMISSIONS, UPDATES,
+    LOOK, RECORDING, PLACES, BATTERY, MAP_SETTINGS, MODES, INSIGHT_SETTINGS, PERMISSIONS, LOCALIZATION, UPDATES,
 }
 
 /** True while a page covers the tabs, so the screens underneath can pause live work such as GPS. */
@@ -192,7 +192,8 @@ private fun PageFrame(
             // A page that is leaving stays on top until its spring settles, faded but still able to take taps: a tap
             // just after Back then changed a setting on a page the user could no longer see (found in MedicRx). So it
             // swallows every touch before its contents see them, and once it has faded it isn't placed at all.
-            .then(if (leaving) Modifier.pointerInput(Unit) { swallowTouches() } else Modifier)
+            // The same while the back gesture holds the page (app-common's swipe-back fix, 2.87.0): a tap then belongs to no page.
+            .then(if (leaving || gesture > 0f) Modifier.pointerInput(Unit) { swallowTouches() } else Modifier)
             .layout { measurable, constraints ->
                 val placeable = measurable.measure(constraints)
                 layout(placeable.width, placeable.height) {

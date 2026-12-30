@@ -53,7 +53,9 @@ for m in re.finditer(r'text=\"(Wait|Close app|OK)\"[^>]*bounds=\"\[(\d+),(\d+)\]
 tap() {
     local mode=$1 label=$2
     # One UI dump per tap: the same tree tells whether a system dialog is in the way.
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    # A failed dump leaves the last screen's file behind (app-common docs/CI.md trap 9): clear both first, try twice.
+    rm -f "$OUT/.ui.xml"; adb shell rm -f /sdcard/ui.xml
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || { sleep 1; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; }
     adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
     if grep -q "isn't responding\|keeps stopping" "$OUT/.ui.xml" 2> /dev/null; then
         dismiss_system_dialogs
@@ -92,7 +94,9 @@ back() { adb shell input keyevent KEYCODE_BACK; sleep "${1:-1}"; }
 
 # Prints "x y" for the centre of the first element whose text is exactly $1 (nothing if there's none).
 centre_of() {
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    # A failed dump leaves the last screen's file behind (app-common docs/CI.md trap 9): clear both first, try twice.
+    rm -f "$OUT/.ui.xml"; adb shell rm -f /sdcard/ui.xml
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || { sleep 1; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; }
     adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
     python3 -I - "$OUT/.ui.xml" "$1" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
@@ -110,7 +114,9 @@ PY
 
 # Centre of the first element whose text starts with $1 (mode "prefix") or whose content-desc is $1 (mode "desc").
 centre_match() {
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    # A failed dump leaves the last screen's file behind (app-common docs/CI.md trap 9): clear both first, try twice.
+    rm -f "$OUT/.ui.xml"; adb shell rm -f /sdcard/ui.xml
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || { sleep 1; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; }
     adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
     python3 -I - "$OUT/.ui.xml" "$1" "$2" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
@@ -131,7 +137,9 @@ PY
 # Centre of the first stay on the Timeline. Its title is the address when Android knows one and "Stayed here" when not,
 # so it's found by the line below ("2:48 AM – 2:49 AM · 1 min"); a trip has the same line, but a distance in its title.
 stay_centre() {
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    # A failed dump leaves the last screen's file behind (app-common docs/CI.md trap 9): clear both first, try twice.
+    rm -f "$OUT/.ui.xml"; adb shell rm -f /sdcard/ui.xml
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || { sleep 1; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; }
     adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
     python3 -I - "$OUT/.ui.xml" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
@@ -157,7 +165,9 @@ PY
 # "true" or "false": the switch in the settings row titled $1 (nothing if it isn't on screen). The switch comes after
 # the title in the UI tree and is as high up as its row, so it's the first one that ends below the title's top.
 switch_state() {
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    # A failed dump leaves the last screen's file behind (app-common docs/CI.md trap 9): clear both first, try twice.
+    rm -f "$OUT/.ui.xml"; adb shell rm -f /sdcard/ui.xml
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || { sleep 1; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; }
     adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
     python3 -I - "$OUT/.ui.xml" "$1" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
@@ -294,7 +304,9 @@ suite_map() {
     back
     # None hides every route and dot; 3D location raises the marker (only seen tilted), turned on for the 3D shots.
     # The altimeter opens "Check your height" (GPS, ground from terrain, barometer).
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    # A failed dump leaves the last screen's file behind (app-common docs/CI.md trap 9): clear both first, try twice.
+    rm -f "$OUT/.ui.xml"; adb shell rm -f /sdcard/ui.xml
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || { sleep 1; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; }
     adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
     alt_xy=$(python3 -I - "$OUT/.ui.xml" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
@@ -520,6 +532,25 @@ suite_settings() {
         note "MISSING Material expressive"
         back
     fi
+    # Localization (app-common): change the date format, and the date on the Settings list must follow.
+    tap_scrolling text "Localization"
+    shot 09c-settings-localization 2
+    tap text "Date format"
+    shot 09d-date-format 2
+    tap text "Jan 31, 2028"
+    sleep 1
+    back
+    sleep 1
+    if [ -n "$(centre_of 'Dates as Jan 31, 2028')" ]; then
+        note "the date format changed: Dates as Jan 31, 2028"
+    else
+        note "MISSING the new date format on the Settings list (Dates as Jan 31, 2028)"
+    fi
+    shot 09e-settings-dates-changed 1
+    # Back to the top of the list for the next steps.
+    adb shell input swipe 540 700 540 1900 300
+    adb shell input swipe 540 700 540 1900 300
+    sleep 1
     tap text "Recording"
     shot 07-settings-recording 3
     # The exact interval's box only shows with the automatic interval off.
@@ -634,7 +665,9 @@ suite_more() {
     shot 15-map-after 4
 
     # Follow me: long-press the location button (its description starts "Go to my latest position" or "Turn map").
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    # A failed dump leaves the last screen's file behind (app-common docs/CI.md trap 9): clear both first, try twice.
+    rm -f "$OUT/.ui.xml"; adb shell rm -f /sdcard/ui.xml
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || { sleep 1; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; }
     adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
     read -r fx fy <<< "$(python3 -I - "$OUT/.ui.xml" <<'PY'
 import re, sys, xml.etree.ElementTree as ET

@@ -1,7 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
 import io.github.stephenjoy98.common.changelog.UpdateNotes
-import io.github.stephenjoy98.common.haptics.ProgressHaptics
+import io.github.stephenjoy98.common.haptics.DownloadHaptics
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +54,7 @@ fun SlideUpSheet(onClosed: () -> Unit, content: @Composable ColumnScope.(close: 
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val close: () -> Unit = { scope.launch { state.hide() }.invokeOnCompletion { onClosed() } }
-    ModalBottomSheet(
+    AppSheet(
         onDismissRequest = onClosed,
         sheetState = state,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -118,12 +118,17 @@ fun UpdateSheet(onHome: Boolean) {
             }
         }
         Spacer(Modifier.height(12.dp))
+        // Felt all through the download, READY or REJECT at the end: outside the when, so it's there when the bar goes.
+        DownloadHaptics(
+            (state as? Updater.State.Downloading)?.fraction,
+            done = state is Updater.State.Ready || state is Updater.State.Installing,
+            failed = state is Updater.State.Failed,
+        )
         when (val s = state) {
             is Updater.State.Downloading -> {
                 Text("Downloading… ${(s.fraction * 100).toInt()}%", style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(8.dp))
                 LinearProgressIndicator(progress = { s.fraction }, modifier = Modifier.fillMaxWidth())
-                ProgressHaptics(s.fraction)
                 Spacer(Modifier.height(12.dp))
             }
             is Updater.State.Installing -> {

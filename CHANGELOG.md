@@ -10,6 +10,25 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.87.0] - 2026-12-30
+
+### Added
+
+- **Settings › Localization**: choose how dates are written, such as 2028-01-31, 31 January, 2028 or Jan 31, 2028. Every
+  date the app shows follows it. **Same in all my apps** shares the choice with my other apps on your phone.
+- A progress bar under **Snap routes to roads** while trips are matched after you turn it on, and one in the map layers
+  sheet while 3D route heights are worked out again.
+
+### Changed
+
+- Vibrations are stronger. Every sheet buzzes as it slides up, and an update's download is felt all the way through,
+  with a different buzz when it's ready or when it fails.
+- Dates are written 2028-01-31 unless you choose otherwise in Settings › Localization.
+
+### Fixed
+
+- A page held by the back swipe no longer takes taps.
+
 ## [2.86.3] - 2026-12-30
 
 ### Changed

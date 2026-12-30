@@ -252,7 +252,7 @@ fun AccuracyButton(quality: FixQuality, onClick: () -> Unit) {
     }
 }
 
-private val clockFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+private val clockFormat = DateTimeFormatter.ofPattern("HH:mm:ss")
 
 /**
  * Live accuracy readout: metres, a quality badge, coordinates, satellites and when the fix was taken. A
@@ -350,7 +350,7 @@ fun AccuracyCard(fix: Location?, modifier: Modifier = Modifier, tailInset: Dp = 
                         ClockGlyph(Modifier.size(16.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            Instant.ofEpochMilli(fix?.time ?: now).atZone(ZoneId.systemDefault()).format(clockFormat),
+                            Instant.ofEpochMilli(fix?.time ?: now).atZone(ZoneId.systemDefault()).let { Dates.show(it.toLocalDate()) + " " + it.format(clockFormat) },
                             fontFamily = mono,
                             fontSize = 13.sp,
                         )

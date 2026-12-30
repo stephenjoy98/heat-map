@@ -1,7 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
 import io.github.stephenjoy98.common.changelog.UpdateNotes
-import io.github.stephenjoy98.common.haptics.ProgressHaptics
+import io.github.stephenjoy98.common.haptics.DownloadHaptics
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.Icon
@@ -83,10 +83,15 @@ internal fun UpdatesSection(resumeTick: Int, onChangelog: () -> Unit = {}) {
                 style = MaterialTheme.typography.bodySmall,
                 color = if (state is Updater.State.Failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            // Felt all through the download, READY or REJECT at the end: called whether or not the bar shows.
+            DownloadHaptics(
+                (state as? Updater.State.Downloading)?.fraction,
+                done = state is Updater.State.Ready || state is Updater.State.Installing,
+                failed = state is Updater.State.Failed,
+            )
             (state as? Updater.State.Downloading)?.let {
                 Spacer(Modifier.height(8.dp))
                 LinearProgressIndicator(progress = { it.fraction }, modifier = Modifier.fillMaxWidth())
-                ProgressHaptics(it.fraction)
             }
             if (release != null && release.notes.isNotBlank()) {
                 Spacer(Modifier.height(10.dp))

@@ -107,8 +107,7 @@ fun BackupScreen(onBack: () -> Unit) {
 @Composable
 private fun RestorePreviewDialog(preview: Backup.Preview, onDismiss: () -> Unit, onRestore: () -> Unit) {
     val p = preview
-    val dayFormat = java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
-    fun day(s: String?) = s?.let { runCatching { java.time.LocalDate.parse(it).format(dayFormat) }.getOrNull() } ?: "?"
+    fun day(s: String?) = s?.let { runCatching { Dates.show(java.time.LocalDate.parse(it)) }.getOrNull() } ?: "?"
     val rows = buildList {
         if (p.dots > 0) {
             add(

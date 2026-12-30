@@ -17,10 +17,14 @@ up to your Google account, and lets you compare explored areas with friends.
   dark apps) or an orange light one. Text is set a size up from Material's defaults, like Gmail. Icons are
   Google's Material icons throughout. The heat colours themselves never change.
 - **Vibration**: a different buzz for each kind of action (tap, choose, switch on or off, done, warning, failed,
-  finished), from app-common's haptics engine; it follows your phone's touch feedback setting.
+  finished), from app-common's haptics engine; every sheet buzzes as it slides up, and an update is felt all through
+  its download. It follows your phone's touch feedback setting.
+- **Localization, sharing**: Settings → Localization chooses how dates are written (2028-01-31, 31 January, 2028,
+  Jan 31, 2028 and others). **Same in all my apps** shares that choice with my other apps on the phone: each one
+  lets the others read it (only the date format, nothing personal), and takes over the newest when it opens.
 - **Motion and navigation** follow Android's guidance: predictive back (the page shrinks and follows
   your swipe, revealing the one underneath), menus and popups that grow out of what you tapped, and
-  large page titles that collapse into the top bar as you scroll. Back walks back through the pages
+  large page titles that collapse into the top bar as you scroll. A page held by the back swipe, or sliding away, takes no taps. Back walks back through the pages
   you opened, then returns to the map, and asks before leaving the app from the map.
 - Three tabs, **Map**, **Timeline** and **Settings**. Profile, Friends, Backup and Insights open from
   the account button, which shows a badge when trips or roads are waiting for your answer.

@@ -249,7 +249,7 @@ private fun MatchGround(fix: Location?, ground: Double?) {
                 val sign = if (offset >= 0) "+" else "−"
                 Text(
                     "Matched to the ground ($sign${Units.length(abs(offset))}) on " +
-                        DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(at)),
+                        Dates.show(java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

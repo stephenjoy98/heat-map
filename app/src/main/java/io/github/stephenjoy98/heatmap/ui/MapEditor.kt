@@ -292,7 +292,6 @@ fun frameDots(camera: MapCamera, points: List<EditablePoint>) {
 }
 
 private val timeFormat = DateTimeFormatter.ofPattern("HH:mm:ss")
-private val dayFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
 
 private fun time(ms: Long) = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).format(timeFormat)
 
@@ -331,7 +330,7 @@ fun EditPanel(
                         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, contentDescription = "Previous day")
                     }
                 }
-                TextButton(onClick = tapped { picking = true }) { Text(state.day.format(dayFormat)) }
+                TextButton(onClick = tapped { picking = true }) { Text(Dates.show(state.day)) }
                 Tip("Next day") {
                     IconButton(onClick = tapped { onDay(state.day.plusDays(1)) }, enabled = state.day < LocalDate.now()) {
                         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = "Next day")
@@ -549,7 +548,7 @@ fun EditPanel(
                 Text(
                     "Recorded ${time(doomed.first().time)}" +
                         (if (doomed.size > 1) " – ${time(doomed.last().time)}" else "") +
-                        " on ${state.day.format(dayFormat)}. Trips on this stretch are rebuilt from the dots that are left. " +
+                        " on ${Dates.show(state.day)}. Trips on this stretch are rebuilt from the dots that are left. " +
                         "You can bring them back later from Deleted."
                 )
             },

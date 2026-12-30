@@ -21,6 +21,8 @@ class TickerApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Prefs.init(this)
+        // Settings › Localization: the date format, and whether it's the same in my other apps (app-common).
+        Localization.init(getSharedPreferences("ticker", MODE_PRIVATE))
         // GPS heights to sea level (Android 14+), and once, the heights recorded before that.
         Geoid.init(this)
         Thread({ runCatching { Geoid.correctHistory(PointStore.get(this)) } }, "geoid").start()

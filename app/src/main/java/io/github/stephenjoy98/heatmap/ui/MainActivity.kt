@@ -129,6 +129,9 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         // Back after a while away counts as opening the app again: a new version may be offered once more.
         if (stoppedAt > 0 && System.currentTimeMillis() - stoppedAt > NEW_SESSION_AFTER_MS) UpdatePrompt.offeredThisSession = false
+        // What my other apps chose on their Localization page, when "Same in all my apps" is on. Here, not in the Application:
+        // the other apps' providers are only worth asking when someone is looking.
+        lifecycleScope.launch { runCatching { SharedSettings.pull(this@MainActivity) } }
     }
 
     override fun onStop() {
@@ -458,6 +461,7 @@ private fun AppScaffold(
                     }
                     Page.BACKUP -> BackupScreen(back)
                     Page.LOOK -> LookScreen(back)
+                    Page.LOCALIZATION -> LocalizationScreen(back)
                     Page.RECORDING -> RecordingScreen(stack::push, back)
                     Page.PLACES -> PlacesScreen(back)
                     Page.BATTERY -> BatteryScreen(back)

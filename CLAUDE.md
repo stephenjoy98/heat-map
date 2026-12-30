@@ -153,7 +153,14 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   checks it with animations at 5× (fails if "Material expressive" changes). 2.86.2: app-common eb9a4e0; every wide AlertDialog is app-common's
   `WideAlertDialog` (write new ones with it); "Delete all points" uses `SettingRow(feel = Haptic.WARNING)`. Kept on purpose:
   the app's own `MaterialIcon` (`size` parameter, no contentDescription) and `BackButton` (auto-mirrored arrow; app-common's
-  `ic_arrow_back` doesn't mirror). The app has no EmptyState/PageScaffold/SectionHeader/TipIconButton copies or SearchField.
+  `ic_arrow_back` doesn't mirror). The app has no EmptyState/PageScaffold/SectionHeader/TipIconButton copies or SearchField. 2.87.0: app-common 4ec5a95 (owner approved in the leader's
+  chat): every bottom sheet is app-common's `AppSheet` (RecordingSheet, MapLayersSheet, `SlideUpSheet`); `DownloadHaptics(progress,
+  done, failed)` beside both update bars, outside the `when`; Localization: `Localization.init(getSharedPreferences("ticker"))` in
+  TickerApp, `Page.LOCALIZATION` → `LocalizationScreen` (`LocalizationTiles("Location Ticker")`), `onLocalization` in SettingsTree,
+  `SharedSettingsProvider` in the manifest, `SharedSettings.pull` in MainActivity.onStart. **Every full date (with a year) goes
+  through `Dates.show(date)`** (default ISO); weekday/day-month labels, month names and clock times stay. `PageFrame` also
+  swallows touches while the back gesture holds it. Progress bars (owner: "similar to the one in update sheet", i.e. M3
+  `LinearProgressIndicator`): `RematchProgress` under Snap routes to roads, indeterminate under the layers sheet's Recalculate now.
 - **Haptics** (user, 2026-12-15: "Add the haptics engine to app-common and build all apps with the haptics. Different
   type of actions must have different haptic feel to it."): app-common's `haptics` engine. Every new control gets
   `tapped { }` / `tapped(Haptic.X) { }` / `switched { }`, outcomes `Haptics.play(Haptic.X)`; never wrap app-common's
@@ -216,7 +223,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning and releases (SemVer)
 
-- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.86.3**).
+- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.87.0**).
   versionCode = MAJOR*10000 + MINOR*100 + PATCH (minor/patch < 100). Build fails if CHANGELOG.md has no
   `## [x.y.z]` entry for it.
 - Rules agreed with the user: MAJOR = breaks existing data/backups/sharing; MINOR = new features (also
