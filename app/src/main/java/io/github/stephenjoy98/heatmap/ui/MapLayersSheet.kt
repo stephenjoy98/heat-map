@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.AppSheet
+
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.slid
 import io.github.stephenjoy98.common.haptics.*

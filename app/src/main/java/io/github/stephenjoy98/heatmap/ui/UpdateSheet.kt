@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.AppSheet
+
 import io.github.stephenjoy98.common.changelog.UpdateNotes
 import io.github.stephenjoy98.common.haptics.DownloadHaptics
 import io.github.stephenjoy98.common.haptics.*

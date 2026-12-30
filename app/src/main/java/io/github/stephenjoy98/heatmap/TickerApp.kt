@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap
 
+import io.github.stephenjoy98.common.localization.Localization
+
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager

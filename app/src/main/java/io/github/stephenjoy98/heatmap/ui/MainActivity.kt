@@ -1,5 +1,9 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import androidx.lifecycle.lifecycleScope
+
+import io.github.stephenjoy98.common.sharing.SharedSettings
+
 import io.github.stephenjoy98.common.ui.WideAlertDialog
 
 import io.github.stephenjoy98.common.changelog.WhatsNewSheet
