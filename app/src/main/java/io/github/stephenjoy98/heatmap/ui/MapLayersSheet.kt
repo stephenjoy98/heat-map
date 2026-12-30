@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.AppSheet
+
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.slid
 import io.github.stephenjoy98.common.haptics.*
@@ -94,7 +96,7 @@ fun MapLayersSheet(onDismiss: () -> Unit) {
     val buildings by Prefs.buildings3d.collectAsStateWithLifecycle()
     // Pictures follow the app's own light or dark theme.
     val dark = isDarkTheme()
-    ModalBottomSheet(
+    AppSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -151,6 +153,12 @@ fun MapLayersSheet(onDismiss: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                // While it works the heights out: the update sheet's bar (owner, 2026-12-30), running, as there's no share to show.
+                if (Route3dStatus.busy) {
+                    Spacer(Modifier.height(8.dp))
+                    androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                    io.github.stephenjoy98.common.haptics.IndeterminateHaptics()
+                }
                 Spacer(Modifier.height(8.dp))
                 androidx.compose.material3.OutlinedButton(
                     enabled = !Route3dStatus.busy,

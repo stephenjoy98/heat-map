@@ -755,6 +755,11 @@ object Prefs {
         get() = sp.getBoolean("snaps_rechecked_v1", false)
         set(value) = sp.edit().putBoolean("snaps_rechecked_v1", value).apply()
 
+    /** Walks already snapped were checked once against the tighter walking limit (RoadSnapper.recheckWalks). */
+    var walkSnapsRechecked: Boolean
+        get() = sp.getBoolean("walk_snaps_rechecked_v1", false)
+        set(value) = sp.edit().putBoolean("walk_snaps_rechecked_v1", value).apply()
+
     /** False until Idle trips that were matched to roads before the Idle kind existed have been put back (once). */
     var idleUnsnapped: Boolean
         get() = sp.getBoolean("idle_unsnapped_v1", true)

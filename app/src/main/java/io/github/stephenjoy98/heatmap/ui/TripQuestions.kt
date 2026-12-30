@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.localization.Dates
+
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -176,7 +178,7 @@ private fun TripQuestionCard(
     QuestionCard("How did you travel?", left, modifier) {
         Spacer(Modifier.height(6.dp))
         Text(
-            "${DateFormat.getDateInstance(DateFormat.MEDIUM).format(start)} · ${time.format(start)}–${time.format(Date(trip.endTime))}",
+            "${Dates.show(dayOf(trip.startTime))} · ${time.format(start)}–${time.format(Date(trip.endTime))}",
             style = MaterialTheme.typography.titleSmall,
         )
         Text(
@@ -244,7 +246,7 @@ private fun RoadQuestionCard(
         trip?.let {
             val start = Date(it.startTime)
             Text(
-                "${DateFormat.getDateInstance(DateFormat.MEDIUM).format(start)} · ${DateFormat.getTimeInstance(DateFormat.SHORT).format(start)} · ${it.mode.fullLabel}",
+                "${Dates.show(dayOf(it.startTime))} · ${DateFormat.getTimeInstance(DateFormat.SHORT).format(start)} · ${it.mode.fullLabel}",
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.padding(top = 6.dp),
             )
@@ -335,3 +337,7 @@ private fun LevelQuestionCard(
         )
     }
 }
+
+/** The day [millis] falls on, here. */
+private fun dayOf(millis: Long): java.time.LocalDate =
+    java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()).toLocalDate()

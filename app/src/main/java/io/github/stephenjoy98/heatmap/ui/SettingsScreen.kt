@@ -1,5 +1,9 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.localization.Dates
+
+import io.github.stephenjoy98.common.localization.LocalizationTiles
+
 import io.github.stephenjoy98.common.ui.WideAlertDialog
 
 import io.github.stephenjoy98.common.ui.fieldColor
@@ -106,6 +110,7 @@ fun SettingsScreen(contentPadding: PaddingValues, snackbar: SnackbarHostState, o
             "Location Ticker", BuildConfig.VERSION_NAME, updateStatus(), Attention.updateWaiting(),
             onLook = { open(Page.LOOK) }, onUpdates = { open(Page.UPDATES) }, onAbout = { open(Page.ABOUT) },
             aboutWaiting = Attention.changelogUnread(),
+            onLocalization = { open(Page.LOCALIZATION) },
             account = {
                 val u = user
                 if (u != null) SignedInRow(u.displayName, u.email, u.photoUrl?.toString(), "Profile, friends, insights, backup") { open(Page.ACCOUNT) }
@@ -170,6 +175,12 @@ fun LookScreen(onBack: () -> Unit) = SettingsFrame("Look and feel", onBack) {
             wallpaper, Prefs::setDynamicColor, expressive, Prefs::setExpressive,
         )
     }
+}
+
+/** Settings › Localization: how dates are written, and whether my other apps write them the same way (app-common). */
+@Composable
+fun LocalizationScreen(onBack: () -> Unit) = SettingsFrame("Localization", onBack) {
+    LocalizationTiles("Location Ticker")
 }
 
 /** Settings › Recording: how often and how precisely, with Places and Battery on pages of their own. */
@@ -273,6 +284,7 @@ fun MapSettingsScreen(store: PointStore, open: (Page) -> Unit, onBack: () -> Uni
     val units by Prefs.units.collectAsStateWithLifecycle()
     val smoothRoutes by Prefs.smoothRoutes.collectAsStateWithLifecycle()
     val snapToRoads by Prefs.snapToRoads.collectAsStateWithLifecycle()
+    var rematching by remember { mutableStateOf(false) }
     Seen("map/routes")
     SettingsFrame("Map and trips", onBack) {
         SettingsGroup(null) {
@@ -309,12 +321,15 @@ fun MapSettingsScreen(store: PointStore, open: (Page) -> Unit, onBack: () -> Uni
                 )
             }
             tile {
-                SettingRow(
-                    R.drawable.ic_add_road, "Snap routes to roads",
-                    "Matches finished trips to OpenStreetMap roads and asks when unsure. " +
-                        "Trip coordinates (never times) are sent to the free Valhalla service run by FOSSGIS.",
-                    checked = snapToRoads, onChecked = { Prefs.setSnapToRoads(it); if (it) RoadSnapWorker.runNow(context) },
-                )
+                Column {
+                    SettingRow(
+                        R.drawable.ic_add_road, "Snap routes to roads",
+                        "Matches finished trips to OpenStreetMap roads and asks when unsure. " +
+                            "Trip coordinates (never times) are sent to the free Valhalla service run by FOSSGIS.",
+                        checked = snapToRoads, onChecked = { Prefs.setSnapToRoads(it); if (it) { RoadSnapWorker.runNow(context); rematching = true } },
+                    )
+                    RematchProgress(store, rematching) { rematching = false }
+                }
             }
             tile { Recalculate3dRow(store, snapToRoads) }
         }
@@ -435,6 +450,37 @@ internal fun Section(title: String?, content: @Composable () -> Unit) {
  * again from all the dots recorded since the first one. Only matched trips are raised in 3D, so the progress shows
  * how many are matched.
  */
+/**
+ * Under "Snap routes to roads" once it's turned on: the trips being matched, with the update sheet's bar (owner, 2026-12-30),
+ * followed every 2 s until none are left waiting (or ten minutes pass), then [onDone].
+ */
+@Composable
+private fun RematchProgress(store: PointStore, running: Boolean, onDone: () -> Unit) {
+    var counts by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    LaunchedEffect(running) {
+        if (!running) return@LaunchedEffect
+        val started = System.currentTimeMillis()
+        while (true) {
+            val (total, waiting) = withContext(Dispatchers.IO) { store.matchCounts() }.let { it.first to it.second }
+            counts = total to waiting
+            if (waiting == 0 || System.currentTimeMillis() - started > 10 * 60_000L) break
+            delay(2_000)
+        }
+        counts = null
+        onDone()
+    }
+    val c = counts
+    if (running && c != null && c.first > 0 && c.second > 0) {
+        val share = (c.first - c.second).toFloat() / c.first
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+            Text("Matching trips to roads · ${c.first - c.second} of ${c.first}", style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(6.dp))
+            LinearProgressIndicator(progress = { share }, modifier = Modifier.fillMaxWidth())
+            ProgressHaptics(share)
+        }
+    }
+}
+
 @Composable
 private fun Recalculate3dRow(store: PointStore, snapToRoads: Boolean) {
     val context = LocalContext.current
@@ -462,8 +508,7 @@ private fun Recalculate3dRow(store: PointStore, snapToRoads: Boolean) {
         Haptics.play(Haptic.DONE)
     }
     val sinceText = since?.let {
-        java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
-            .format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM))
+        Dates.show(java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).toLocalDate())
     }
     Column(Modifier.padding(16.dp)) {
         Text("Recalculate 3D routes", style = MaterialTheme.typography.bodyLarge)

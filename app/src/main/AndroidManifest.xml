@@ -110,5 +110,14 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_follow_info" />
         </receiver>
+        <!-- Settings › Localization: lets my other apps read the date format chosen here (read-only, nothing personal). -->
+        <provider
+            android:name="io.github.stephenjoy98.common.sharing.SharedSettingsProvider"
+            android:authorities="${applicationId}.shared"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="io.github.stephenjoy98.SHARED_SETTINGS" />
+            </intent-filter>
+        </provider>
     </application>
 </manifest>

@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.localization.Dates
+
 import io.github.stephenjoy98.common.haptics.*
 import android.content.Context
 import android.graphics.BitmapFactory
@@ -249,7 +251,7 @@ private fun MatchGround(fix: Location?, ground: Double?) {
                 val sign = if (offset >= 0) "+" else "−"
                 Text(
                     "Matched to the ground ($sign${Units.length(abs(offset))}) on " +
-                        DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(at)),
+                        Dates.show(java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
