@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.WideAlertDialog
+
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.window.DialogProperties
@@ -533,12 +535,16 @@ fun EditPanel(
     }
 
     confirming?.let { doomed ->
-        AlertDialog(
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            onDismissRequest = { confirming = null },
-            icon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
-            title = { Text(if (doomed.size == 1) "Delete this dot?" else "Delete ${doomed.size} dots?") },
+        WideAlertDialog(
+            onDismiss = { confirming = null },
+            title = if (doomed.size == 1) "Delete this dot?" else "Delete ${doomed.size} dots?",
+            confirm = {
+                TextButton(onClick = tapped(Haptic.REJECT) {
+                    confirming = null
+                    onDelete(doomed)
+                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+            },
+            dismiss = { TextButton(onClick = tapped { confirming = null }) { Text("Cancel") } },
             text = {
                 Text(
                     "Recorded ${time(doomed.first().time)}" +
@@ -547,13 +553,7 @@ fun EditPanel(
                         "You can bring them back later from Deleted."
                 )
             },
-            confirmButton = {
-                TextButton(onClick = tapped(Haptic.REJECT) {
-                    confirming = null
-                    onDelete(doomed)
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = { TextButton(onClick = tapped { confirming = null }) { Text("Cancel") } },
+            icon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
         )
     }
 

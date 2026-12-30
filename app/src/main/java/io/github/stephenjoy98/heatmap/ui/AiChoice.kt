@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.WideAlertDialog
+
 import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.animation.animateContentSize
@@ -190,12 +192,17 @@ fun AiChoiceDialog(onDismiss: () -> Unit) {
     val model by Prefs.cloudModel.collectAsStateWithLifecycle()
     var choice by remember { mutableStateOf(current ?: AiEngine.STATS) }
     var modelText by remember { mutableStateOf(model) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        // Wider than the standard dialog, so the option cards have room to breathe.
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        title = { Text("Who writes your insights") },
+    WideAlertDialog(
+        onDismiss = onDismiss,
+        title = "Who writes your insights",
+        confirm = {
+            TextButton(onClick = tapped {
+                Prefs.setAiEngine(choice)
+                Prefs.setCloudModel(modelText)
+                onDismiss()
+            }) { Text("Save") }
+        },
+        dismiss = { TextButton(onClick = tapped(onClick = onDismiss)) { Text("Cancel") } },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text("Choose who writes the insights on your Insights page.", style = MaterialTheme.typography.bodyMedium)
@@ -213,13 +220,5 @@ fun AiChoiceDialog(onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = tapped {
-                Prefs.setAiEngine(choice)
-                Prefs.setCloudModel(modelText)
-                onDismiss()
-            }) { Text("Save") }
-        },
-        dismissButton = { TextButton(onClick = tapped(onClick = onDismiss)) { Text("Cancel") } },
     )
 }

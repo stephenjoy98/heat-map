@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.WideAlertDialog
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -125,12 +127,11 @@ private fun RestorePreviewDialog(preview: Backup.Preview, onDismiss: () -> Unit,
         if (p.places.isNotEmpty()) add(R.drawable.ic_home to "Saved places: ${p.places.joinToString()}")
         if (p.hasSettings) add(R.drawable.ic_settings to "Your settings: recording, map, theme, units, travel mode names and colours, filters and backup choices")
     }
-    AlertDialog(
-        // As wide as the other full-width cards, rather than the platform's narrow dialog width.
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        onDismissRequest = onDismiss,
-        title = { Text("Restore from backup?") },
+    WideAlertDialog(
+        onDismiss = onDismiss,
+        title = "Restore from backup?",
+        confirm = { TextButton(onClick = tapped(onClick = onRestore)) { Text("Restore") } },
+        dismiss = { TextButton(onClick = tapped(onClick = onDismiss)) { Text("Cancel") } },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Your backup holds:", style = MaterialTheme.typography.bodyMedium)
@@ -149,7 +150,5 @@ private fun RestorePreviewDialog(preview: Backup.Preview, onDismiss: () -> Unit,
                 )
             }
         },
-        confirmButton = { TextButton(onClick = tapped(onClick = onRestore)) { Text("Restore") } },
-        dismissButton = { TextButton(onClick = tapped(onClick = onDismiss)) { Text("Cancel") } },
     )
 }

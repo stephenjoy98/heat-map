@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.WideAlertDialog
+
 import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.window.DialogProperties
@@ -177,25 +179,10 @@ fun TravelModesSection() {
         val trips by produceState<Int?>(null, mode) {
             value = withContext(Dispatchers.IO) { mode.withChildren.sumOf { PointStore.get(context).tripCountForMode(it) } }
         }
-        AlertDialog(
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            onDismissRequest = { deleting = null },
-            icon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
-            title = { Text("Delete ${mode.label}?") },
-            text = {
-                val becomes = parent?.label ?: "Other"
-                val ask = if (parent == null) ", and you'll be asked how you travelled them" else ""
-                val count = when (val n = trips) {
-                    null -> "Counting trips…"
-                    0 -> "No trips use it."
-                    1 -> "1 trip becomes $becomes$ask."
-                    else -> "$n trips become $becomes$ask."
-                }
-                val also = if (subs.isNotEmpty()) " Its sub-modes (${subs.joinToString { it.label }}) are deleted too." else ""
-                Text(count + also + if (mode.builtIn) " You can add it back later." else "")
-            },
-            confirmButton = {
+        WideAlertDialog(
+            onDismiss = { deleting = null },
+            title = "Delete ${mode.label}?",
+            confirm = {
                 TextButton(
                     enabled = trips != null,
                     onClick = tapped(Haptic.REJECT) {
@@ -213,7 +200,20 @@ fun TravelModesSection() {
                     },
                 ) { Text("Delete", color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = tapped { deleting = null }) { Text("Cancel") } },
+            dismiss = { TextButton(onClick = tapped { deleting = null }) { Text("Cancel") } },
+            text = {
+                val becomes = parent?.label ?: "Other"
+                val ask = if (parent == null) ", and you'll be asked how you travelled them" else ""
+                val count = when (val n = trips) {
+                    null -> "Counting trips…"
+                    0 -> "No trips use it."
+                    1 -> "1 trip becomes $becomes$ask."
+                    else -> "$n trips become $becomes$ask."
+                }
+                val also = if (subs.isNotEmpty()) " Its sub-modes (${subs.joinToString { it.label }}) are deleted too." else ""
+                Text(count + also + if (mode.builtIn) " You can add it back later." else "")
+            },
+            icon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
         )
     }
 }
@@ -248,13 +248,15 @@ private fun ModeDialog(
         TravelMode.removedBuiltIns.any { it.label.equals(name, ignoreCase = true) }
     val error = if (taken) "There's already a mode called $name" else null
 
-    AlertDialog(
-
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        onDismissRequest = onDismiss,
-        title = { Text(if (mode == null) "Add travel mode" else "Edit ${mode.label}") },
+    WideAlertDialog(
+        onDismiss = onDismiss,
+        title = if (mode == null) "Add travel mode" else "Edit ${mode.label}",
+        confirm = {
+            TextButton(onClick = tapped { onSave(name, color, kind, parent) }, enabled = name.isNotEmpty() && error == null) {
+                Text(if (mode == null) "Add" else "Save")
+            }
+        },
+        dismiss = { TextButton(onClick = tapped(onClick = onDismiss)) { Text("Cancel") } },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 AppTextField(
@@ -317,12 +319,6 @@ private fun ModeDialog(
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = tapped { onSave(name, color, kind, parent) }, enabled = name.isNotEmpty() && error == null) {
-                Text(if (mode == null) "Add" else "Save")
-            }
-        },
-        dismissButton = { TextButton(onClick = tapped(onClick = onDismiss)) { Text("Cancel") } },
     )
 
     if (picking) {

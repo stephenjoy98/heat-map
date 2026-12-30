@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.WideAlertDialog
+
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -249,11 +251,10 @@ private fun ProfileCard(snackbar: SnackbarHostState) {
 
     if (showQr && code != null) {
         val bitmap = remember(code) { QrCode.bitmap(QrCode.inviteLink(code!!)).asImageBitmap() }
-        AlertDialog(
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            onDismissRequest = { showQr = false },
-            title = { Text("Scan to add me") },
+        WideAlertDialog(
+            onDismiss = { showQr = false },
+            title = "Scan to add me",
+            confirm = { TextButton(onClick = tapped { showQr = false }) { Text("Done") } },
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                     Box(Modifier.background(androidx.compose.ui.graphics.Color.White).padding(8.dp)) {
@@ -263,7 +264,6 @@ private fun ProfileCard(snackbar: SnackbarHostState) {
                     Text(Account.formatCode(code!!), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.titleLarge)
                 }
             },
-            confirmButton = { TextButton(onClick = tapped { showQr = false }) { Text("Done") } },
         )
     }
 }
@@ -363,11 +363,16 @@ private fun FriendsList(snackbar: SnackbarHostState, onOpenFriend: (Friend) -> U
     if (showEnter) {
         var text by remember { mutableStateOf("") }
         val parsed = Account.parseCode(text)
-        AlertDialog(
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            onDismissRequest = { showEnter = false },
-            title = { Text("Add a friend") },
+        WideAlertDialog(
+            onDismiss = { showEnter = false },
+            title = "Add a friend",
+            confirm = {
+                TextButton(enabled = parsed != null, onClick = tapped {
+                    showEnter = false
+                    parsed?.let(::add)
+                }) { Text("Add") }
+            },
+            dismiss = { TextButton(onClick = tapped { showEnter = false }) { Text("Cancel") } },
             text = {
                 AppTextField(
                     value = text,
@@ -375,24 +380,14 @@ private fun FriendsList(snackbar: SnackbarHostState, onOpenFriend: (Friend) -> U
                     label = "Their ID, e.g. ABCD-2345",
                 )
             },
-            confirmButton = {
-                TextButton(enabled = parsed != null, onClick = tapped {
-                    showEnter = false
-                    parsed?.let(::add)
-                }) { Text("Add") }
-            },
-            dismissButton = { TextButton(onClick = tapped { showEnter = false }) { Text("Cancel") } },
         )
     }
 
     removing?.let { f ->
-        AlertDialog(
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            onDismissRequest = { removing = null },
-            title = { Text("Remove ${f.name}?") },
-            text = { Text("You'll stop seeing each other's routes.") },
-            confirmButton = {
+        WideAlertDialog(
+            onDismiss = { removing = null },
+            title = "Remove ${f.name}?",
+            confirm = {
                 TextButton(onClick = tapped(Haptic.REJECT) {
                     removing = null
                     scope.launch {
@@ -402,7 +397,8 @@ private fun FriendsList(snackbar: SnackbarHostState, onOpenFriend: (Friend) -> U
                     }
                 }) { Text("Remove") }
             },
-            dismissButton = { TextButton(onClick = tapped { removing = null }) { Text("Cancel") } },
+            dismiss = { TextButton(onClick = tapped { removing = null }) { Text("Cancel") } },
+            text = { Text("You'll stop seeing each other's routes.") },
         )
     }
 }
@@ -410,18 +406,10 @@ private fun FriendsList(snackbar: SnackbarHostState, onOpenFriend: (Friend) -> U
 @Composable
 private fun InviteDialog(code: String, signedIn: Boolean, snackbar: SnackbarHostState, onDone: () -> Unit) {
     val scope = rememberCoroutineScope()
-    AlertDialog(
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        onDismissRequest = onDone,
-        title = { Text("Add friend?") },
-        text = {
-            Text(
-                if (signedIn) "Add the person with ID ${Account.formatCode(code)} as a friend? You'll be able to see each other's shared routes."
-                else "Sign in on the Friends tab first, then open the invite again.",
-            )
-        },
-        confirmButton = {
+    WideAlertDialog(
+        onDismiss = onDone,
+        title = "Add friend?",
+        confirm = {
             TextButton(onClick = tapped {
                 if (signedIn) {
                     scope.launch {
@@ -433,8 +421,14 @@ private fun InviteDialog(code: String, signedIn: Boolean, snackbar: SnackbarHost
                 onDone()
             }) { Text(if (signedIn) "Add" else "OK") }
         },
-        dismissButton = {
+        dismiss = {
             if (signedIn) TextButton(onClick = tapped(onClick = onDone)) { Text("Cancel") }
+        },
+        text = {
+            Text(
+                if (signedIn) "Add the person with ID ${Account.formatCode(code)} as a friend? You'll be able to see each other's shared routes."
+                else "Sign in on the Friends tab first, then open the invite again.",
+            )
         },
     )
 }

@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.WideAlertDialog
+
 import io.github.stephenjoy98.common.changelog.WhatsNewSheet
 import io.github.stephenjoy98.heatmap.R
 import io.github.stephenjoy98.common.ui.AppDock
@@ -336,21 +338,19 @@ private fun AppScaffold(
 
     if (confirmExit) {
         val activity = context.findActivity()
-        AlertDialog(
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            onDismissRequest = { confirmExit = false },
-            title = { Text("Exit Location Ticker?") },
-            text = {
-                Text(if (tracking) "Recording keeps going in the background." else "Recording is paused.")
-            },
-            confirmButton = {
+        WideAlertDialog(
+            onDismiss = { confirmExit = false },
+            title = "Exit Location Ticker?",
+            confirm = {
                 TextButton(onClick = tapped {
                     confirmExit = false
                     activity?.finish()
                 }) { Text("Exit") }
             },
-            dismissButton = { TextButton(onClick = tapped { confirmExit = false }) { Text("Stay") } },
+            dismiss = { TextButton(onClick = tapped { confirmExit = false }) { Text("Stay") } },
+            text = {
+                Text(if (tracking) "Recording keeps going in the background." else "Recording is paused.")
+            },
         )
     }
 

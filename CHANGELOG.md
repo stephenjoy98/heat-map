@@ -10,6 +10,17 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.86.2] - 2026-12-29
+
+### Changed
+
+- The bottom bar's tabs shrink to fit on a narrow screen instead of being cut off.
+- Pop-ups are drawn by the shared code all the apps use, so they look and behave the same everywhere (they look as before).
+
+### Fixed
+
+- "Delete all points" buzzes once instead of twice.
+
 ## [2.86.1] - 2026-12-29
 
 ### Fixed

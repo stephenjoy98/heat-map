@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.WideAlertDialog
+
 import io.github.stephenjoy98.common.theme.effectsSpring
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.ui.window.DialogProperties
@@ -127,12 +129,10 @@ private fun androidx.compose.foundation.layout.RowScope.ModeBar(label: String, k
 /** A list in a dialog: a short explanation, then rows of a name and a value. */
 @Composable
 fun ListDialog(title: String, explanation: String, rows: List<Pair<String, String>>, empty: String, onDismiss: () -> Unit) {
-    AlertDialog(
-        // As wide as the other full-width cards, rather than the platform's narrow dialog width.
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
+    WideAlertDialog(
+        onDismiss = onDismiss,
+        title = title,
+        confirm = { TextButton(onClick = tapped(onClick = onDismiss)) { Text("Done") } },
         text = {
             Column {
                 Text(explanation, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -151,7 +151,6 @@ fun ListDialog(title: String, explanation: String, rows: List<Pair<String, Strin
                 }
             }
         },
-        confirmButton = { TextButton(onClick = tapped(onClick = onDismiss)) { Text("Done") } },
     )
 }
 

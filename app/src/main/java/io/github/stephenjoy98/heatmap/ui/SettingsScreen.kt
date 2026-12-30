@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.WideAlertDialog
+
 import io.github.stephenjoy98.common.ui.fieldColor
 import io.github.stephenjoy98.common.winter.snowRoom
 import io.github.stephenjoy98.common.haptics.ProgressHaptics
@@ -376,20 +378,18 @@ fun PermissionsScreen(store: PointStore, resumeTick: Int, onBack: () -> Unit) {
             tile {
                 SettingRow(
                     R.drawable.ic_delete, "Delete all points", "Remove your location history from this phone",
-                    onClick = { Haptics.play(Haptic.WARNING); confirmClear = true },
+                    feel = Haptic.WARNING,
+                    onClick = { confirmClear = true },
                 )
             }
         }
     }
 
     if (confirmClear) {
-        AlertDialog(
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            onDismissRequest = { confirmClear = false },
-            title = { Text("Delete all points?") },
-            text = { Text("Your whole location history will be removed. This can't be undone.") },
-            confirmButton = {
+        WideAlertDialog(
+            onDismiss = { confirmClear = false },
+            title = "Delete all points?",
+            confirm = {
                 TextButton(onClick = tapped(Haptic.REJECT) {
                     confirmClear = false
                     scope.launch {
@@ -398,7 +398,8 @@ fun PermissionsScreen(store: PointStore, resumeTick: Int, onBack: () -> Unit) {
                     }
                 }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = tapped { confirmClear = false }) { Text("Cancel") } },
+            dismiss = { TextButton(onClick = tapped { confirmClear = false }) { Text("Cancel") } },
+            text = { Text("Your whole location history will be removed. This can't be undone.") },
         )
     }
 }

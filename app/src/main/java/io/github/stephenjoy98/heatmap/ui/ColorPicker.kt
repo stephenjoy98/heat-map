@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.heatmap.ui
 
+import io.github.stephenjoy98.common.ui.WideAlertDialog
+
 import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.Canvas
@@ -124,12 +126,16 @@ fun ColorPickerDialog(
         if (!fromText) hex = hexOf(color)
     }
 
-    AlertDialog(
-        // As wide as the other full-width cards, so the colour grid has room.
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
+    WideAlertDialog(
+        onDismiss = onDismiss,
+        title = title,
+        confirm = { TextButton(onClick = tapped { onPick(current) }) { Text("Save") } },
+        dismiss = {
+            Row {
+                TextButton(onClick = tapped(onClick = onReset)) { Text("Reset to default") }
+                TextButton(onClick = tapped(onClick = onDismiss)) { Text("Cancel") }
+            }
+        },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -188,13 +194,6 @@ fun ColorPickerDialog(
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, keyboardType = KeyboardType.Ascii),
                     modifier = Modifier.fillMaxWidth(),
                 )
-            }
-        },
-        confirmButton = { TextButton(onClick = tapped { onPick(current) }) { Text("Save") } },
-        dismissButton = {
-            Row {
-                TextButton(onClick = tapped(onClick = onReset)) { Text("Reset to default") }
-                TextButton(onClick = tapped(onClick = onDismiss)) { Text("Cancel") }
             }
         },
     )
