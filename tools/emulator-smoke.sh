@@ -219,6 +219,8 @@ adb shell run-as "$PKG" cp /data/local/tmp/ticker.xml shared_prefs/ticker.xml ||
 
 # Every haptic played goes to the log (app-common's docs/HAPTICS.md); steps.txt lists them at the end.
 adb shell setprop log.tag.Haptics VERBOSE
+# A bigger log, so the first steps' lines (the slider's STEPs) are still there when the end reads it.
+adb logcat -G 16M || true
 adb logcat -c
 # Start at Surrey Central, BC.
 adb emu geo fix -122.8490 49.1891 > /dev/null
@@ -258,7 +260,7 @@ suite_map() {
     read -r mx my <<< "$(centre_of Muted)"
     read -r vx vy <<< "$(centre_of Vivid)"
     if [ -n "${mx:-}" ] && [ -n "${vx:-}" ]; then
-        adb shell input swipe "$mx" $((my - 70)) "$vx" $((vy - 70)) 600
+        adb shell input swipe "$mx" $((my - 70)) "$vx" $((vy - 70)) 1500
         note "dragged Map colours to Vivid"
     else
         note "MISSING the Map colours slider"
