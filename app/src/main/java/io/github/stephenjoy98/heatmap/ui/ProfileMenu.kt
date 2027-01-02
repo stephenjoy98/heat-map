@@ -39,6 +39,7 @@ import io.github.stephenjoy98.common.settings.SignInRow
 import io.github.stephenjoy98.common.settings.section
 import io.github.stephenjoy98.heatmap.R
 import io.github.stephenjoy98.heatmap.cloud.Account
+import io.github.stephenjoy98.heatmap.cloud.Backup
 import io.github.stephenjoy98.heatmap.cloud.FirebaseGate
 import io.github.stephenjoy98.heatmap.cloud.SyncWorker
 import io.github.stephenjoy98.heatmap.data.Prefs
@@ -160,7 +161,9 @@ fun AccountScreen(
             signIn = {
                 SignInRow(possible, "To back up your history and add friends", snackbar, { Account.signIn(it) }) { SyncWorker.runNow(context) }
             },
-        ) {
+            // Says on the account page when backups to Google Drive have stopped, and why.
+            drive = if (possible) Backup.drive else null,
+            own = {
             // What the badge on the account button is about, highlighted, and a tap away.
             if (reviewCount > 0) tile(highlight = true) {
                 SettingRow(
@@ -180,6 +183,7 @@ fun AccountScreen(
                 Attention.seen(Attention.INSIGHTS)
                 onReview()
             }
-        }
+            },
+        )
     }
 }
