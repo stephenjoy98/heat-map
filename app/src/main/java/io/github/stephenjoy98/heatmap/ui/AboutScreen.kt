@@ -118,7 +118,7 @@ private val FEATURES = listOf(
     R.drawable.ic_auto_awesome to "Insights from on-device AI, with steps from Health Connect",
     R.drawable.ic_battery_charging_full to "Battery profiles (Performance, Default, Battery saver or your own) and battery use per interval",
     R.drawable.ic_explore to "Which satellites (GPS, Galileo, GLONASS, BeiDou…) fixed your location, and how often",
-    R.drawable.ic_cloud to "Automatic backups of your dots, trips, answers and settings, with storage used on the phone and in the cloud",
+    R.drawable.ic_cloud to "Automatic backups of your dots, trips, answers and settings to your own Google Drive, with storage used on the phone and in the cloud",
     R.drawable.ic_group to "Friends: their profiles, a map of where they've been, and comparisons with yours",
     R.drawable.ic_touch_app to "A different vibration for each kind of action: tap, choose, switch, done, warning, failed, finished",
     R.drawable.ic_open_in_new to "Lists my other apps: open the ones you have, read about and install the others",
@@ -150,7 +150,7 @@ private val libraries = listOf(
     Credit("Material icons", "Apache License 2.0", "https://github.com/google/material-design-icons"),
     Credit("ZXing", "Apache License 2.0", "https://github.com/zxing/zxing"),
     Credit(
-        "Google Play services (location, code scanner, sign-in) and ML Kit GenAI",
+        "Google Play services (location, code scanner, sign-in, Drive access) and ML Kit GenAI",
         "Android SDK License and Google APIs Terms of Service (not open source)",
         "https://developers.google.com/terms",
     ),
@@ -246,7 +246,7 @@ fun AboutScreen(onBack: () -> Unit, onChangelog: () -> Unit, onFeatures: () -> U
             AppsSection(Modifier.fillMaxWidth())
             // Privacy line, then the credit: the same order and look in every app.
             Text(
-                "Your location history stays on this phone unless you sign in to back it up or share routes with friends.",
+                "Your location history stays on this phone unless you back it up to your Google Drive or share routes with friends.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

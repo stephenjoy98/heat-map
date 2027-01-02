@@ -223,7 +223,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning and releases (SemVer)
 
-- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.87.1**).
+- Version lives only in `gradle.properties` → `appVersion=MAJOR.MINOR.PATCH` (currently **2.88.0**).
   versionCode = MAJOR*10000 + MINOR*100 + PATCH (minor/patch < 100). Build fails if CHANGELOG.md has no
   `## [x.y.z]` entry for it.
 - Rules agreed with the user: MAJOR = breaks existing data/backups/sharing; MINOR = new features (also
@@ -394,6 +394,26 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 - Flight and Ship (2.82.0, owner's request "Add them as default modes"): `TravelMode.Kind.AIR` ("Plane", choosable; Valhalla.costing null, TrackSnapper skips it, not `isVehicle`, `Carbon.FLIGHT_KG_PER_KM` 0.25); `TravelMode.seedAirAndSea()` once (Prefs `air_sea_modes_v1`, backed up): top-level Flight (AIR, #F06292) and Ship (TRACK, #00897B; "ship" → ferry network, 0.02 kg/km). `topLevel` (so `ordered`, pickers, map filter) sorts Kind.IDLE last. Older builds read an unknown kind as CAR. Recording them: see 2.83.0.
 - Fast travel (2.83.0, owner: "fix the flight gap so flights record as a line also some trains go faster that 200"): `record()` keeps a leap >55 m/s when `TrackRules.isRealSpeed` (GPS's own speed is at least half of it, or the pace from the fix skipped just before, or of the last saved hop, is similar: the emulator's GPS always says 0), up to `MAX_TRAVEL_MPS` 350. `TrackRules.isBreakAt` (use it wherever the neighbours are known) breaks a lone fast hop with slow ones both sides; `isFastGap` joins silences of ≥50 km at 45–350 m/s up to 18 h (a flight without GPS); the date line always breaks. `isBreakOnGround` (explored km, km per city) leaves flights out. TripDetector: starts at the last filed dot before such a silence (`pointBefore`, `recomputeTrip`), waits up to 18 h for the landing, `decideFast` always asks, guessing Flight or a mode called Train. Heat tiles read long hops passing over them (`PointIndex.longHopOver`, `TrackData.index`, `forEachLongHop` over grids); `Smoothing` keeps a long hop's ends. `AutoInterval` 1 s above 55 m/s in every battery profile (owner: "dots get recorded every second automatically"; a fixed interval is left alone). Unit tests in `app/src/test`.
 - Fast trip pop-up (2.83.0, mockup `docs/design/fast-trip-mockup.png` approved): pure `tracking/FastTripWatch` (5 km above 55 m/s = ASK; OVER after 3 min below 40 m/s for a flight, 6 min below 3 m/s otherwise, as trains slow down between stations) → `tracking/FastTrip` (question, `pick` = `Prefs.setCurrentMode(untilSlow = true)` + `PointStore.retagPending`, `undo`, notification on channel "fast_trip") → `ui/FastTripSheet`. `TravelMode.seedTrain()` once (Prefs `train_mode_v1`, backed up); railways are only matched for trips whose box is ≤150 km across (`TrackSnapper.MAX_RAIL_BOX_M`).
+- Google Drive backup (2.88.0, leader's task on app-common 4ed2442, draft PR, owner decides the merge): app-common's `drive/`
+  (`DriveBackup` says where: OLD = Firestore, DRIVE, NOWHERE = new and Drive not allowed, UNKNOWN). `cloud/DriveAccess` (copied from
+  Waypoint: AuthorizationClient, scope drive.appdata, play-services-auth 21.4.0). `cloud/DriveHistory`: gzipped JSON per month
+  `history-yyyy-MM[.N].json.gz` (parts ≤4.5 MB gz and ≤24 MB raw) + `extra.json.gz` (modes, settings, levels), holding the same
+  documents as Firestore (`BackupDoc` id → map; NaN heights as null, `decode` is positional); a day's docs never split between parts; reading is per day (the
+  newest file holding the day wins); writes put new files first, then delete the month's old ones; unknown names (e.g. `moved`) left
+  alone. `DriveHistory.write(source: BackupSource, base, careful, ownsSettings, clear)` (leader's review, several phones per account):
+  reads each changed month, keeps other days, replaces changed ones (empty ones leave); dirty marks unmarked before reading, put back on
+  failure; `careful` (phone not yet `Prefs.driveMerged(uid)`) keeps Drive's day when it has dots this phone never had
+  (`PointStore.countUnknownTimes`); `mergeExtra`: levels united, settings/modes only if `Prefs.driveSettingsOwned(uid)` (decided at first
+  write: lastBackup > 0 or none in the backup; true after Restore…). Nothing is merged onto the phone except by Restore…. A careful
+  phone offers `allDays()` (lastBackup isn't per account: after "Delete the backup", "Allow again" or another account every day must go);
+  only days in `changed` are unmarked. `move` = `DriveHistory.moveBase` (Firestore SERVER docs win; Drive's only for days Firestore lacks:
+  Drive without "moved" is a failed earlier move) written with changed days on top, `clear = false`, careful = !driveMerged (never set by the move);
+  `check` reads back and compares dots per doc. `deleteOld` deletes users/{uid}/backup only. SyncWorker never retries a `DriveProblem`. Friends/routes/profile stay
+  in Firestore (DrivePart `shared`). Debug `DrivePreviewActivity` + settings-suite shots `11-drive-*`; `DriveHistoryTest` (in-memory folder).
+  MainActivity calls plain `enableEdgeToEdge()` once (AppTheme sets the status icons now). Automatic switch (app-common b14ff1d, owner
+  in Waypoint's chat): `Account.signIn` → `drive.signedIn(uid)`; `AskDriveAtStart` (BackupScreen.kt, at MainActivity's root) =
+  `AskDriveAfterSignIn` whose yes runs `drive.afterAllowed { Backup.move() }`; a backup to Firestore ends with `mayMoveQuietly()` → `move`;
+  SyncWorker then `awaitMove()`.
 - Heat at every zoom (2.87.1, owner's video "Low res zoom out and inconsistent"): `HeatRenderer.ROUTE_POINT_LIMIT` 300k → 20M, so
   routes are drawn at every zoom (the grid, which counts dots not trips, made zoomed-out roads glow thick and bright); `OwnTracks`
   thins each route to ~⅓ tile pixel before smoothing when the query box is > `THIN_ABOVE_DEG` 0.1°; the overlay picks tile zoom

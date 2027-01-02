@@ -706,6 +706,28 @@ object Prefs {
         sp.edit().putBoolean("backup_complete_v2", true).apply()
     }
 
+    /**
+     * Whether this phone has brought in what the account's backup in Google Drive held and written its whole history there (the move,
+     * or the first backup to Drive), per account: until then a phone with less than Drive must never write over it (2.88.0).
+     */
+    fun driveMerged(uid: String): Boolean = sp.getBoolean("drive_merged_$uid", false)
+
+    fun setDriveMerged(uid: String, done: Boolean) {
+        sp.edit().putBoolean("drive_merged_$uid", done).apply()
+    }
+
+    /**
+     * Whether this phone's settings and travel modes may replace the ones in the account's Google Drive backup, per account: null until
+     * its first write there decides (yes if it backed up before, as it wrote them to Firestore then, or if Drive holds none), yes after a
+     * Restore… on this phone. A second phone with its defaults never overwrites what the person set up on the first (2.88.0).
+     */
+    fun driveSettingsOwned(uid: String): Boolean? =
+        if (sp.contains("drive_settings_$uid")) sp.getBoolean("drive_settings_$uid", false) else null
+
+    fun setDriveSettingsOwned(uid: String, owned: Boolean?) {
+        sp.edit().apply { if (owned == null) remove("drive_settings_$uid") else putBoolean("drive_settings_$uid", owned) }.apply()
+    }
+
     /** Back up every day again (after heights were corrected, say). */
     fun resetBackupComplete() {
         sp.edit().putBoolean("backup_complete_v2", false).apply()

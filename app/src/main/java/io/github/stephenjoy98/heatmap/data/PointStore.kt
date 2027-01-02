@@ -526,6 +526,16 @@ class PointStore private constructor(context: Context) :
     fun countExistingTimes(times: List<Long>): Int =
         times.chunked(500).sumOf { chunk -> long("SELECT COUNT(*) FROM points WHERE time IN (${chunk.joinToString(",")})").toInt() }
 
+    /**
+     * How many of [times] this phone has never had, neither as dots nor as deleted dots: a day in a backup holding any was (also)
+     * recorded by another phone, or before this phone's history began.
+     */
+    fun countUnknownTimes(times: List<Long>): Int =
+        times.distinct().chunked(500).sumOf { chunk ->
+            val list = chunk.joinToString(",")
+            chunk.size - long("SELECT COUNT(*) FROM (SELECT time FROM points WHERE time IN ($list) UNION SELECT time FROM deleted_points WHERE time IN ($list))").toInt()
+        }
+
     /** Local days (yyyy-MM-dd) that have deleted dots. */
     fun daysWithDeleted(): List<String> =
         readableDatabase.rawQuery("SELECT DISTINCT date(time / 1000, 'unixepoch', 'localtime') FROM deleted_points", null)

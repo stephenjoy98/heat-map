@@ -21,10 +21,8 @@ import androidx.compose.animation.slideOutVertically
 import android.content.Intent
 import android.content.Context
 import android.app.PendingIntent
-import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.WindowInsets
@@ -99,17 +97,18 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Once, here: app-common's AppTheme gives the status icons the app's own theme (2.88.0). Calling it again from Compose, as
+        // before, took the keyboard away from a page that had just asked for it.
+        enableEdgeToEdge()
         handleIntent(intent)
         setContent {
             val dark = isDarkTheme()
-            LaunchedEffect(dark) {
-                val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
-            }
             TickerTheme(dark) {
                 val onboarded by Prefs.onboarded.collectAsStateWithLifecycle()
                 androidx.compose.foundation.layout.Box {
                     if (onboarded) AppScaffold(invite, requestedTab, openFriends, requestedPage) else OnboardingScreen()
+                    // Google's question for Drive right after signing in (the backup, 2.88.0).
+                    AskDriveAtStart()
                     // The winter theme's snow falls in front of everything (app-common; off outside December to February).
                     io.github.stephenjoy98.common.winter.Snowfall()
                 }

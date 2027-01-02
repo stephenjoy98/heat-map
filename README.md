@@ -241,7 +241,11 @@ up to your Google account, and lets you compare explored areas with friends.
 - **Sign in with Google** (Credential Manager + Firebase Auth).
 - **Storage** on the Backup page: space used and free on the phone (exact) and in the cloud (estimated from
   what's uploaded, against the free Firebase plan's 1 GiB).
-- **Backup** of the full history to your private Firestore area, automatically (whenever you open the app, plus every 6 or 12 hours, daily or weekly) and on demand, with **Restore**
+- **Backup** of the full history to a hidden folder in **your own Google Drive** (since 2.88.0; only this app can
+  see it, scope `drive.appdata`), or to your private Firestore area for backups made before then until you move them
+  (the move happens by itself: Google asks once right after signing in, and after a backup when Drive is already allowed;
+  the Backup page offers it to whoever said no. It copies everything, reads it back and checks it; the old backup stays
+  until you delete it). Friends, shared routes and your profile stay in Firestore, as friends read them. Automatically (whenever you open the app, plus every 6 or 12 hours, daily or weekly) and on demand, with **Restore**
   that merges into the current phone's history. Along with your dots it keeps your trips and their modes,
   "which road?" and height answers, deleted dots, travel modes, settings and satellite counts.
 - **Friends** via an 8-character **ID**, a **QR code**, or a shared invite link
@@ -292,7 +296,9 @@ steps, on-device AI and statistics. Sign-in, backup, friends and cloud AI need F
    Both APKs are signed with the development key in `app/signing/dev.keystore`, so these stay the
    same on every build. (It's a dev key committed for convenience; use your own for a Play Store
    release.)
-3. **Authentication** → Sign-in method → enable **Google**.
+3. **Authentication** → Sign-in method → enable **Google**. For backups in Google Drive, switch on the **Google
+   Drive API** in the project's Google Cloud console and add the `.../auth/drive.appdata` scope to its OAuth consent
+   screen (not a sensitive scope, no review).
 4. **Firestore Database** → create a database, then paste [`firestore.rules`](firestore.rules) into
    the Rules tab and publish.
 5. **AI Logic** → get started with the **Gemini Developer API** (for the cloud AI option).

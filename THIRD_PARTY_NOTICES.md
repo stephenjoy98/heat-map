@@ -24,7 +24,8 @@ The app shows the same list under **Account → About**.
 | [ZXing](https://github.com/zxing/zxing) | Apache License 2.0 |
 | Gradle wrapper | Apache License 2.0 |
 | [JUnit 4](https://junit.org/junit4/) (tests only, not in the app) | Eclipse Public License 1.0 |
-| Google Play services (Location, Code Scanner), Google ID, ML Kit GenAI Prompt API | Proprietary: [Android SDK License](https://developer.android.com/studio/terms) and [Google APIs Terms](https://developers.google.com/terms). Free to use, but **not** open source. Combining them with this GPL program is allowed by the section 7 permission in [NOTICE](NOTICE) |
+| [JSON-java](https://github.com/stleary/JSON-java) (tests only, not in the app) | Public domain |
+| Google Play services (Location, Code Scanner, Auth), Google ID, ML Kit GenAI Prompt API | Proprietary: [Android SDK License](https://developer.android.com/studio/terms) and [Google APIs Terms](https://developers.google.com/terms). Free to use, but **not** open source. Combining them with this GPL program is allowed by the section 7 permission in [NOTICE](NOTICE) |
 
 Apache 2.0 libraries ship their own `NOTICE` files inside their artifacts, and Android's build keeps
 them in the APK.

@@ -35,8 +35,12 @@ object Account {
         initialized = true
         val auth = FirebaseAuth.getInstance()
         _user.value = auth.currentUser
+        // Where this account's backup is (Firestore or their Google Drive): app-common's DriveBackup keeps it per account.
+        Backup.init(context)
+        Backup.drive.account(auth.currentUser?.uid)
         auth.addAuthStateListener {
             _user.value = it.currentUser
+            Backup.drive.account(it.currentUser?.uid)
             if (it.currentUser == null) _friendCode.value = null
         }
     }
@@ -53,6 +57,8 @@ object Account {
         FirebaseAuth.getInstance()
             .signInWithCredential(GoogleAuthProvider.getCredential(google.idToken, null))
             .await()
+        // Google's one question for Drive comes next (AskDriveAtStart), and an old backup then moves by itself.
+        FirebaseAuth.getInstance().currentUser?.uid?.let { Backup.drive.signedIn(it) }
         ensureProfile()
     }
 

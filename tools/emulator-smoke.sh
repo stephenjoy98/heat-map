@@ -623,6 +623,18 @@ suite_settings() {
     for i in 1 2 3 4 5 6; do adb shell input swipe 540 1800 540 300 300; done
     shot 10e-about-bottom 4
     back
+    # The backup in Google Drive (2.88.0): the Backup page's states, from the debug build's preview (the emulator has no Google account).
+    for state in OLD MOVING NOWHERE DRIVE FULL NOT_ALLOWED; do
+        adb shell am start -n "$PKG/.debug.DrivePreviewActivity" --es state "$state" > /dev/null 2>&1
+        low=$(echo "$state" | tr 'A-Z_' 'a-z-')
+        shot "11-drive-$low" 3
+        if [ "$state" = DRIVE ]; then
+            adb shell input swipe 540 1900 540 600 400
+            shot "11-drive-$low-storage" 2
+        fi
+        adb shell input keyevent KEYCODE_BACK
+        sleep 1
+    done
 }
 
 # Suite more: record a walk, Insights, Profile, follow me, full screen, the widget, winter, What's new.
