@@ -102,7 +102,7 @@ fun BackupScreen(onBack: () -> Unit) {
             onMove = askToMove, onAllow = askToAllow,
             onDeleteOld = { Backup.deleteOld() },
             // The next backup writes the whole history again, not only what changed.
-            onDeleted = { Account.user.value?.uid?.let { Prefs.setDriveMerged(it, false) } },
+            onDeleted = { Account.user.value?.uid?.let { Prefs.setDriveMerged(it, false); Prefs.setDriveSettingsOwned(it, null) } },
             // Friends read these, and the app's folder in Drive can't be shared: they stay in Firestore.
             shared = cloud?.takeIf { it.routeBytes > 0 }?.let { StoragePart("Your routes", it.routeBytes) },
             sharedWhy = "Kept online by Location Ticker, so your friends can see them.",

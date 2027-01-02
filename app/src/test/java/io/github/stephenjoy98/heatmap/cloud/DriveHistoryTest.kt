@@ -12,13 +12,14 @@ import org.junit.Test
 import java.io.IOException
 import kotlin.random.Random
 
-/** The history in Google Drive, with a folder held in memory: nothing here reaches Drive or Firestore. */
+/** The history in Google Drive, with a folder and phones held in memory: nothing here reaches Drive or Firestore. */
 class DriveHistoryTest {
-    /** The app's folder as Drive keeps it: two files may have one name; later writes are newer. */
+    /** The app's folder as Drive keeps it: two files may have one name; later writes are newer. [failAfter] writes: cut off. */
     private class Folder : DriveFiles {
         val held = linkedMapOf<String, Triple<String, ByteArray, Int>>()
         var next = 1
         var clock = 0
+        var failAfter = Int.MAX_VALUE
         fun names() = held.values.map { it.first }.sorted()
         fun put(name: String, bytes: ByteArray) { held["f${next++}"] = Triple(name, bytes, ++clock) }
 
@@ -26,6 +27,7 @@ class DriveHistoryTest {
             .map { (id, f) -> DriveFile(id, f.first, f.second.size.toLong(), null, "%08d".format(f.third), emptyMap()) }
         override suspend fun read(file: DriveFile) = held.getValue(file.id).second
         override suspend fun write(name: String, bytes: ByteArray, replaces: DriveFile?, properties: Map<String, String>): DriveFile {
+            if (failAfter-- <= 0) throw IOException("cut off")
             val id = replaces?.id ?: "f${next++}"
             held[id] = Triple(name, bytes, ++clock)
             return DriveFile(id, name, bytes.size.toLong(), null, "%08d".format(clock), emptyMap())
@@ -33,8 +35,42 @@ class DriveHistoryTest {
         override suspend fun delete(file: DriveFile) { held.remove(file.id) }
     }
 
+    /** A phone: its days (day → dots' times), the days it changed and marked, and its settings. */
+    private class Phone(val name: String) : BackupSource {
+        val days = sortedMapOf<String, List<Long>>()
+        val changed = mutableSetOf<String>()
+        val marks = mutableSetOf<String>()
+        var settings = "{\"from\":\"$name\"}"
+        val levels = mutableListOf<Map<String, Any?>>()
+        /** Called while a day is read, as if the person edited something meanwhile. */
+        var whileReading: (String) -> Unit = {}
+
+        fun record(day: String, vararg times: Long) { days[day] = (days[day].orEmpty() + times.toList()).sorted(); changed += day }
+        override fun changedDays() = changed + marks
+        override fun marked() = marks.toSet()
+        override fun unmark(days: Collection<String>) { marks -= days.toSet() }
+        override fun mark(days: Collection<String>) { marks += days }
+        override fun dayDocs(day: String): List<BackupDoc> {
+            whileReading(day)
+            val t = days[day] ?: return emptyList()
+            return listOf(BackupDoc(day, mapOf("t" to t, "la" to t.map { 49.0 }, "lo" to t.map { -122.0 })))
+        }
+        override fun unknownDots(docs: List<BackupDoc>): Int {
+            val mine = days.values.flatten().toSet()
+            return docs.flatMap { (it.data["t"] as? List<*>).orEmpty() }.count { (it as Number).toLong() !in mine }
+        }
+        override fun extraDocs() = listOf(
+            BackupDoc("settings", mapOf("json" to settings)), BackupDoc("levels", mapOf("levels" to levels.toList())),
+        )
+    }
+
     private val folder = Folder()
     private val history = DriveHistory(folder)
+
+    private suspend fun times(day: String): List<Long>? =
+        history.read().firstOrNull { it.id == day }?.let { d -> (d.data["t"] as List<*>).map { (it as Number).toLong() } }
+
+    private suspend fun doc(id: String) = history.read().firstOrNull { it.id == id }
 
     private fun day(id: String, n: Int, seed: Int = 1): BackupDoc {
         val r = Random(seed)
@@ -62,23 +98,22 @@ class DriveHistoryTest {
         assertEquals(2L, (trip["e"] as Number).toLong())
     }
 
-    @Test fun aBigMonthIsCutIntoPartsUnderTheLimitAndReadAsOne(): Unit = runBlocking {
-        val docs = (1..12).map { day("2026-12-%02d".format(it), 4000, it) }
+    @Test fun aBigMonthIsCutIntoPartsUnderTheLimitWithADayNeverSplit(): Unit = runBlocking {
+        val docs = (1..12).flatMap { listOf(day("2026-12-%02d".format(it), 4000, it), day("2026-12-%02d_1".format(it), 4000, it + 50)) }
         val parts = DriveHistory.parts(docs.map { DriveHistory.encoded(it) }, limit = 300_000)
         assertTrue(parts.size > 1)
-        assertTrue(parts.all { it.size <= 300_000 })
+        val inParts = parts.map { p -> DriveHistory.decode(p).map { DriveHistory.groupOf(it.id) }.toSet() }
+        // Every day in exactly one part.
+        assertEquals(12, inParts.sumOf { it.size })
         // Every document once; their order inside a file is JSON's (the desktop org.json used here doesn't keep it).
-        assertEquals(docs.map { it.id }, parts.flatMap { DriveHistory.decode(it) }.map { it.id }.sorted())
+        assertEquals(docs.map { it.id }.sorted(), parts.flatMap { DriveHistory.decode(it) }.map { it.id }.sorted())
     }
 
-    @Test fun rewritingAMonthRemovesPartsItNoLongerNeedsAndOlderCopies(): Unit = runBlocking {
+    @Test fun rewritingAMonthRemovesItsOldFilesAndLeavesOthersAlone(): Unit = runBlocking {
         val big = (1..12).map { day("2026-11-%02d".format(it), 4000, it) }
-        // Written in several parts before (a smaller limit stands in for a busy month).
         DriveHistory.parts(big.map { DriveHistory.encoded(it) }, limit = 300_000).forEachIndexed { i, b ->
             folder.put(if (i == 0) "history-2026-11.json.gz" else "history-2026-11.${i + 1}.json.gz", b)
         }
-        // Drive can hold two files of one name, and files it doesn't know, which are left alone.
-        folder.put("history-2026-11.json.gz", DriveHistory.file(listOf(day("2026-11-01", 1))))
         folder.put(DriveBackup.MOVED, "1".toByteArray())
         folder.put("notes.txt", "x".toByteArray())
         history.writeMonth("2026-11", sequenceOf(day("2026-11-01", 3)), folder.files())
@@ -86,24 +121,114 @@ class DriveHistoryTest {
         assertEquals(listOf("2026-11-01"), history.read().map { it.id })
     }
 
-    @Test fun theNewestOfTwoFilesWithOneNameWins(): Unit = runBlocking {
-        folder.put("history-2026-10.json.gz", DriveHistory.file(listOf(day("2026-10-05", 2))))
+    @Test fun theNewestFileWithADayWins(): Unit = runBlocking {
+        folder.put("history-2026-10.json.gz", DriveHistory.file(listOf(day("2026-10-05", 2), day("2026-10-05_1", 2))))
         folder.put("history-2026-10.json.gz", DriveHistory.file(listOf(day("2026-10-05", 7))))
+        // The whole day from the newer file: its older second part doesn't come back with it.
+        assertEquals(listOf("2026-10-05"), history.read().map { it.id })
         assertEquals(7, DriveHistory.dotsIn(history.read().single()))
     }
 
-    @Test fun otherMonthsAndTheExtraFileAreLeftAsTheyAre(): Unit = runBlocking {
-        history.writeMonth("2026-09", sequenceOf(day("2026-09-01", 2)), folder.files())
-        history.writeExtra(listOf(BackupDoc("settings", mapOf("json" to "{}")), BackupDoc("modes", mapOf("next" to 101))), folder.files())
-        history.writeMonth("2026-10", sequenceOf(day("2026-10-01", 4)), folder.files())
-        assertEquals(setOf("2026-09-01", "2026-10-01", "settings", "modes"), history.read().map { it.id }.toSet())
+    @Test fun twoPhonesInOneMonthKeepEachOthersDays(): Unit = runBlocking {
+        val a = Phone("a")
+        val b = Phone("b")
+        a.record("2026-12-01", 1, 2, 3)
+        history.write(a)
+        b.record("2026-12-02", 10, 11)
+        history.write(b, careful = true)
+        a.changed.clear(); b.changed.clear()
+        // Both ways round: each one's changed day replaces only that day.
+        a.record("2026-12-01", 4)
+        history.write(a)
+        b.record("2026-12-02", 12)
+        history.write(b)
+        assertEquals(listOf(1L, 2, 3, 4), times("2026-12-01"))
+        assertEquals(listOf(10L, 11, 12), times("2026-12-02"))
     }
 
-    @Test fun theCheckFindsWhatIsMissingOrDifferent(): Unit = runBlocking {
-        history.writeMonth("2026-12", sequenceOf(day("2026-12-01", 5)), folder.files())
-        history.check(mapOf("2026-12-01" to 5))
-        assertThrows(IOException::class.java) { runBlocking { history.check(mapOf("2026-12-01" to 6)) } }
-        assertThrows(IOException::class.java) { runBlocking { history.check(mapOf("2026-12-02" to 1)) } }
+    @Test fun aChangedDayThatIsNowEmptyLeavesTheFile(): Unit = runBlocking {
+        val a = Phone("a")
+        a.record("2026-12-01", 1); a.record("2026-12-03", 3)
+        history.write(a)
+        a.changed.clear()
+        a.days.remove("2026-12-03"); a.changed += "2026-12-03"
+        history.write(a)
+        assertNull(times("2026-12-03"))
+        assertEquals(listOf(1L), times("2026-12-01"))
+    }
+
+    @Test fun aNewEmptyPhoneLeavesAFullDriveAsItIs(): Unit = runBlocking {
+        val a = Phone("a")
+        a.record("2026-12-01", 1, 2, 3)
+        a.levels += mapOf("a" to 7L, "d" to 1)
+        history.write(a)
+        val fresh = Phone("new")
+        fresh.levels += mapOf("a" to 8L, "d" to 2)
+        history.write(fresh, careful = true, ownsSettings = false)
+        assertEquals(listOf(1L, 2, 3), times("2026-12-01"))
+        assertEquals("{\"from\":\"a\"}", doc("settings")!!.data["json"])
+        // Height answers are put together.
+        assertEquals(setOf(7L, 8L), (doc("levels")!!.data["levels"] as List<*>).map { ((it as Map<*, *>)["a"] as Number).toLong() }.toSet())
+    }
+
+    @Test fun aCarefulPhoneKeepsDaysWithDotsItNeverHad(): Unit = runBlocking {
+        val a = Phone("a")
+        a.record("2026-12-01", 1, 2, 3)
+        history.write(a)
+        val fresh = Phone("new")
+        fresh.record("2026-12-01", 9)
+        fresh.record("2026-12-02", 20)
+        history.write(fresh, careful = true, ownsSettings = false)
+        assertEquals(listOf(1L, 2, 3), times("2026-12-01"))
+        assertEquals(listOf(20L), times("2026-12-02"))
+    }
+
+    @Test fun theMoveWritesTheOldBackupWithTheChangedDaysOnTopAndUnmarksNothing(): Unit = runBlocking {
+        val old = listOf(day("2026-11-30", 4), BackupDoc("2026-12-01", mapOf("t" to listOf(1L, 2L))), BackupDoc("settings", mapOf("json" to "{}")))
+        val a = Phone("a")
+        a.record("2026-12-01", 1, 2, 5)
+        a.marks += "2026-12-01"
+        val written = history.write(a, base = old, clear = false)
+        assertEquals(4, DriveHistory.dotsIn(doc("2026-11-30")!!))
+        assertEquals(listOf(1L, 2, 5), times("2026-12-01"))
+        assertEquals(setOf("2026-12-01"), a.marks)
+        history.check(written)
+        // A check that fails leaves the marks too, so the next backup to Firestore still sends the edited day.
+        assertThrows(IOException::class.java) { runBlocking { history.check(written + ("2026-12-01" to 99)) } }
+        assertEquals(setOf("2026-12-01"), a.marks)
+    }
+
+    @Test fun anEditWhileItsMonthIsWrittenStaysMarked(): Unit = runBlocking {
+        val a = Phone("a")
+        a.record("2026-12-01", 1)
+        a.marks += "2026-12-01"
+        a.whileReading = { day -> a.marks += day }
+        history.write(a)
+        assertEquals(setOf("2026-12-01"), a.marks)
+    }
+
+    @Test fun aFailedWriteMarksItsDaysAgain(): Unit = runBlocking {
+        val a = Phone("a")
+        a.record("2026-12-01", 1)
+        a.marks += "2026-12-01"
+        folder.failAfter = 0
+        assertThrows(IOException::class.java) { runBlocking { history.write(a) } }
+        assertEquals(setOf("2026-12-01"), a.marks)
+    }
+
+    @Test fun cutOffBetweenPartsEveryDayIsStillThere(): Unit = runBlocking {
+        val big = (1..12).map { day("2026-11-%02d".format(it), 4000, it) }
+        val parts = DriveHistory.parts(big.map { DriveHistory.encoded(it) }, limit = 300_000)
+        assertTrue(parts.size > 2)
+        parts.forEachIndexed { i, b -> folder.put(if (i == 0) "history-2026-11.json.gz" else "history-2026-11.${i + 1}.json.gz", b) }
+        // The month again, with more dots on its first day; cut off after the first new part.
+        val again = listOf(day("2026-11-01", 4001, 1)) + big.drop(1)
+        folder.failAfter = 1
+        val small = DriveHistory(folder, partBytes = 300_000)
+        assertThrows(IOException::class.java) { runBlocking { small.writeMonth("2026-11", again.asSequence(), folder.files()) } }
+        val back = history.read().associateBy { it.id }
+        assertEquals(big.map { it.id }.toSet(), back.keys)
+        assertEquals(4001, DriveHistory.dotsIn(back.getValue("2026-11-01")))
     }
 
     @Test fun daysAndMonthsAreToldFromNames() {

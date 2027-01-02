@@ -398,11 +398,15 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   (`DriveBackup` says where: OLD = Firestore, DRIVE, NOWHERE = new and Drive not allowed, UNKNOWN). `cloud/DriveAccess` (copied from
   Waypoint: AuthorizationClient, scope drive.appdata, play-services-auth 21.4.0). `cloud/DriveHistory`: gzipped JSON per month
   `history-yyyy-MM[.N].json.gz` (parts ≤4.5 MB gz and ≤24 MB raw) + `extra.json.gz` (modes, settings, levels), holding the same
-  documents as Firestore (`BackupDoc` id → map; NaN heights as null, `decode` is positional); newest file of a name wins; unknown names
-  (e.g. `moved`) left alone; rewriting a month deletes its stale parts. `Backup`: one `mutex`; `backUp` → `find()`; Drive writes whole
-  changed months and clears their dirty days only after; a phone not yet `Prefs.driveMerged(uid)` restores Drive's docs first (settings only
-  if it never backed up) and writes every month. `move` = restore Firestore (SERVER) + Drive into the phone, write all, `check` reads back and
-  compares dots per doc. `deleteOld` deletes users/{uid}/backup only. SyncWorker never retries a `DriveProblem`. Friends/routes/profile stay
+  documents as Firestore (`BackupDoc` id → map; NaN heights as null, `decode` is positional); a day's docs never split between parts; reading is per day (the
+  newest file holding the day wins); writes put new files first, then delete the month's old ones; unknown names (e.g. `moved`) left
+  alone. `DriveHistory.write(source: BackupSource, base, careful, ownsSettings, clear)` (leader's review, several phones per account):
+  reads each changed month, keeps other days, replaces changed ones (empty ones leave); dirty marks unmarked before reading, put back on
+  failure; `careful` (phone not yet `Prefs.driveMerged(uid)`) keeps Drive's day when it has dots this phone never had
+  (`PointStore.countUnknownTimes`); `mergeExtra`: levels united, settings/modes only if `Prefs.driveSettingsOwned(uid)` (decided at first
+  write: lastBackup > 0 or none in the backup; true after Restore…). Nothing is merged onto the phone except by Restore…. `move` = base
+  (Firestore SERVER docs, Drive's days over them) written with changed days on top, `clear = false`, careful only if lastBackup == 0;
+  `check` reads back and compares dots per doc. `deleteOld` deletes users/{uid}/backup only. SyncWorker never retries a `DriveProblem`. Friends/routes/profile stay
   in Firestore (DrivePart `shared`). Debug `DrivePreviewActivity` + settings-suite shots `11-drive-*`; `DriveHistoryTest` (in-memory folder).
   MainActivity calls plain `enableEdgeToEdge()` once (AppTheme sets the status icons now). Automatic switch (app-common b14ff1d, owner
   in Waypoint's chat): `Account.signIn` → `drive.signedIn(uid)`; `AskDriveAtStart` (BackupScreen.kt, at MainActivity's root) =

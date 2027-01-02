@@ -22,8 +22,10 @@ The app shows the entries since your last version as "What's new" after an updat
   Backup page.
 - The Backup page shows how much of your Google storage the backup uses, and says why backups stopped if your storage
   is full or Drive is no longer allowed.
-- Restore works the same from either place, and a new phone first brings in what the backup holds before it writes
-  anything, so a fuller backup is never replaced by a smaller one.
+- Several phones can back up to one account: each backup replaces only the days that phone changed and keeps every
+  other day as it is. A new phone never replaces a day holding dots it doesn't have, nor your settings and travel
+  modes, until you restore on it. Nothing is added to a phone's history unless you tap Restore…, which works the same
+  from either place.
 
 ### Changed
 
