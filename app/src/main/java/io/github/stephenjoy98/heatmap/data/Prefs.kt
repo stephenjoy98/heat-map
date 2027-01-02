@@ -706,6 +706,16 @@ object Prefs {
         sp.edit().putBoolean("backup_complete_v2", true).apply()
     }
 
+    /**
+     * Whether this phone has brought in what the account's backup in Google Drive held and written its whole history there (the move,
+     * or the first backup to Drive), per account: until then a phone with less than Drive must never write over it (2.88.0).
+     */
+    fun driveMerged(uid: String): Boolean = sp.getBoolean("drive_merged_$uid", false)
+
+    fun setDriveMerged(uid: String, done: Boolean) {
+        sp.edit().putBoolean("drive_merged_$uid", done).apply()
+    }
+
     /** Back up every day again (after heights were corrected, say). */
     fun resetBackupComplete() {
         sp.edit().putBoolean("backup_complete_v2", false).apply()

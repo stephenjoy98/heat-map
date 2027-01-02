@@ -33,6 +33,10 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.stephenjoy98.common.haptics.*
 import io.github.stephenjoy98.common.settings.BackupPage
+import io.github.stephenjoy98.common.settings.DrivePart
+import io.github.stephenjoy98.heatmap.cloud.DriveAccess
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import io.github.stephenjoy98.common.settings.PhoneStorage
 import io.github.stephenjoy98.common.settings.SignInRow
 import io.github.stephenjoy98.common.settings.StoragePart
@@ -48,7 +52,11 @@ import io.github.stephenjoy98.heatmap.data.Prefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Backup and restore of the full history to the signed-in account: app-common's page, the same in every app. */
+/**
+ * Backup and restore of the full history to the signed-in account: app-common's page, the same in every app, with its Google Drive
+ * cards (docs/design/google-drive-backup.png in app-common): the offer to move, the move, "Allow Google Drive" for somebody new, and
+ * why backups stopped. Shared routes stay in Firestore and are shown apart, as friends read them.
+ */
 @Composable
 fun BackupScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -71,6 +79,35 @@ fun BackupScreen(onBack: () -> Unit) {
         value = if (!signedIn) null else withContext(Dispatchers.IO) { runCatching { StorageUsage.cloud(context) }.getOrNull() }
     }
 
+    val scope = rememberCoroutineScope()
+    val backUpNow: () -> Unit = {
+        work.start("Backing up…", "Backup failed") {
+            val did = Backup.backUp(context)
+            when {
+                did.needsDrive -> "Allow Google Drive first"
+                did.days == 0 -> "Already up to date"
+                did.days == 1 -> "Backed up 1 day"
+                else -> "Backed up ${did.days} days"
+            }
+        }
+    }
+    val tell: (String) -> Unit = { message -> scope.launch { snackbar.showSnackbar(message) } }
+    // Google's own question for the app's folder in their Drive; then the move, or the first backup.
+    val askToMove = DriveAccess.rememberAsk(onAllowed = { Backup.move(context) }, onError = tell)
+    val askToAllow = DriveAccess.rememberAsk(onAllowed = { Backup.allowed(); backUpNow() }, onError = tell)
+    val drive = remember(possible, cloud?.routeBytes) {
+        if (!possible) null else DrivePart(
+            Backup.drive, "Your history is",
+            onMove = askToMove, onAllow = askToAllow,
+            onDeleteOld = { Backup.deleteOld() },
+            // The next backup writes the whole history again, not only what changed.
+            onDeleted = { Account.user.value?.uid?.let { Prefs.setDriveMerged(it, false) } },
+            // Friends read these, and the app's folder in Drive can't be shared: they stay in Firestore.
+            shared = cloud?.takeIf { it.routeBytes > 0 }?.let { StoragePart("Your routes", it.routeBytes) },
+            sharedWhy = "Kept online by Location Ticker, so your friends can see them.",
+        )
+    }
+
     SettingsFrame("Backup", onBack, snackbar = snackbar) {
         BackupPage(
             "Location Ticker", work, signedIn, user?.email,
@@ -78,11 +115,7 @@ fun BackupScreen(onBack: () -> Unit) {
                 SignInRow(possible, "To back up your history, so it's safe if you lose or change your phone", snackbar, { Account.signIn(it) }) { SyncWorker.runNow(context) }
             },
             last = last, held = null,
-            onBackUp = {
-                work.start("Backing up…", "Backup failed") {
-                    when (val days = Backup.backUp(context)) { 0 -> "Already up to date"; 1 -> "Backed up 1 day"; else -> "Backed up $days days" }
-                }
-            },
+            onBackUp = backUpNow,
             // Download the backup and show what it holds before changing anything.
             onRestore = {
                 work.start("Checking your backup…", "Couldn't read your backup") {
@@ -94,6 +127,7 @@ fun BackupScreen(onBack: () -> Unit) {
             everyHours = every, onEveryHours = { Prefs.setBackupEveryHours(it); SyncWorker.schedule(context) },
             phone = phone,
             cloud = cloud?.let { listOf(StoragePart("Backup", it.backupBytes), StoragePart("Routes shared with friends", it.routeBytes)) },
+            drive = drive,
         )
     }
 

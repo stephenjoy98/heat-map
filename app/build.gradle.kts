@@ -99,6 +99,8 @@ kotlin {
 dependencies {
     implementation(project(":common"))
     testImplementation("junit:junit:4.13.2")
+    // The real org.json for DriveHistory's tests: android.jar only has stubs that throw.
+    testImplementation("org.json:json:20240303")
     val composeBom = platform("androidx.compose:compose-bom:2025.09.01")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
@@ -131,6 +133,8 @@ dependencies {
     implementation("androidx.credentials:credentials:1.5.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    // Google's permission for the app's own folder in the person's Google Drive (the backup, 2.88.0).
+    implementation("com.google.android.gms:play-services-auth:21.4.0")
 
     // On-device Gemini Nano
     implementation("com.google.mlkit:genai-prompt:1.0.0-beta2")

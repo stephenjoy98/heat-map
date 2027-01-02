@@ -12,6 +12,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.google.firebase.auth.FirebaseAuth
+import io.github.stephenjoy98.common.drive.DriveProblem
 import io.github.stephenjoy98.heatmap.data.Prefs
 import io.github.stephenjoy98.heatmap.roads.RoadSnapper
 import io.github.stephenjoy98.heatmap.tracking.TripDetector
@@ -27,6 +28,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         if (!FirebaseGate.isConfigured(applicationContext) || FirebaseAuth.getInstance().currentUser == null) {
             return Result.success()
         }
+        Account.init(applicationContext)
         return try {
             TripDetector.process(applicationContext)
             runCatching { RoadSnapper.processPending(applicationContext) }
@@ -38,9 +40,13 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
                 Prefs.backupEveryHours.value * 3_600_000L * 9 / 10
             }
             if (Prefs.autoBackup.value && System.currentTimeMillis() - Prefs.lastBackup.value >= dueAfter) {
-                Backup.backUp(applicationContext)
+                // Google storage full, Drive not allowed or not set up: trying again doesn't help, and the Backup page says why.
+                // Sharing with friends goes on: it's in Firestore whatever happens to the backup.
+                try { Backup.backUp(applicationContext) } catch (e: DriveProblem) { }
             }
             Friends.syncMine(applicationContext)
+            Result.success()
+        } catch (e: DriveProblem) {
             Result.success()
         } catch (e: Exception) {
             if (runAttemptCount < 3) Result.retry() else Result.failure()

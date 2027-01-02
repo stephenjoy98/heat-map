@@ -35,8 +35,12 @@ object Account {
         initialized = true
         val auth = FirebaseAuth.getInstance()
         _user.value = auth.currentUser
+        // Where this account's backup is (Firestore or their Google Drive): app-common's DriveBackup keeps it per account.
+        Backup.init(context)
+        Backup.drive.account(auth.currentUser?.uid)
         auth.addAuthStateListener {
             _user.value = it.currentUser
+            Backup.drive.account(it.currentUser?.uid)
             if (it.currentUser == null) _friendCode.value = null
         }
     }
