@@ -839,8 +839,9 @@ class TileOverlayView(context: Context) : View(context) {
         val map = map ?: return
         val projection = map.projection
         val bounds = projection.visibleRegion.latLngBounds
-        // MapLibre zoom is in 512 px tiles; tile zoom z+1 puts one heat tile on ~256 dp of screen.
-        val zoom = floor(map.cameraPosition.zoom + 1).toInt().coerceIn(0, 21)
+        // MapLibre zoom is in 512 px tiles; tile zoom z+1 puts one heat tile on ~256 dp of screen. Rounded, not floored
+        // (2.87.1): floored, a tile was stretched up to twice its pixels just before the next level, which looked blurry.
+        val zoom = floor(map.cameraPosition.zoom + 1.5).toInt().coerceIn(0, 21)
         val place = { north: Double, west: Double, south: Double, east: Double, out: FloatArray ->
             val tl = projection.toScreenLocation(LatLng(north, west))
             val tr = projection.toScreenLocation(LatLng(north, east))
