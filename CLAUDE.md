@@ -404,7 +404,10 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   if it never backed up) and writes every month. `move` = restore Firestore (SERVER) + Drive into the phone, write all, `check` reads back and
   compares dots per doc. `deleteOld` deletes users/{uid}/backup only. SyncWorker never retries a `DriveProblem`. Friends/routes/profile stay
   in Firestore (DrivePart `shared`). Debug `DrivePreviewActivity` + settings-suite shots `11-drive-*`; `DriveHistoryTest` (in-memory folder).
-  MainActivity calls plain `enableEdgeToEdge()` once (AppTheme sets the status icons now).
+  MainActivity calls plain `enableEdgeToEdge()` once (AppTheme sets the status icons now). Automatic switch (app-common b14ff1d, owner
+  in Waypoint's chat): `Account.signIn` → `drive.signedIn(uid)`; `AskDriveAtStart` (BackupScreen.kt, at MainActivity's root) =
+  `AskDriveAfterSignIn` whose yes runs `drive.afterAllowed { Backup.move() }`; a backup to Firestore ends with `mayMoveQuietly()` → `move`;
+  SyncWorker then `awaitMove()`.
 - Heat at every zoom (2.87.1, owner's video "Low res zoom out and inconsistent"): `HeatRenderer.ROUTE_POINT_LIMIT` 300k → 20M, so
   routes are drawn at every zoom (the grid, which counts dots not trips, made zoomed-out roads glow thick and bright); `OwnTracks`
   thins each route to ~⅓ tile pixel before smoothing when the query box is > `THIN_ABOVE_DEG` 0.1°; the overlay picks tile zoom

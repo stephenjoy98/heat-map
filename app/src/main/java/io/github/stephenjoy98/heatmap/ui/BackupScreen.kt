@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.stephenjoy98.common.haptics.*
 import io.github.stephenjoy98.common.settings.BackupPage
 import io.github.stephenjoy98.common.settings.DrivePart
+import io.github.stephenjoy98.common.drive.AskDriveAfterSignIn
 import io.github.stephenjoy98.heatmap.cloud.DriveAccess
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
@@ -136,6 +137,25 @@ fun BackupScreen(onBack: () -> Unit) {
             preview = null
             work.start("Restoring…", "Restore failed") { "Restored ${formatCount(Backup.restore(context, p).toLong())} new points" }
         }
+    }
+}
+
+/**
+ * Google's question for the app's folder in Drive, right after signing in, at the activity's root (a page closed when sign-in ends
+ * would lose the answer). On a yes, an old backup moves by itself and somebody new backs up to Drive from then on; the Backup page's
+ * card stays for whoever said no.
+ */
+@Composable
+fun AskDriveAtStart() {
+    val context = LocalContext.current
+    val possible = remember { FirebaseGate.isConfigured(context) }
+    if (possible) {
+        val scope = rememberCoroutineScope()
+        val ask = DriveAccess.rememberAsk(
+            onAllowed = { scope.launch { Backup.drive.afterAllowed { Backup.move(context) } } },
+            onError = { android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_LONG).show() },
+        )
+        AskDriveAfterSignIn(Backup.drive, ask)
     }
 }
 

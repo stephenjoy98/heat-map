@@ -107,6 +107,8 @@ class MainActivity : ComponentActivity() {
                 val onboarded by Prefs.onboarded.collectAsStateWithLifecycle()
                 androidx.compose.foundation.layout.Box {
                     if (onboarded) AppScaffold(invite, requestedTab, openFriends, requestedPage) else OnboardingScreen()
+                    // Google's question for Drive right after signing in (the backup, 2.88.0).
+                    AskDriveAtStart()
                     // The winter theme's snow falls in front of everything (app-common; off outside December to February).
                     io.github.stephenjoy98.common.winter.Snowfall()
                 }

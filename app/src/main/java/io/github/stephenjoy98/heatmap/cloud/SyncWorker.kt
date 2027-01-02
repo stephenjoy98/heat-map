@@ -43,6 +43,8 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
                 // Google storage full, Drive not allowed or not set up: trying again doesn't help, and the Backup page says why.
                 // Sharing with friends goes on: it's in Firestore whatever happens to the backup.
                 try { Backup.backUp(applicationContext) } catch (e: DriveProblem) { }
+                // A move that backup started by itself: stay until it's done, so Android doesn't stop the app halfway.
+                Backup.drive.awaitMove()
             }
             Friends.syncMine(applicationContext)
             Result.success()

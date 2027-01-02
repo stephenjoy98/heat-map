@@ -243,8 +243,9 @@ up to your Google account, and lets you compare explored areas with friends.
   what's uploaded, against the free Firebase plan's 1 GiB).
 - **Backup** of the full history to a hidden folder in **your own Google Drive** (since 2.88.0; only this app can
   see it, scope `drive.appdata`), or to your private Firestore area for backups made before then until you move them
-  from the Backup page (the move copies everything, reads it back and checks it; the old backup stays until you
-  delete it). Friends, shared routes and your profile stay in Firestore, as friends read them. Automatically (whenever you open the app, plus every 6 or 12 hours, daily or weekly) and on demand, with **Restore**
+  (the move happens by itself: Google asks once right after signing in, and after a backup when Drive is already allowed;
+  the Backup page offers it to whoever said no. It copies everything, reads it back and checks it; the old backup stays
+  until you delete it). Friends, shared routes and your profile stay in Firestore, as friends read them. Automatically (whenever you open the app, plus every 6 or 12 hours, daily or weekly) and on demand, with **Restore**
   that merges into the current phone's history. Along with your dots it keeps your trips and their modes,
   "which road?" and height answers, deleted dots, travel modes, settings and satellite counts.
 - **Friends** via an 8-character **ID**, a **QR code**, or a shared invite link

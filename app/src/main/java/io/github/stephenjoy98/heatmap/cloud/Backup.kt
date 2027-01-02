@@ -96,7 +96,10 @@ object Backup {
             // Backups from before trips and deleted dots were included get every day uploaded once more.
             if (!Prefs.backupComplete) Prefs.addDirtyBackupDays(store.daysWithPointsAfter(0L) + store.daysWithDeleted())
             val days = when (drive.find()) {
-                Place.OLD -> backUpToFirestore(store)
+                Place.OLD -> backUpToFirestore(store).also {
+                    // Google lets the app into Drive without a question: move by itself (it waits for this backup's lock).
+                    if (drive.mayMoveQuietly()) move(context)
+                }
                 Place.DRIVE -> {
                     val uid = uid()
                     drive.use(writing = true) { folder ->

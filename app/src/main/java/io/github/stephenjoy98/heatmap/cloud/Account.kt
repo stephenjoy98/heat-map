@@ -57,6 +57,8 @@ object Account {
         FirebaseAuth.getInstance()
             .signInWithCredential(GoogleAuthProvider.getCredential(google.idToken, null))
             .await()
+        // Google's one question for Drive comes next (AskDriveAtStart), and an old backup then moves by itself.
+        FirebaseAuth.getInstance().currentUser?.uid?.let { Backup.drive.signedIn(it) }
         ensureProfile()
     }
 
