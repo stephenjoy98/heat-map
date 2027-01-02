@@ -50,8 +50,14 @@ interface TrackSource {
  * of the routes travelled the most.
  */
 object HeatRenderer {
-    /** Above this many points in a tile, draw a density grid instead of individual routes. */
-    const val ROUTE_POINT_LIMIT = 300_000
+    /**
+     * Above this many points in a tile, draw a density grid instead of individual routes. It was 300k until 2.87.1: a
+     * zoomed-out tile over a big history (the owner's 465k dots) then switched to the grid, which counts dots rather than
+     * trips, so stretches recorded every second glowed bright and thick while the same roads one zoom in were dim thin
+     * lines. Dots live in memory ([io.github.stephenjoy98.heatmap.data.PointIndex]) and routes are thinned to the tile's
+     * pixels before drawing, so routes are drawn at every zoom now; the grid is left for Points mode and absurd sizes.
+     */
+    const val ROUTE_POINT_LIMIT = 20_000_000
 
     /**
      * Alpha a single pass adds; about 30 overlapping visits saturate the ramp, so roads used a few times, dozens

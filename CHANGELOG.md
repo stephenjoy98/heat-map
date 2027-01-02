@@ -10,6 +10,16 @@ All notable changes to Location Ticker are listed here. The format follows
 
 The app shows the entries since your last version as "What's new" after an update.
 
+## [2.87.1] - 2027-01-02
+
+### Fixed
+
+- **The heatmap looks the same at every zoom.** Zoomed out, a big history used to switch to a grid of dots that counted
+  dots rather than trips, so roads recorded every second turned thick and bright orange, while the same roads one step
+  closer were thin red lines. Routes are now drawn at every zoom, and brightness always means how many times you went.
+- **Sharper heat when zoomed out.** Tiles were stretched up to twice their size just before the next zoom level; now
+  they're never stretched more than about 1.4×.
+
 ## [2.87.0] - 2026-12-30
 
 ### Added
