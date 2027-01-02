@@ -67,7 +67,8 @@ class DriveHistoryTest {
         val parts = DriveHistory.parts(docs.map { DriveHistory.encoded(it) }, limit = 300_000)
         assertTrue(parts.size > 1)
         assertTrue(parts.all { it.size <= 300_000 })
-        assertEquals(docs.map { it.id }, parts.flatMap { DriveHistory.decode(it) }.map { it.id })
+        // Every document once; their order inside a file is JSON's (the desktop org.json used here doesn't keep it).
+        assertEquals(docs.map { it.id }, parts.flatMap { DriveHistory.decode(it) }.map { it.id }.sorted())
     }
 
     @Test fun rewritingAMonthRemovesPartsItNoLongerNeedsAndOlderCopies(): Unit = runBlocking {
