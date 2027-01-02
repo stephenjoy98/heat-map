@@ -404,8 +404,10 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   reads each changed month, keeps other days, replaces changed ones (empty ones leave); dirty marks unmarked before reading, put back on
   failure; `careful` (phone not yet `Prefs.driveMerged(uid)`) keeps Drive's day when it has dots this phone never had
   (`PointStore.countUnknownTimes`); `mergeExtra`: levels united, settings/modes only if `Prefs.driveSettingsOwned(uid)` (decided at first
-  write: lastBackup > 0 or none in the backup; true after Restore…). Nothing is merged onto the phone except by Restore…. `move` = base
-  (Firestore SERVER docs, Drive's days over them) written with changed days on top, `clear = false`, careful only if lastBackup == 0;
+  write: lastBackup > 0 or none in the backup; true after Restore…). Nothing is merged onto the phone except by Restore…. A careful
+  phone offers `allDays()` (lastBackup isn't per account: after "Delete the backup", "Allow again" or another account every day must go);
+  only days in `changed` are unmarked. `move` = `DriveHistory.moveBase` (Firestore SERVER docs win; Drive's only for days Firestore lacks:
+  Drive without "moved" is a failed earlier move) written with changed days on top, `clear = false`, careful = !driveMerged (never set by the move);
   `check` reads back and compares dots per doc. `deleteOld` deletes users/{uid}/backup only. SyncWorker never retries a `DriveProblem`. Friends/routes/profile stay
   in Firestore (DrivePart `shared`). Debug `DrivePreviewActivity` + settings-suite shots `11-drive-*`; `DriveHistoryTest` (in-memory folder).
   MainActivity calls plain `enableEdgeToEdge()` once (AppTheme sets the status icons now). Automatic switch (app-common b14ff1d, owner

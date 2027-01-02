@@ -47,6 +47,7 @@ class DriveHistoryTest {
 
         fun record(day: String, vararg times: Long) { days[day] = (days[day].orEmpty() + times.toList()).sorted(); changed += day }
         override fun changedDays() = changed + marks
+        override fun allDays() = days.keys + marks
         override fun marked() = marks.toSet()
         override fun unmark(days: Collection<String>) { marks -= days.toSet() }
         override fun mark(days: Collection<String>) { marks += days }
@@ -229,6 +230,40 @@ class DriveHistoryTest {
         val back = history.read().associateBy { it.id }
         assertEquals(big.map { it.id }.toSet(), back.keys)
         assertEquals(4001, DriveHistory.dotsIn(back.getValue("2026-11-01")))
+    }
+
+    @Test fun afterTheBackupWasDeletedACarefulPhoneWritesEveryDayNotOnlyRecentOnes(): Unit = runBlocking {
+        val a = Phone("a")
+        a.days["2024-03-01"] = listOf(1L); a.days["2025-07-01"] = listOf(2L)
+        // Its last backup was long ago: only today counts as changed, but Drive is empty now.
+        a.record("2027-01-02", 3)
+        history.write(a, careful = true)
+        assertEquals(listOf(1L), times("2024-03-01"))
+        assertEquals(listOf(2L), times("2025-07-01"))
+        assertEquals(listOf(3L), times("2027-01-02"))
+    }
+
+    @Test fun aSecondMoveAfterAFailedOneTakesFirestoresNewerDays(): Unit = runBlocking {
+        // The first try left half a day in Drive; this phone went on backing up to Firestore since.
+        history.writeMonth("2026-12", sequenceOf(BackupDoc("2026-12-01", mapOf("t" to listOf(1L, 2L)))), folder.files())
+        history.writeMonth("2026-11", sequenceOf(BackupDoc("2026-11-20", mapOf("t" to listOf(7L)))), folder.files())
+        val firestore = listOf(BackupDoc("2026-12-01", mapOf("t" to listOf(1L, 2L, 3L, 4L))), BackupDoc("settings", mapOf("json" to "{}")))
+        val a = Phone("a")
+        a.days["2026-12-01"] = listOf(1L, 2L, 3L, 4L)
+        history.write(a, base = DriveHistory.moveBase(firestore, history.read()), clear = false)
+        assertEquals(listOf(1L, 2, 3, 4), times("2026-12-01"))
+        // What only Drive has stays.
+        assertEquals(listOf(7L), times("2026-11-20"))
+    }
+
+    @Test fun aDayMarkedAfterTheStartStaysMarked(): Unit = runBlocking {
+        val a = Phone("a")
+        a.record("2026-11-10", 1)
+        a.record("2026-12-10", 2)
+        // While November is written, a December day nobody changed before is edited.
+        a.whileReading = { day -> if (day == "2026-11-10") a.marks += "2026-12-20" }
+        history.write(a)
+        assertEquals(setOf("2026-12-20"), a.marks)
     }
 
     @Test fun daysAndMonthsAreToldFromNames() {

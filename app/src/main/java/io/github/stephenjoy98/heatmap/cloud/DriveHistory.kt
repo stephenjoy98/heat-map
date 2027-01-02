@@ -25,6 +25,9 @@ interface BackupSource {
     /** Days this phone changed since its last backup: new dots, edits. */
     fun changedDays(): Set<String>
 
+    /** Every day this phone has something for: what a phone that hasn't written to this account's Drive yet offers. */
+    fun allDays(): Set<String>
+
     /** The days marked as edited, which stay marked until their month is written. */
     fun marked(): Set<String>
     fun unmark(days: Collection<String>)
@@ -71,8 +74,9 @@ class DriveHistory(private val folder: DriveFiles, private val partBytes: Int = 
      * Writes what this phone changed ([source]) into the history and returns what was written, document id → dots, for a move's check.
      * Each month with a changed day is read, its other days kept as they are, the changed ones replaced by the phone's (an empty one
      * leaves), and written. [base], for the move, is the whole backup from before (Firestore's, with Drive's days over it): it's
-     * written with the changed days on top, the phone's database untouched. [careful], for a phone that hasn't written here yet: a
-     * day holding dots this phone never had (another phone's, or from before it) keeps the backup's version. [ownsSettings]: whether
+     * written with the changed days on top, the phone's database untouched. [careful], for a phone that hasn't written to this
+     * account's Drive yet (new, signed in to another account, or after the backup there was deleted): it offers every day it has, not
+     * only the recent ones, and a day holding dots it never had (another phone's, or from before it) keeps the backup's version. [ownsSettings]: whether
      * this phone's settings and travel modes replace the backup's (see [mergeExtra]). [clear]: unmark each written month's edited days;
      * they're unmarked before the month is read and marked again if it fails, so an edit made meanwhile is never lost.
      */
@@ -81,12 +85,13 @@ class DriveHistory(private val folder: DriveFiles, private val partBytes: Int = 
         clear: Boolean = true, progress: (Float) -> Unit = {},
     ): Map<String, Int> {
         val files = folder.files().filter { isOurs(it.name) }
-        val changed = source.changedDays()
+        val changed = if (careful) source.allDays() + source.changedDays() else source.changedDays()
         val baseDays = base?.filter { dayOf(it.id) != null }?.groupBy { dayOf(it.id)!! }
         val months = (changed + baseDays?.keys.orEmpty()).map { it.take(7) }.toSortedSet()
         val written = HashMap<String, Int>()
         months.forEachIndexed { i, month ->
-            val marks = if (clear) source.marked().filter { it.startsWith(month) } else emptyList()
+            // Only days in [changed], which are written now: one marked since the start waits for the next backup.
+            val marks = if (clear) source.marked().filter { it.startsWith(month) && it in changed } else emptyList()
             source.unmark(marks)
             try {
                 val old = baseDays?.filterKeys { it.startsWith(month) }
@@ -166,6 +171,16 @@ class DriveHistory(private val folder: DriveFiles, private val partBytes: Int = 
         fun dayOf(id: String): String? {
             val rest = PREFIXES.firstOrNull { id.startsWith(it) }?.let { id.removePrefix(it) } ?: id
             return rest.substringBefore('_').takeIf { it.length == 10 && it[0].isDigit() && it[4] == '-' }
+        }
+
+        /**
+         * What a move writes from: the old backup ([firestore]) with what's in Drive only for the days and documents it doesn't have.
+         * Drive without the "moved" marker is a move that was cut off or failed its check, and this phone went on backing up to Firestore
+         * since, so Firestore is newer. (When another phone has really moved, there's no move.)
+         */
+        fun moveBase(firestore: List<BackupDoc>, drive: List<BackupDoc>): List<BackupDoc> {
+            val old = firestore.map { groupOf(it.id) }.toSet()
+            return firestore + drive.filter { groupOf(it.id) !in old }
         }
 
         /** What's read and written together: a day's documents, or one document that isn't a day's. */

@@ -125,15 +125,15 @@ object Backup {
             val marked = day in Prefs.dirtyBackupDays.value
             if (marked) Prefs.clearDirtyBackupDays(listOf(day))
             try {
-            val docs = dayDocs(store, day)
-            val batch = FirebaseFirestore.getInstance().batch()
-            for (d in docs) batch.set(col.document(d.id), d.data)
-            // Remove leftover parts from before an edit made the day smaller (or empty), and parts the day no longer has.
-            val ids = docs.map { it.id }.toSet()
-            val possible = (0 until 6 + docs.count { it.id.startsWith(day) }).map { if (it == 0) day else "${day}_$it" } +
-                listOf(DELETED_PREFIX + day, TRIPS_PREFIX + day, SATS_PREFIX + day)
-            for (id in possible) if (id !in ids) batch.delete(col.document(id))
-            batch.commit().await()
+                val docs = dayDocs(store, day)
+                val batch = FirebaseFirestore.getInstance().batch()
+                for (d in docs) batch.set(col.document(d.id), d.data)
+                // Remove leftover parts from before an edit made the day smaller (or empty), and parts the day no longer has.
+                val ids = docs.map { it.id }.toSet()
+                val possible = (0 until 6 + docs.count { it.id.startsWith(day) }).map { if (it == 0) day else "${day}_$it" } +
+                    listOf(DELETED_PREFIX + day, TRIPS_PREFIX + day, SATS_PREFIX + day)
+                for (id in possible) if (id !in ids) batch.delete(col.document(id))
+                batch.commit().await()
             } catch (e: Throwable) {
                 if (marked) Prefs.addDirtyBackupDays(listOf(day))
                 throw e
@@ -146,6 +146,8 @@ object Backup {
     /** What [DriveHistory] needs from this phone: its changed days, edit marks and documents. */
     private fun source(store: PointStore) = object : BackupSource {
         override fun changedDays() = this@Backup.changedDays(store).toSet()
+        override fun allDays() =
+            (store.daysWithPointsAfter(0L) + store.daysWithDeleted() + Prefs.dirtyBackupDays.value).toSet()
         override fun marked() = Prefs.dirtyBackupDays.value
         override fun unmark(days: Collection<String>) = Prefs.clearDirtyBackupDays(days)
         override fun mark(days: Collection<String>) = Prefs.addDirtyBackupDays(days)
@@ -167,13 +169,15 @@ object Backup {
 
     /**
      * Writes the days this phone changed to Drive, keeping every other day there as it is (another phone's included). A phone that
-     * hasn't written here yet is careful: a day holding dots it never had keeps Drive's version. Returns the days written.
+     * hasn't written to this account's Drive yet is careful: it offers every day it has, and a day holding dots it never had keeps
+     * Drive's version. Returns the days offered.
      */
     private suspend fun backUpToDrive(store: PointStore, folder: DriveFiles): Int {
         val uid = uid()
         val careful = !Prefs.driveMerged(uid)
-        val days = changedDays(store).size
-        DriveHistory(folder).write(source(store), careful = careful, ownsSettings = ownsSettings(uid, folder, null))
+        val source = source(store)
+        val days = (if (careful) source.allDays() + source.changedDays() else source.changedDays()).size
+        DriveHistory(folder).write(source, careful = careful, ownsSettings = ownsSettings(uid, folder, null))
         if (careful) Prefs.setDriveMerged(uid, true)
         return days
     }
@@ -379,20 +383,16 @@ object Backup {
                     val old = firestoreDocs()
                     progress(0.1f)
                     drive.use(writing = true) { folder ->
-                        // What Drive already holds (a move cut off before) wins over Firestore, a day at a time.
-                        val held = DriveHistory(folder).read()
-                        val heldDays = held.map { DriveHistory.groupOf(it.id) }.toSet()
-                        val base = old.filter { DriveHistory.groupOf(it.id) !in heldDays } + held
+                        // Firestore wins: what Drive holds is a move cut off before, older than the backups since.
+                        val base = DriveHistory.moveBase(old, DriveHistory(folder).read())
                         progress(0.2f)
                         // Nothing is unmarked: if the move fails, the next backup to Firestore still has every edit, and after it
-                        // the first backup to Drive writes them once more. A phone that never backed up is careful, as in backUpToDrive.
-                        val careful = !Prefs.driveMerged(uid) && Prefs.lastBackup.value == 0L
+                        // the first backup to Drive writes them once more. The phone stays careful (it offers every day, and a day with
+                        // dots it never had keeps the backup's) until that first backup to Drive: lastBackup isn't kept per account.
                         written = DriveHistory(folder).write(
-                            source(store), base = base, careful = careful, ownsSettings = ownsSettings(uid, null, base), clear = false,
+                            source(store), base = base, careful = !Prefs.driveMerged(uid), ownsSettings = ownsSettings(uid, null, base),
+                            clear = false,
                         ) { progress(0.2f + 0.8f * it) }
-                        // A phone that backed up before wrote its own days here: later backups replace what it changes. A new
-                        // one stays careful until its first backup to Drive.
-                        if (!careful) Prefs.setDriveMerged(uid, true)
                     }
                 }
             },
