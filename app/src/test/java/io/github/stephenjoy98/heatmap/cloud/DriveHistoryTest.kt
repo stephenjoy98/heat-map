@@ -47,7 +47,7 @@ class DriveHistoryTest {
         ))
     }
 
-    @Test fun aMonthComesBackAsItWasWritten() = runBlocking {
+    @Test fun aMonthComesBackAsItWasWritten(): Unit = runBlocking {
         val docs = listOf(day("2026-12-01", 5), BackupDoc("trips_2026-12-01", mapOf("trips" to listOf(mapOf("s" to 1L, "e" to 2L, "r" to true)))))
         history.writeMonth("2026-12", docs.asSequence(), folder.files())
         val back = history.read().associateBy { it.id }
@@ -62,7 +62,7 @@ class DriveHistoryTest {
         assertEquals(2L, (trip["e"] as Number).toLong())
     }
 
-    @Test fun aBigMonthIsCutIntoPartsUnderTheLimitAndReadAsOne() = runBlocking {
+    @Test fun aBigMonthIsCutIntoPartsUnderTheLimitAndReadAsOne(): Unit = runBlocking {
         val docs = (1..12).map { day("2026-12-%02d".format(it), 4000, it) }
         val parts = DriveHistory.parts(docs.map { DriveHistory.encoded(it) }, limit = 300_000)
         assertTrue(parts.size > 1)
@@ -70,7 +70,7 @@ class DriveHistoryTest {
         assertEquals(docs.map { it.id }, parts.flatMap { DriveHistory.decode(it) }.map { it.id })
     }
 
-    @Test fun rewritingAMonthRemovesPartsItNoLongerNeedsAndOlderCopies() = runBlocking {
+    @Test fun rewritingAMonthRemovesPartsItNoLongerNeedsAndOlderCopies(): Unit = runBlocking {
         val big = (1..12).map { day("2026-11-%02d".format(it), 4000, it) }
         // Written in several parts before (a smaller limit stands in for a busy month).
         DriveHistory.parts(big.map { DriveHistory.encoded(it) }, limit = 300_000).forEachIndexed { i, b ->
@@ -85,20 +85,20 @@ class DriveHistoryTest {
         assertEquals(listOf("2026-11-01"), history.read().map { it.id })
     }
 
-    @Test fun theNewestOfTwoFilesWithOneNameWins() = runBlocking {
+    @Test fun theNewestOfTwoFilesWithOneNameWins(): Unit = runBlocking {
         folder.put("history-2026-10.json.gz", DriveHistory.file(listOf(day("2026-10-05", 2))))
         folder.put("history-2026-10.json.gz", DriveHistory.file(listOf(day("2026-10-05", 7))))
         assertEquals(7, DriveHistory.dotsIn(history.read().single()))
     }
 
-    @Test fun otherMonthsAndTheExtraFileAreLeftAsTheyAre() = runBlocking {
+    @Test fun otherMonthsAndTheExtraFileAreLeftAsTheyAre(): Unit = runBlocking {
         history.writeMonth("2026-09", sequenceOf(day("2026-09-01", 2)), folder.files())
         history.writeExtra(listOf(BackupDoc("settings", mapOf("json" to "{}")), BackupDoc("modes", mapOf("next" to 101))), folder.files())
         history.writeMonth("2026-10", sequenceOf(day("2026-10-01", 4)), folder.files())
         assertEquals(setOf("2026-09-01", "2026-10-01", "settings", "modes"), history.read().map { it.id }.toSet())
     }
 
-    @Test fun theCheckFindsWhatIsMissingOrDifferent() = runBlocking {
+    @Test fun theCheckFindsWhatIsMissingOrDifferent(): Unit = runBlocking {
         history.writeMonth("2026-12", sequenceOf(day("2026-12-01", 5)), folder.files())
         history.check(mapOf("2026-12-01" to 5))
         assertThrows(IOException::class.java) { runBlocking { history.check(mapOf("2026-12-01" to 6)) } }
